@@ -1,0 +1,285 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="About"
+  description="Learn about York City Harmonisers — our story, our team, and how we rehearse."
+>
+  <!-- ── Page hero ─────────────────────────────────────────── -->
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">About us</p>
+      <h1>Our story</h1>
+      <p>
+        A choir built on harmony, friendship, and a shared love of great music.
+      </p>
+    </div>
+  </section>
+
+  <!-- ── Our story ─────────────────────────────────────────── -->
+  <section class="section">
+    <div class="container story-grid">
+      <div class="story-text">
+        <h2 class="section-title">Who we are</h2>
+        <p>
+          York City Harmonisers is a mixed-voice choir based in York, formed in
+          2024. We strive to create thrilling music while having the most fun
+          possible.
+        </p>
+        <p>
+          We welcome singers of all experience levels — from seasoned performers
+          to complete beginners. Our speciality is barbershop harmony, but our
+          repertoire stretches from rock anthems and musical theatre to jazz
+          standards, so there's always something fresh to explore.
+        </p>
+        <p>
+          No audition is needed to join us. Just come along to a rehearsal and
+          see how you get on!
+        </p>
+      </div>
+      <img class="story-image" src="group-photo.jpg" />
+    </div>
+  </section>
+
+  <!-- ── Rehearsals ─────────────────────────────────────────── -->
+  <section class="section section--accent">
+    <div class="container rehearsal-grid">
+      <div>
+        <h2 class="section-title">Rehearsals</h2>
+        <p class="section-subtitle">Come and sing with us.</p>
+        <ul class="info-list">
+          <li>
+            <span class="info-icon">📅</span>
+            <span
+              >Every two weeks on <strong>Tuesday evenings</strong>, 19:45–21:45</span
+            >
+          </li>
+          <li>
+            <span class="info-icon">📍</span>
+            <span>
+              <strong>Poppleton Methodist Church</strong><br />
+              Upper Poppleton, York YO26 6DP
+            </span>
+          </li>
+          <li>
+            <span class="info-icon">🎵</span>
+            <span>Free trial rehearsal available for new members</span>
+          </li>
+        </ul>
+        <a href="/join" class="btn btn-primary" style="margin-top:1.5rem;">
+          Book a trial rehearsal
+        </a>
+      </div>
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2346.2818733605586!2d-1.1562887228801912!3d53.980019127121686!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x487936b00b6aef69%3A0xad5e2aab763e124!2sPoppleton%20Methodist%20Church!5e0!3m2!1sen!2suk!4v1774961073720!5m2!1sen!2suk"
+        width="600"
+        height="450"
+        style="border:0;"
+        allowfullscreen=""
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </section>
+
+  <!-- ── Musical Director ───────────────────────────────────── -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Musical Director</h2>
+      <p class="section-subtitle">The person who makes us sound good.</p>
+
+      <div class="director-card card">
+        <img src="nick.jpg" class="director-photo" aria-hidden="true" />
+        <div class="director-info">
+          <h3>Nick Bryant</h3>
+          <p class="director-role">Musical Director</p>
+          <p>
+            Nick has over 15 years of experience in barbershop — as a singer,
+            arranger, and director. He leads York City Harmonisers with energy,
+            expertise, and a genuine passion for making every rehearsal both
+            productive and enjoyable.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-hero {
+    background: linear-gradient(
+      135deg,
+      var(--color-primary) 0%,
+      var(--color-primary-light) 100%
+    );
+    color: #fff;
+    padding-block: 4rem;
+  }
+
+  .page-hero .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.8rem;
+    font-weight: 700;
+    opacity: 0.7;
+    margin-bottom: 0.5rem;
+    max-width: none;
+  }
+
+  .page-hero h1 {
+    color: #fff;
+    margin-bottom: 0.75rem;
+  }
+
+  .page-hero p {
+    opacity: 0.85;
+    font-size: 1.1rem;
+  }
+
+  /* Story */
+  .story-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .story-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .story-image {
+    height: 360px;
+    border-radius: var(--radius-lg);
+  }
+
+  /* Rehearsals */
+  .section--accent {
+    background: var(--color-accent);
+  }
+
+  .rehearsal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 0.5rem;
+  }
+
+  .info-list li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-size: 1rem;
+  }
+
+  .info-icon {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .map-placeholder {
+    height: 280px;
+    border-radius: var(--radius-md);
+  }
+
+  /* Director */
+  .director-card {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 0;
+    max-width: 700px;
+  }
+
+  .director-photo {
+    height: 100%;
+    min-height: 260px;
+  }
+
+  .director-info {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .director-role {
+    color: var(--color-primary);
+    font-family: var(--font-header);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    max-width: none;
+  }
+
+  /* Committee */
+  .section--purple {
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  .section--purple h2 {
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .committee-subtitle {
+    opacity: 0.75;
+    margin-bottom: 2.5rem;
+  }
+
+  .committee-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .committee-card {
+    text-align: center;
+  }
+
+  .committee-name {
+    font-weight: 700;
+    color: #fff;
+    max-width: none;
+  }
+
+  .committee-role {
+    font-size: 0.8rem;
+    opacity: 0.7;
+    max-width: none;
+  }
+
+  @media (max-width: 900px) {
+    .story-grid,
+    .rehearsal-grid,
+    .director-card {
+      grid-template-columns: 1fr;
+    }
+    .story-image {
+      height: 260px;
+    }
+    .director-photo {
+      height: 200px;
+    }
+    .committee-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .committee-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,199 @@
+---
+const navLinks = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/news", label: "News" },
+  { href: "/join", label: "Sing with us!" },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="logo" aria-label="York City Harmonisers — Home">
+      <img class="logo-icon" src="favicon.svg" />
+    </a>
+
+    <button
+      class="nav-toggle"
+      aria-label="Toggle navigation"
+      aria-expanded="false"
+    >
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="nav" id="main-nav">
+      <ul class="nav-list">
+        {
+          navLinks.map((link) => {
+            const isJoin = link.label === "Sing with us!";
+            const isActive =
+              link.href === "/"
+                ? currentPath === "/"
+                : currentPath.startsWith(link.href);
+            return (
+              <li>
+                <a
+                  href={link.href}
+                  class:list={[
+                    "nav-link",
+                    { "nav-link--active": isActive && !isJoin },
+                    { "nav-link--cta": isJoin },
+                  ]}
+                >
+                  {link.label}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector(".nav-toggle") as HTMLButtonElement;
+  const nav = document.querySelector(".nav") as HTMLElement;
+
+  toggle?.addEventListener("click", () => {
+    const isOpen = nav.classList.toggle("nav--open");
+    toggle.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  // Close nav when a link is clicked (mobile)
+  document.querySelectorAll(".nav-link").forEach((link) => {
+    link.addEventListener("click", () => {
+      nav.classList.remove("nav--open");
+      toggle?.setAttribute("aria-expanded", "false");
+    });
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1rem;
+  }
+
+  .logo-icon {
+    width: 52px;
+  }
+
+  .logo-text {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    letter-spacing: -0.01em;
+  }
+
+  /* Nav */
+  .nav-list {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav-link {
+    display: block;
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--color-text);
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .nav-link:hover {
+    background-color: var(--color-accent);
+    color: var(--color-primary);
+  }
+
+  .nav-link--active {
+    color: var(--color-primary);
+    background-color: var(--color-accent);
+  }
+
+  .nav-link--cta {
+    background-color: var(--color-primary);
+    color: #fff !important;
+    border-radius: var(--radius-lg);
+    padding: 0.4rem 1.1rem;
+    margin-left: 0.5rem;
+  }
+
+  .nav-link--cta:hover {
+    background-color: var(--color-primary-dark) !important;
+  }
+
+  /* Hamburger */
+  .nav-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.25rem;
+  }
+
+  .nav-toggle span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--color-primary);
+    border-radius: 2px;
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  /* Mobile */
+  @media (max-width: 700px) {
+    .nav-toggle {
+      display: flex;
+    }
+
+    .nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 1rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .nav--open {
+      display: block;
+    }
+
+    .nav-list {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.25rem;
+    }
+
+    .nav-link--cta {
+      text-align: center;
+      margin-left: 0;
+      margin-top: 0.5rem;
+    }
+  }
+</style>

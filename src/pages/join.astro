@@ -1,0 +1,338 @@
+---
+export const prerender = false;
+
+import Layout from "../layouts/Layout.astro";
+
+let success = false;
+let error = "";
+
+if (Astro.request.method === "POST") {
+  try {
+    const form = await Astro.request.formData();
+    const name = form.get("name")?.toString().trim() ?? "";
+    const email = form.get("email")?.toString().trim() ?? "";
+    const experience = form.get("experience")?.toString() ?? "";
+    const voicePart = form.get("voice_part")?.toString() ?? "";
+    const message = form.get("message")?.toString().trim() ?? "";
+
+    if (!name || !email) {
+      error = "Please fill in all required fields.";
+    } else {
+      // ── Send notification email ───────────────────────────────────
+      // Configure your email provider here. Example using Resend:
+      //
+      // import { Resend } from "resend";
+      // const resend = new Resend(import.meta.env.RESEND_API_KEY);
+      // await resend.emails.send({
+      //   from: "website@yorkcityharmonisers.com",
+      //   to: "secretary@yorkcityharmonisers.com",
+      //   subject: `New membership enquiry from ${name}`,
+      //   text: `Name: ${name}\nEmail: ${email}\nExperience: ${experience}\nVoice part: ${voicePart}\nMessage: ${message}`,
+      // });
+      //
+      // See: https://resend.com/docs
+      // Add RESEND_API_KEY to your Cloudflare Workers environment variables.
+      // ─────────────────────────────────────────────────────────────
+
+      console.log("Join form submission:", { name, email, experience, voicePart, message });
+      success = true;
+    }
+  } catch {
+    error = "Something went wrong. Please try again or email us directly.";
+  }
+}
+---
+
+<Layout
+  title="Join us"
+  description="Interested in singing with York City Harmonisers? Get in touch to book a free trial rehearsal."
+>
+  <!-- ── Page hero ─────────────────────────────────────────── -->
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Come and sing</p>
+      <h1>Sing with us!</h1>
+      <p>
+        No audition needed. Just fill in the form below and we'll be in touch to
+        arrange your free trial rehearsal.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container join-layout">
+      <!-- ── Form ────────────────────────────────────────────── -->
+      <div class="form-card card">
+        {success ? (
+          <div class="success-message">
+            <div class="success-icon" aria-hidden="true">🎵</div>
+            <h2>Thanks, we'll be in touch!</h2>
+            <p>
+              We've received your enquiry and we'll get back to you soon to
+              arrange your trial rehearsal.
+            </p>
+            <a href="/" class="btn btn-primary" style="margin-top:1.25rem;">
+              Back to home
+            </a>
+          </div>
+        ) : (
+          <form method="POST" class="join-form" novalidate>
+            <h2>Membership enquiry</h2>
+
+            {error && (
+              <div class="form-error" role="alert">{error}</div>
+            )}
+
+            <div class="form-group">
+              <label for="name">Full name <span class="required">*</span></label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                required
+                autocomplete="name"
+                placeholder="Jane Smith"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email address <span class="required">*</span></label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                autocomplete="email"
+                placeholder="jane@example.com"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="voice_part">Voice part (if you know it)</label>
+              <select id="voice_part" name="voice_part">
+                <option value="">I'm not sure yet</option>
+                <option value="soprano">Soprano</option>
+                <option value="mezzo">Mezzo-soprano / Alto</option>
+                <option value="tenor">Tenor</option>
+                <option value="baritone">Baritone</option>
+                <option value="bass">Bass</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="experience">Singing experience</label>
+              <select id="experience" name="experience">
+                <option value="">Please select…</option>
+                <option value="none">Complete beginner</option>
+                <option value="some">A little (school choir, casual singing)</option>
+                <option value="choir">Choir experience</option>
+                <option value="trained">Trained / professional</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="message">Anything else you'd like us to know?</label>
+              <textarea
+                id="message"
+                name="message"
+                placeholder="Questions, availability, how you heard about us…"
+              ></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-submit">
+              Send enquiry
+            </button>
+          </form>
+        )}
+      </div>
+
+      <!-- ── Info sidebar ───────────────────────────────────── -->
+      <aside class="join-info">
+        <div class="info-block">
+          <h3>What to expect</h3>
+          <ul class="expect-list">
+            <li>A warm welcome from the whole choir</li>
+            <li>An introduction to our repertoire and rehearsal style</li>
+            <li>No pressure — just come and enjoy yourself</li>
+            <li>A chance to meet Musical Director Nick Bryant</li>
+          </ul>
+        </div>
+
+        <div class="info-block">
+          <h3>Rehearsal details</h3>
+          <p><strong>When:</strong> Every two weeks, Tuesday 19:45–21:45</p>
+          <p style="margin-top:0.5rem;">
+            <strong>Where:</strong> Super Sustainable Centre, Derwent Way, York, YO31 0RW
+          </p>
+        </div>
+
+        <div class="info-block">
+          <h3>Prefer to email?</h3>
+          <p>
+            You can also reach us directly at
+            <a href="mailto:secretary@yorkcityharmonisers.com">
+              secretary@yorkcityharmonisers.com
+            </a>
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-hero {
+    background: linear-gradient(
+      135deg,
+      var(--color-primary) 0%,
+      var(--color-primary-light) 100%
+    );
+    color: #fff;
+    padding-block: 4rem;
+  }
+
+  .page-hero .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.8rem;
+    font-weight: 700;
+    opacity: 0.7;
+    margin-bottom: 0.5rem;
+    max-width: none;
+  }
+
+  .page-hero h1 {
+    color: #fff;
+    margin-bottom: 0.75rem;
+  }
+
+  .page-hero p {
+    opacity: 0.85;
+    font-size: 1.1rem;
+  }
+
+  /* Layout */
+  .join-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  /* Form card */
+  .form-card {
+    padding: 2.5rem;
+  }
+
+  .join-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .join-form h2 {
+    font-size: 1.375rem;
+    color: var(--color-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .required {
+    color: #d00;
+  }
+
+  .form-error {
+    background: #fff0f0;
+    border: 1px solid #f5c0c0;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    color: #c00;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .btn-submit {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+  }
+
+  /* Success */
+  .success-message {
+    text-align: center;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .success-icon {
+    font-size: 3rem;
+  }
+
+  .success-message h2 {
+    color: var(--color-primary);
+  }
+
+  /* Info sidebar */
+  .join-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .info-block {
+    background: var(--color-accent);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .info-block h3 {
+    color: var(--color-primary);
+    font-size: 1rem;
+  }
+
+  .info-block p {
+    font-size: 0.9rem;
+    max-width: none;
+  }
+
+  .info-block a {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  .expect-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .expect-list li {
+    font-size: 0.9rem;
+    padding-left: 1.25rem;
+    position: relative;
+  }
+
+  .expect-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  @media (max-width: 800px) {
+    .join-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 500px) {
+    .form-card {
+      padding: 1.5rem;
+    }
+  }
+</style>

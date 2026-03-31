@@ -1,0 +1,354 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+
+const latestNews = (await getCollection("news"))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const galleryItems = [
+  { caption: "York Community Choir Festival 2025", image: "yccf2025.jpg" },
+  { caption: "Harrogate Music Festival 2025 — Winners!", image: "harrogate2025.jpg" },
+  { caption: "First public performance celebration", image: "group-photo.jpg" },
+];
+---
+
+<Layout title="Home">
+  <!-- ── Hero ──────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-content">
+        <p class="hero-eyebrow">Award-winning a cappella choir</p>
+        <h1>Singing together<br />in York since 2024</h1>
+        <p class="hero-body">
+          York City Harmonisers is a mixed-voice choir that creates thrilling
+          music — spanning barbershop, rock, musical theatre, and jazz — while
+          having the most fun possible.
+        </p>
+        <div class="hero-actions">
+          <a href="/join" class="btn btn-white">Sing with us!</a>
+          <a href="/about" class="btn btn-outline-white">Learn more</a>
+        </div>
+      </div>
+      <img src="yccf2025.jpg" class="hero-image" aria-hidden="true">
+    </div>
+  </section>
+
+  <!-- ── Gallery ──────────────────────────────────────────── -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Recent highlights</h2>
+      <p class="section-subtitle">
+        A glimpse at what we've been up to.
+      </p>
+      <div class="gallery-grid">
+        {galleryItems.map((item) => (
+          <figure class="gallery-item card">
+            <img src=`${item.image}` class="gallery-img"/>
+            <figcaption>{item.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── About snippet ────────────────────────────────────── -->
+  <section class="section section--purple">
+    <div class="container about-snippet">
+      <div class="about-text">
+        <h2>What we're about</h2>
+        <p>
+          Formed in 2024, York City Harmonisers welcomes singers of all
+          experience levels. Our speciality is barbershop harmony, but our
+          repertoire spans rock anthems, musical theatre, and jazz standards —
+          so there's always something new to learn and love.
+        </p>
+        <p>
+          We rehearse every two weeks on Tuesday evenings at the Super
+          Sustainable Centre, Derwent Way, York — and we always offer a free
+          trial rehearsal.
+        </p>
+        <a href="/about" class="btn btn-white" style="margin-top:1rem;">Meet the team →</a>
+      </div>
+      <div class="about-stats">
+        <div class="stat">
+          <span class="stat-number">2024</span>
+          <span class="stat-label">Founded</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">Mixed</span>
+          <span class="stat-label">Voices</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">Free</span>
+          <span class="stat-label">Trial rehearsal</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Latest news ──────────────────────────────────────── -->
+  {latestNews.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Latest news</h2>
+        <p class="section-subtitle">Stay up to date with the choir.</p>
+        <div class="news-grid">
+          {latestNews.map((post) => (
+            <a href={`/news/${post.slug}`} class="news-card card">
+              <div class="news-card-body">
+                <time class="news-date" datetime={post.data.date.toISOString()}>
+                  {post.data.date.toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </time>
+                <h3>{post.data.title}</h3>
+                <p>{post.data.summary}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+        <div style="margin-top:2rem;">
+          <a href="/news" class="btn btn-outline">All news →</a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- ── Join CTA ──────────────────────────────────────────── -->
+  <section class="section join-cta">
+    <div class="container">
+      <h2>Ready to join us?</h2>
+      <p>
+        No audition required — just a love of singing. Come along for a free
+        trial rehearsal and see if we're the right fit for you.
+      </p>
+      <a href="/join" class="btn btn-primary" style="margin-top:1.5rem;">
+        Get in touch
+      </a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* Hero */
+  .hero {
+    background: linear-gradient(
+      135deg,
+      var(--color-primary) 0%,
+      var(--color-primary-light) 100%
+    );
+    color: #fff;
+    padding-block: 5rem 4rem;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .hero-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.8rem;
+    font-weight: 700;
+    opacity: 0.75;
+    margin-bottom: 0.75rem;
+    max-width: none;
+  }
+
+  .hero-content h1 {
+    color: #fff;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-body {
+    opacity: 0.9;
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    max-width: 48ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-outline-white {
+    display: inline-block;
+    padding: 0.75rem 1.75rem;
+    border-radius: var(--radius-lg);
+    font-weight: 700;
+    font-size: 1rem;
+    background: transparent;
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .btn-outline-white:hover {
+    border-color: #fff;
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .hero-image {
+    height: 380px;
+    border-radius: var(--radius-lg);
+  }
+
+  /* Gallery */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .gallery-item {
+    overflow: hidden;
+  }
+
+  .gallery-img {
+    height: 220px;
+  }
+
+  .gallery-item figcaption {
+    padding: 0.875rem 1rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  /* About snippet */
+  .section--purple {
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  .section--purple h2 {
+    color: #fff;
+    margin-bottom: 1rem;
+  }
+
+  .section--purple p {
+    opacity: 0.88;
+    margin-bottom: 0.75rem;
+  }
+
+  .about-snippet {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .about-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* News grid */
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .news-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .news-card-body {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .news-date {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-primary);
+  }
+
+  .news-card h3 {
+    font-size: 1.05rem;
+  }
+
+  .news-card p {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  /* Join CTA */
+  .join-cta {
+    background: var(--color-accent);
+    text-align: center;
+  }
+
+  .join-cta h2 {
+    color: var(--color-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .join-cta p {
+    color: var(--color-text-muted);
+    margin-inline: auto;
+    max-width: 50ch;
+  }
+
+  @media (max-width: 900px) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+    }
+    .hero-image {
+      display: none;
+    }
+    .gallery-grid,
+    .news-grid {
+      grid-template-columns: 1fr;
+    }
+    .about-snippet {
+      grid-template-columns: 1fr;
+    }
+    .about-stats {
+      flex-direction: row;
+      justify-content: center;
+    }
+  }
+
+  @media (min-width: 600px) and (max-width: 900px) {
+    .gallery-grid,
+    .news-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

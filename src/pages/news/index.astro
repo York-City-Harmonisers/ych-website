@@ -1,0 +1,158 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+
+const posts = (await getCollection("news")).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<Layout
+  title="News"
+  description="The latest news and updates from York City Harmonisers."
+>
+  <!-- ── Page hero ─────────────────────────────────────────── -->
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">What's happening</p>
+      <h1>News &amp; updates</h1>
+      <p>Stay up to date with concerts, achievements, and choir life.</p>
+    </div>
+  </section>
+
+  <!-- ── Posts ─────────────────────────────────────────────── -->
+  <section class="section">
+    <div class="container">
+      {posts.length === 0 ? (
+        <p class="empty">No posts yet — check back soon!</p>
+      ) : (
+        <ul class="posts-list">
+          {posts.map((post) => (
+            <li>
+              <a href={`/news/${post.slug}`} class="post-card card">
+                <!-- PLACEHOLDER: Replace with post.data.image if provided -->
+                <div class="post-image img-placeholder" aria-hidden="true">
+                  Photo placeholder
+                </div>
+                <div class="post-body">
+                  <time
+                    class="post-date"
+                    datetime={post.data.date.toISOString()}
+                  >
+                    {post.data.date.toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </time>
+                  <h2>{post.data.title}</h2>
+                  <p>{post.data.summary}</p>
+                  <span class="read-more">Read more →</span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-hero {
+    background: linear-gradient(
+      135deg,
+      var(--color-primary) 0%,
+      var(--color-primary-light) 100%
+    );
+    color: #fff;
+    padding-block: 4rem;
+  }
+
+  .page-hero .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.8rem;
+    font-weight: 700;
+    opacity: 0.7;
+    margin-bottom: 0.5rem;
+    max-width: none;
+  }
+
+  .page-hero h1 {
+    color: #fff;
+    margin-bottom: 0.75rem;
+  }
+
+  .page-hero p {
+    opacity: 0.85;
+    font-size: 1.1rem;
+  }
+
+  .empty {
+    color: var(--color-text-muted);
+    font-size: 1.1rem;
+  }
+
+  .posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .post-card {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .post-image {
+    height: 100%;
+    min-height: 200px;
+  }
+
+  .post-body {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .post-date {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-primary);
+  }
+
+  .post-body h2 {
+    font-size: 1.375rem;
+  }
+
+  .post-body p {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    margin-top: 0.25rem;
+  }
+
+  .read-more {
+    color: var(--color-primary);
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+  }
+
+  @media (max-width: 700px) {
+    .post-card {
+      grid-template-columns: 1fr;
+    }
+    .post-image {
+      height: 200px;
+    }
+    .post-body {
+      padding: 1.25rem;
+    }
+  }
+</style>
