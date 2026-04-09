@@ -8,7 +8,12 @@
       "Bash(nvm use:*)",
       "Bash(npm install:*)",
       "Bash(npm run:*)",
-      "WebFetch(domain:docs.strapi.io)"
+      "WebFetch(domain:docs.strapi.io)",
+      "Bash(git add:*)",
+      "Bash(git commit -m ':*)",
+      "Bash(git push:*)",
+      "Bash(grep -n \"prerender\" /Users/peter.bryant/Developer/ych-website/src/pages/*.astro /Users/peter.bryant/Developer/ych-website/src/pages/**/*.astro)",
+      "Bash(git -C /Users/peter.bryant/Developer/ych-website ls-files dist/)"
     ]
   }
 }
