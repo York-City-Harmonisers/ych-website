@@ -7,7 +7,8 @@
       "Bash(source \"$NVM_DIR/nvm.sh\")",
       "Bash(nvm use:*)",
       "Bash(npm install:*)",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "WebFetch(domain:docs.strapi.io)"
     ]
   }
 }

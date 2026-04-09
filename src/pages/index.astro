@@ -1,4 +1,6 @@
 ---
+export const prerender = false;
+
 import Layout from "../layouts/Layout.astro";
 import { getHomepage, getNewsPosts, mediaUrl } from "../lib/strapi";
 
@@ -16,17 +18,21 @@ const latestNews = allPosts.slice(0, 3);
         <p class="hero-body">{home.hero_body}</p>
         <div class="hero-actions">
           <a href="/join" class="btn btn-white">{home.hero_cta_primary}</a>
-          <a href="/about" class="btn btn-outline-white">{home.hero_cta_secondary}</a>
+          <a href="/about" class="btn btn-outline-white"
+            >{home.hero_cta_secondary}</a
+          >
         </div>
       </div>
-      {mediaUrl(home.hero_image) && (
-        <img
-          src={mediaUrl(home.hero_image)!}
-          alt={home.hero_image?.alternativeText ?? ""}
-          class="hero-image"
-          aria-hidden="true"
-        />
-      )}
+      {
+        mediaUrl(home.hero_image) && (
+          <img
+            src={mediaUrl(home.hero_image)!}
+            alt={home.hero_image?.alternativeText ?? ""}
+            class="hero-image"
+            aria-hidden="true"
+          />
+        )
+      }
     </div>
   </section>
 
@@ -36,16 +42,22 @@ const latestNews = allPosts.slice(0, 3);
       <h2 class="section-title">{home.gallery_section_title}</h2>
       <p class="section-subtitle">{home.gallery_section_subtitle}</p>
       <div class="gallery-grid">
-        {(home.gallery_items ?? []).map((item) => (
-          <figure class="gallery-item card">
-            {mediaUrl(item.image) ? (
-              <img src={mediaUrl(item.image)!} alt={item.image?.alternativeText ?? item.caption} class="gallery-img" />
-            ) : (
-              <div class="gallery-img img-placeholder" aria-hidden="true" />
-            )}
-            <figcaption>{item.caption}</figcaption>
-          </figure>
-        ))}
+        {
+          (home.gallery_items ?? []).map((item) => (
+            <figure class="gallery-item card">
+              {mediaUrl(item.image) ? (
+                <img
+                  src={mediaUrl(item.image)!}
+                  alt={item.image?.alternativeText ?? item.caption}
+                  class="gallery-img"
+                />
+              ) : (
+                <div class="gallery-img img-placeholder" aria-hidden="true" />
+              )}
+              <figcaption>{item.caption}</figcaption>
+            </figure>
+          ))
+        }
       </div>
     </div>
   </section>
@@ -56,48 +68,56 @@ const latestNews = allPosts.slice(0, 3);
       <div class="about-text">
         <h2>{home.about_title}</h2>
         <p>{home.about_body}</p>
-        <a href="/about" class="btn btn-white" style="margin-top:1rem;">{home.about_cta_text}</a>
+        <a href="/about" class="btn btn-white" style="margin-top:1rem;"
+          >{home.about_cta_text}</a
+        >
       </div>
       <div class="about-stats">
-        {(home.about_stats ?? []).map((stat) => (
-          <div class="stat">
-            <span class="stat-number">{stat.number}</span>
-            <span class="stat-label">{stat.label}</span>
-          </div>
-        ))}
+        {
+          (home.about_stats ?? []).map((stat) => (
+            <div class="stat">
+              <span class="stat-number">{stat.number}</span>
+              <span class="stat-label">{stat.label}</span>
+            </div>
+          ))
+        }
       </div>
     </div>
   </section>
 
   <!-- ── Latest news ──────────────────────────────────────── -->
-  {latestNews.length > 0 && (
-    <section class="section">
-      <div class="container">
-        <h2 class="section-title">Latest news</h2>
-        <p class="section-subtitle">Stay up to date with the choir.</p>
-        <div class="news-grid">
-          {latestNews.map((post) => (
-            <a href={`/news/${post.slug}`} class="news-card card">
-              <div class="news-card-body">
-                <time class="news-date" datetime={post.date}>
-                  {new Date(post.date).toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </time>
-                <h3>{post.title}</h3>
-                <p>{post.summary}</p>
-              </div>
+  {
+    latestNews.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <h2 class="section-title">Latest news</h2>
+          <p class="section-subtitle">Stay up to date with the choir.</p>
+          <div class="news-grid">
+            {latestNews.map((post) => (
+              <a href={`/news/${post.slug}`} class="news-card card">
+                <div class="news-card-body">
+                  <time class="news-date" datetime={post.date}>
+                    {new Date(post.date).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </time>
+                  <h3>{post.title}</h3>
+                  <p>{post.summary}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+          <div style="margin-top:2rem;">
+            <a href="/news" class="btn btn-outline">
+              All news →
             </a>
-          ))}
+          </div>
         </div>
-        <div style="margin-top:2rem;">
-          <a href="/news" class="btn btn-outline">All news →</a>
-        </div>
-      </div>
-    </section>
-  )}
+      </section>
+    )
+  }
 
   <!-- ── Join CTA ──────────────────────────────────────────── -->
   <section class="section join-cta">
@@ -167,7 +187,9 @@ const latestNews = allPosts.slice(0, 3);
     background: transparent;
     color: #fff;
     border: 2px solid rgba(255, 255, 255, 0.6);
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
   }
 
   .btn-outline-white:hover {

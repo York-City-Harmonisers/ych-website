@@ -1,11 +1,17 @@
-const BASE = (import.meta.env.STRAPI_URL ?? "http://localhost:1337").replace(/\/$/, "");
+const BASE = (import.meta.env.STRAPI_URL ?? "http://localhost:1337").replace(
+  /\/$/,
+  "",
+);
 const TOKEN = import.meta.env.STRAPI_API_TOKEN ?? "";
 
 async function get<T>(path: string): Promise<T> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
   if (TOKEN) headers["Authorization"] = `Bearer ${TOKEN}`;
   const res = await fetch(`${BASE}${path}`, { headers });
-  if (!res.ok) throw new Error(`Strapi API error ${res.status} at ${BASE}${path}`);
+  if (!res.ok)
+    throw new Error(`Strapi API error ${res.status} at ${BASE}${path}`);
   return res.json();
 }
 
@@ -22,7 +28,8 @@ export interface StrapiMedia {
 /** Resolve a Strapi media URL to an absolute URL. */
 export function mediaUrl(media: StrapiMedia | null | undefined): string | null {
   if (!media?.url) return null;
-  if (media.url.startsWith("http://") || media.url.startsWith("https://")) return media.url;
+  if (media.url.startsWith("http://") || media.url.startsWith("https://"))
+    return media.url;
   return `${BASE}${media.url}`;
 }
 
@@ -57,7 +64,11 @@ export type StrapiBlock =
   | { type: "list"; format: "ordered" | "unordered"; children: ListItemNode[] }
   | { type: "quote"; children: InlineNode[] }
   | { type: "code"; children: [{ type: "text"; text: string }] }
-  | { type: "image"; image: StrapiMedia; children: [{ type: "text"; text: "" }] };
+  | {
+      type: "image";
+      image: StrapiMedia;
+      children: [{ type: "text"; text: "" }];
+    };
 
 // ── Content type interfaces ───────────────────────────────────────────────────
 
@@ -144,45 +155,56 @@ export interface NewsPost {
 
 // ── API functions ─────────────────────────────────────────────────────────────
 
-export async function getHomepage(): Promise<Homepage> {
+export async function getHomepage(draft = false): Promise<Homepage> {
+  const status = draft ? "&status=draft" : "";
   const { data } = await get<{ data: Homepage }>(
     "/api/homepage" +
-    "?populate[hero_image]=true" +
-    "&populate[about_stats]=true" +
-    "&populate[gallery_items][populate][image]=true"
+      "?populate[hero_image]=true" +
+      "&populate[about_stats]=true" +
+      "&populate[gallery_items][populate][image]=true" +
+      status,
   );
   return data;
 }
 
-export async function getAboutPage(): Promise<AboutPage> {
+export async function getAboutPage(draft = false): Promise<AboutPage> {
+  const status = draft ? "&status=draft" : "";
   const { data } = await get<{ data: AboutPage }>(
-    "/api/about-page?populate[0]=story_image&populate[1]=director_image"
+    `/api/about-page?populate[0]=story_image&populate[1]=director_image${status}`,
   );
   return data;
 }
 
-export async function getJoinPage(): Promise<JoinPage> {
+export async function getJoinPage(draft = false): Promise<JoinPage> {
+  const status = draft ? "&status=draft" : "";
   const { data } = await get<{ data: JoinPage }>(
-    "/api/join-page?populate[0]=expect_items"
+    "/api/join-page?populate[0]=expect_items" + status,
   );
   return data;
 }
 
-export async function getGlobal(): Promise<Global> {
-  const { data } = await get<{ data: Global }>("/api/global");
+export async function getGlobal(draft = false): Promise<Global> {
+  const status = draft ? "&status=draft" : "";
+  const { data } = await get<{ data: Global }>("/api/global" + status);
   return data;
 }
 
-export async function getNewsPosts(): Promise<NewsPost[]> {
+export async function getNewsPosts(draft = false): Promise<NewsPost[]> {
+  const status = draft ? "&status=draft" : "";
   const { data } = await get<{ data: NewsPost[] }>(
-    "/api/news-posts?populate[0]=image&sort=date:desc&pagination[pageSize]=100"
+    "/api/news-posts?populate[0]=image&sort=date:desc&pagination[pageSize]=100" +
+      status,
   );
   return data;
 }
 
-export async function getNewsPost(slug: string): Promise<NewsPost | null> {
+export async function getNewsPost(
+  slug: string,
+  draft = false,
+): Promise<NewsPost | null> {
+  const status = draft ? "&status=draft" : "";
   const { data } = await get<{ data: NewsPost[] }>(
-    `/api/news-posts?filters[slug][$eq]=${encodeURIComponent(slug)}&populate[0]=image`
+    `/api/news-posts?filters[slug][$eq]=${encodeURIComponent(slug)}&populate[0]=image${status}`,
   );
   return data[0] ?? null;
 }

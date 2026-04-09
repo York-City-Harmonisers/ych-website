@@ -1,4 +1,6 @@
 ---
+export const prerender = false;
+
 import Layout from "../../layouts/Layout.astro";
 import StrapiBlocks from "../../components/StrapiBlocks.astro";
 import { getNewsPosts, getNewsPost, mediaUrl } from "../../lib/strapi";
@@ -22,28 +24,32 @@ if (!post) {
     <div class="container">
       <a href="/news" class="back-link">← All news</a>
       <time class="post-date" datetime={post.date}>
-        {new Date(post.date).toLocaleDateString("en-GB", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        })}
+        {
+          new Date(post.date).toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })
+        }
       </time>
       <h1>{post.title}</h1>
       <p class="post-summary">{post.summary}</p>
     </div>
   </section>
 
-  {mediaUrl(post.image) ? (
-    <img
-      class="post-cover"
-      src={mediaUrl(post.image)!}
-      alt={post.image?.alternativeText ?? post.title}
-    />
-  ) : (
-    <div class="post-cover img-placeholder" aria-hidden="true">
-      Photo placeholder
-    </div>
-  )}
+  {
+    mediaUrl(post.image) ? (
+      <img
+        class="post-cover"
+        src={mediaUrl(post.image)!}
+        alt={post.image?.alternativeText ?? post.title}
+      />
+    ) : (
+      <div class="post-cover img-placeholder" aria-hidden="true">
+        Photo placeholder
+      </div>
+    )
+  }
 
   <!-- ── Post content ───────────────────────────────────────── -->
   <article class="section">
