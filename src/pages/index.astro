@@ -1,16 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { getCollection } from "astro:content";
+import { getHomepage, getNewsPosts, mediaUrl } from "../lib/strapi";
 
-const latestNews = (await getCollection("news"))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
-
-const galleryItems = [
-  { caption: "York Community Choir Festival 2025", image: "yccf2025.jpg" },
-  { caption: "Harrogate Music Festival 2025 — Winners!", image: "harrogate2025.jpg" },
-  { caption: "First public performance celebration", image: "group-photo.jpg" },
-];
+const [home, allPosts] = await Promise.all([getHomepage(), getNewsPosts()]);
+const latestNews = allPosts.slice(0, 3);
 ---
 
 <Layout title="Home">
@@ -18,33 +11,38 @@ const galleryItems = [
   <section class="hero">
     <div class="container hero-inner">
       <div class="hero-content">
-        <p class="hero-eyebrow">Award-winning a cappella choir</p>
-        <h1>Singing together<br />in York since 2024</h1>
-        <p class="hero-body">
-          York City Harmonisers is a mixed-voice choir that creates thrilling
-          music — spanning barbershop, rock, musical theatre, and jazz — while
-          having the most fun possible.
-        </p>
+        <p class="hero-eyebrow">{home.hero_eyebrow}</p>
+        <h1 set:html={home.hero_title} />
+        <p class="hero-body">{home.hero_body}</p>
         <div class="hero-actions">
-          <a href="/join" class="btn btn-white">Sing with us!</a>
-          <a href="/about" class="btn btn-outline-white">Learn more</a>
+          <a href="/join" class="btn btn-white">{home.hero_cta_primary}</a>
+          <a href="/about" class="btn btn-outline-white">{home.hero_cta_secondary}</a>
         </div>
       </div>
-      <img src="yccf2025.jpg" class="hero-image" aria-hidden="true">
+      {mediaUrl(home.hero_image) && (
+        <img
+          src={mediaUrl(home.hero_image)!}
+          alt={home.hero_image?.alternativeText ?? ""}
+          class="hero-image"
+          aria-hidden="true"
+        />
+      )}
     </div>
   </section>
 
   <!-- ── Gallery ──────────────────────────────────────────── -->
   <section class="section">
     <div class="container">
-      <h2 class="section-title">Recent highlights</h2>
-      <p class="section-subtitle">
-        A glimpse at what we've been up to.
-      </p>
+      <h2 class="section-title">{home.gallery_section_title}</h2>
+      <p class="section-subtitle">{home.gallery_section_subtitle}</p>
       <div class="gallery-grid">
-        {galleryItems.map((item) => (
+        {(home.gallery_items ?? []).map((item) => (
           <figure class="gallery-item card">
-            <img src=`${item.image}` class="gallery-img"/>
+            {mediaUrl(item.image) ? (
+              <img src={mediaUrl(item.image)!} alt={item.image?.alternativeText ?? item.caption} class="gallery-img" />
+            ) : (
+              <div class="gallery-img img-placeholder" aria-hidden="true" />
+            )}
             <figcaption>{item.caption}</figcaption>
           </figure>
         ))}
@@ -56,33 +54,17 @@ const galleryItems = [
   <section class="section section--purple">
     <div class="container about-snippet">
       <div class="about-text">
-        <h2>What we're about</h2>
-        <p>
-          Formed in 2024, York City Harmonisers welcomes singers of all
-          experience levels. Our speciality is barbershop harmony, but our
-          repertoire spans rock anthems, musical theatre, and jazz standards —
-          so there's always something new to learn and love.
-        </p>
-        <p>
-          We rehearse every two weeks on Tuesday evenings at the Super
-          Sustainable Centre, Derwent Way, York — and we always offer a free
-          trial rehearsal.
-        </p>
-        <a href="/about" class="btn btn-white" style="margin-top:1rem;">Meet the team →</a>
+        <h2>{home.about_title}</h2>
+        <p>{home.about_body}</p>
+        <a href="/about" class="btn btn-white" style="margin-top:1rem;">{home.about_cta_text}</a>
       </div>
       <div class="about-stats">
-        <div class="stat">
-          <span class="stat-number">2024</span>
-          <span class="stat-label">Founded</span>
-        </div>
-        <div class="stat">
-          <span class="stat-number">Mixed</span>
-          <span class="stat-label">Voices</span>
-        </div>
-        <div class="stat">
-          <span class="stat-number">Free</span>
-          <span class="stat-label">Trial rehearsal</span>
-        </div>
+        {(home.about_stats ?? []).map((stat) => (
+          <div class="stat">
+            <span class="stat-number">{stat.number}</span>
+            <span class="stat-label">{stat.label}</span>
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -97,15 +79,15 @@ const galleryItems = [
           {latestNews.map((post) => (
             <a href={`/news/${post.slug}`} class="news-card card">
               <div class="news-card-body">
-                <time class="news-date" datetime={post.data.date.toISOString()}>
-                  {post.data.date.toLocaleDateString("en-GB", {
+                <time class="news-date" datetime={post.date}>
+                  {new Date(post.date).toLocaleDateString("en-GB", {
                     day: "numeric",
                     month: "long",
                     year: "numeric",
                   })}
                 </time>
-                <h3>{post.data.title}</h3>
-                <p>{post.data.summary}</p>
+                <h3>{post.title}</h3>
+                <p>{post.summary}</p>
               </div>
             </a>
           ))}
@@ -120,13 +102,10 @@ const galleryItems = [
   <!-- ── Join CTA ──────────────────────────────────────────── -->
   <section class="section join-cta">
     <div class="container">
-      <h2>Ready to join us?</h2>
-      <p>
-        No audition required — just a love of singing. Come along for a free
-        trial rehearsal and see if we're the right fit for you.
-      </p>
+      <h2>{home.join_cta_title}</h2>
+      <p>{home.join_cta_body}</p>
       <a href="/join" class="btn btn-primary" style="margin-top:1.5rem;">
-        Get in touch
+        {home.join_cta_button}
       </a>
     </div>
   </section>

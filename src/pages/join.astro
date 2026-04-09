@@ -2,6 +2,9 @@
 export const prerender = false;
 
 import Layout from "../layouts/Layout.astro";
+import { getJoinPage } from "../lib/strapi";
+
+const join = await getJoinPage();
 
 let success = false;
 let error = "";
@@ -50,12 +53,9 @@ if (Astro.request.method === "POST") {
   <!-- ── Page hero ─────────────────────────────────────────── -->
   <section class="page-hero">
     <div class="container">
-      <p class="eyebrow">Come and sing</p>
-      <h1>Sing with us!</h1>
-      <p>
-        No audition needed. Just fill in the form below and we'll be in touch to
-        arrange your free trial rehearsal.
-      </p>
+      <p class="eyebrow">{join.hero_eyebrow}</p>
+      <h1>{join.hero_title}</h1>
+      <p>{join.hero_subtitle}</p>
     </div>
   </section>
 
@@ -151,18 +151,17 @@ if (Astro.request.method === "POST") {
         <div class="info-block">
           <h3>What to expect</h3>
           <ul class="expect-list">
-            <li>A warm welcome from the whole choir</li>
-            <li>An introduction to our repertoire and rehearsal style</li>
-            <li>No pressure — just come and enjoy yourself</li>
-            <li>A chance to meet Musical Director Nick Bryant</li>
+            {(join.expect_items ?? []).map((item) => (
+              <li>{item.text}</li>
+            ))}
           </ul>
         </div>
 
         <div class="info-block">
           <h3>Rehearsal details</h3>
-          <p><strong>When:</strong> Every two weeks, Tuesday 19:45–21:45</p>
+          <p><strong>When:</strong> {join.rehearsal_when}</p>
           <p style="margin-top:0.5rem;">
-            <strong>Where:</strong> Super Sustainable Centre, Derwent Way, York, YO31 0RW
+            <strong>Where:</strong> {join.rehearsal_where}
           </p>
         </div>
 
@@ -170,8 +169,8 @@ if (Astro.request.method === "POST") {
           <h3>Prefer to email?</h3>
           <p>
             You can also reach us directly at
-            <a href="mailto:secretary@yorkcityharmonisers.com">
-              secretary@yorkcityharmonisers.com
+            <a href={`mailto:${join.contact_email}`}>
+              {join.contact_email}
             </a>
           </p>
         </div>

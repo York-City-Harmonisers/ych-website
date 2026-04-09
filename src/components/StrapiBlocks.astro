@@ -1,0 +1,73 @@
+---
+import type { StrapiBlock, InlineNode } from "../lib/strapi";
+import { mediaUrl } from "../lib/strapi";
+
+interface Props {
+  content: StrapiBlock[] | null | undefined;
+}
+
+const { content } = Astro.props;
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function safeHref(url: string): string {
+  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/") || url.startsWith("mailto:")) {
+    return url;
+  }
+  return "#";
+}
+
+function renderInlines(children: InlineNode[]): string {
+  return children
+    .map((node) => {
+      if (node.type === "link") {
+        return `<a href="${escapeHtml(safeHref(node.url))}">${renderInlines(node.children)}</a>`;
+      }
+      let text = escapeHtml(node.text);
+      if (node.bold) text = `<strong>${text}</strong>`;
+      if (node.italic) text = `<em>${text}</em>`;
+      if (node.underline) text = `<u>${text}</u>`;
+      if (node.strikethrough) text = `<s>${text}</s>`;
+      if (node.code) text = `<code>${text}</code>`;
+      return text;
+    })
+    .join("");
+}
+
+function renderBlock(block: StrapiBlock): string {
+  switch (block.type) {
+    case "paragraph":
+      return `<p>${renderInlines(block.children)}</p>`;
+    case "heading":
+      return `<h${block.level}>${renderInlines(block.children)}</h${block.level}>`;
+    case "list": {
+      const tag = block.format === "ordered" ? "ol" : "ul";
+      const items = block.children
+        .map((item) => `<li>${renderInlines(item.children)}</li>`)
+        .join("");
+      return `<${tag}>${items}</${tag}>`;
+    }
+    case "quote":
+      return `<blockquote>${renderInlines(block.children)}</blockquote>`;
+    case "code":
+      return `<pre><code>${escapeHtml(block.children[0].text)}</code></pre>`;
+    case "image": {
+      const src = mediaUrl(block.image);
+      const alt = escapeHtml(block.image.alternativeText ?? "");
+      return src ? `<img src="${src}" alt="${alt}" />` : "";
+    }
+    default:
+      return "";
+  }
+}
+
+const html = content?.map(renderBlock).join("\n") ?? "";
+---
+
+<div class="strapi-blocks" set:html={html} />

@@ -1,10 +1,8 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { getCollection } from "astro:content";
+import { getNewsPosts, mediaUrl } from "../../lib/strapi";
 
-const posts = (await getCollection("news")).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+const posts = await getNewsPosts();
 ---
 
 <Layout
@@ -30,23 +28,27 @@ const posts = (await getCollection("news")).sort(
           {posts.map((post) => (
             <li>
               <a href={`/news/${post.slug}`} class="post-card card">
-                <!-- PLACEHOLDER: Replace with post.data.image if provided -->
-                <div class="post-image img-placeholder" aria-hidden="true">
-                  Photo placeholder
-                </div>
+                {mediaUrl(post.image) ? (
+                  <img
+                    class="post-image"
+                    src={mediaUrl(post.image)!}
+                    alt={post.image?.alternativeText ?? post.title}
+                  />
+                ) : (
+                  <div class="post-image img-placeholder" aria-hidden="true">
+                    Photo placeholder
+                  </div>
+                )}
                 <div class="post-body">
-                  <time
-                    class="post-date"
-                    datetime={post.data.date.toISOString()}
-                  >
-                    {post.data.date.toLocaleDateString("en-GB", {
+                  <time class="post-date" datetime={post.date}>
+                    {new Date(post.date).toLocaleDateString("en-GB", {
                       day: "numeric",
                       month: "long",
                       year: "numeric",
                     })}
                   </time>
-                  <h2>{post.data.title}</h2>
-                  <p>{post.data.summary}</p>
+                  <h2>{post.title}</h2>
+                  <p>{post.summary}</p>
                   <span class="read-more">Read more →</span>
                 </div>
               </a>
@@ -110,6 +112,7 @@ const posts = (await getCollection("news")).sort(
   .post-image {
     height: 100%;
     min-height: 200px;
+    object-fit: cover;
   }
 
   .post-body {

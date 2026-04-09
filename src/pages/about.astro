@@ -1,5 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import StrapiBlocks from "../components/StrapiBlocks.astro";
+import { getAboutPage, mediaUrl } from "../lib/strapi";
+
+const about = await getAboutPage();
 ---
 
 <Layout
@@ -10,10 +14,8 @@ import Layout from "../layouts/Layout.astro";
   <section class="page-hero">
     <div class="container">
       <p class="eyebrow">About us</p>
-      <h1>Our story</h1>
-      <p>
-        A choir built on harmony, friendship, and a shared love of great music.
-      </p>
+      <h1>{about.hero_title}</h1>
+      <p>{about.hero_subtitle}</p>
     </div>
   </section>
 
@@ -21,24 +23,20 @@ import Layout from "../layouts/Layout.astro";
   <section class="section">
     <div class="container story-grid">
       <div class="story-text">
-        <h2 class="section-title">Who we are</h2>
-        <p>
-          York City Harmonisers is a mixed-voice choir based in York, formed in
-          2024. We strive to create thrilling music while having the most fun
-          possible.
-        </p>
-        <p>
-          We welcome singers of all experience levels — from seasoned performers
-          to complete beginners. Our speciality is barbershop harmony, but our
-          repertoire stretches from rock anthems and musical theatre to jazz
-          standards, so there's always something fresh to explore.
-        </p>
-        <p>
-          No audition is needed to join us. Just come along to a rehearsal and
-          see how you get on!
-        </p>
+        <h2 class="section-title">{about.story_title}</h2>
+        <StrapiBlocks content={about.story_paragraphs} />
       </div>
-      <img class="story-image" src="group-photo.jpg" />
+      {
+        mediaUrl(about.story_image) ? (
+          <img
+            class="story-image"
+            src={mediaUrl(about.story_image)!}
+            alt={about.story_image?.alternativeText ?? ""}
+          />
+        ) : (
+          <div class="story-image img-placeholder" aria-hidden="true" />
+        )
+      }
     </div>
   </section>
 
@@ -51,15 +49,13 @@ import Layout from "../layouts/Layout.astro";
         <ul class="info-list">
           <li>
             <span class="info-icon">📅</span>
-            <span
-              >Every two weeks on <strong>Tuesday evenings</strong>, 19:45–21:45</span
-            >
+            <span set:html={about.rehearsal_day_time} />
           </li>
           <li>
             <span class="info-icon">📍</span>
             <span>
-              <strong>Poppleton Methodist Church</strong><br />
-              Upper Poppleton, York YO26 6DP
+              <strong>{about.rehearsal_venue_name}</strong><br />
+              {about.rehearsal_address}
             </span>
           </li>
           <li>
@@ -71,14 +67,19 @@ import Layout from "../layouts/Layout.astro";
           Book a trial rehearsal
         </a>
       </div>
-      <iframe
-        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2346.2818733605586!2d-1.1562887228801912!3d53.980019127121686!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x487936b00b6aef69%3A0xad5e2aab763e124!2sPoppleton%20Methodist%20Church!5e0!3m2!1sen!2suk!4v1774961073720!5m2!1sen!2suk"
-        width="600"
-        height="450"
-        style="border:0;"
-        allowfullscreen=""
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"></iframe>
+      {
+        about.rehearsal_map_url && (
+          <iframe
+            src={about.rehearsal_map_url}
+            width="600"
+            height="450"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          />
+        )
+      }
     </div>
   </section>
 
@@ -89,16 +90,21 @@ import Layout from "../layouts/Layout.astro";
       <p class="section-subtitle">The person who makes us sound good.</p>
 
       <div class="director-card card">
-        <img src="nick.jpg" class="director-photo" aria-hidden="true" />
+        {
+          mediaUrl(about.director_image) ? (
+            <img
+              src={mediaUrl(about.director_image)!}
+              alt={about.director_image?.alternativeText ?? about.director_name}
+              class="director-photo"
+            />
+          ) : (
+            <div class="director-photo img-placeholder" aria-hidden="true" />
+          )
+        }
         <div class="director-info">
-          <h3>Nick Bryant</h3>
-          <p class="director-role">Musical Director</p>
-          <p>
-            Nick has over 15 years of experience in barbershop — as a singer,
-            arranger, and director. He leads York City Harmonisers with energy,
-            expertise, and a genuine passion for making every rehearsal both
-            productive and enjoyable.
-          </p>
+          <h3>{about.director_name}</h3>
+          <p class="director-role">{about.director_role}</p>
+          <p>{about.director_bio}</p>
         </div>
       </div>
     </div>
@@ -187,11 +193,6 @@ import Layout from "../layouts/Layout.astro";
     margin-top: 0.1rem;
   }
 
-  .map-placeholder {
-    height: 280px;
-    border-radius: var(--radius-md);
-  }
-
   /* Director */
   .director-card {
     display: grid;
@@ -222,44 +223,6 @@ import Layout from "../layouts/Layout.astro";
     max-width: none;
   }
 
-  /* Committee */
-  .section--purple {
-    background: var(--color-primary);
-    color: #fff;
-  }
-
-  .section--purple h2 {
-    color: #fff;
-    margin-bottom: 0.5rem;
-  }
-
-  .committee-subtitle {
-    opacity: 0.75;
-    margin-bottom: 2.5rem;
-  }
-
-  .committee-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-  }
-
-  .committee-card {
-    text-align: center;
-  }
-
-  .committee-name {
-    font-weight: 700;
-    color: #fff;
-    max-width: none;
-  }
-
-  .committee-role {
-    font-size: 0.8rem;
-    opacity: 0.7;
-    max-width: none;
-  }
-
   @media (max-width: 900px) {
     .story-grid,
     .rehearsal-grid,
@@ -271,15 +234,6 @@ import Layout from "../layouts/Layout.astro";
     }
     .director-photo {
       height: 200px;
-    }
-    .committee-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  @media (max-width: 600px) {
-    .committee-grid {
-      grid-template-columns: repeat(2, 1fr);
     }
   }
 </style>

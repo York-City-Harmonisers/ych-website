@@ -1,27 +1,37 @@
 ---
+import { getGlobal } from "../lib/strapi";
+
+const global = await getGlobal();
+
 const socials = [
-  {
-    href: "https://instagram.com/yorkcityharmonisers",
-    label: "Instagram",
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`,
-  },
-  {
-    href: "https://facebook.com/yorkcityharmonisers",
-    label: "Facebook",
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`,
-  },
-  {
-    href: "https://youtube.com/yorkcityharmonisers",
-    label: "YouTube",
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>`,
-  },
-];
+  global.instagram_url
+    ? {
+        href: global.instagram_url,
+        label: "Instagram",
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`,
+      }
+    : null,
+  global.facebook_url
+    ? {
+        href: global.facebook_url,
+        label: "Facebook",
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`,
+      }
+    : null,
+  global.youtube_url
+    ? {
+        href: global.youtube_url,
+        label: "YouTube",
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>`,
+      }
+    : null,
+].filter(Boolean);
 ---
 
 <footer class="site-footer">
   <div class="container footer-inner">
     <div class="footer-brand">
-      <p class="footer-name">York City Harmonisers</p>
+      <p class="footer-name">{global.site_name}</p>
       <p class="footer-tagline">Award-winning a cappella choir, York</p>
     </div>
 
@@ -35,32 +45,34 @@ const socials = [
     </nav>
 
     <div class="footer-contact">
-      <p>
-        <a href="mailto:secretary@yorkcityharmonisers.com">
-          secretary@yorkcityharmonisers.com
-        </a>
-      </p>
-      <div class="social-links">
-        {
-          socials.map((s) => (
+      {global.contact_email && (
+        <p>
+          <a href={`mailto:${global.contact_email}`}>
+            {global.contact_email}
+          </a>
+        </p>
+      )}
+      {socials.length > 0 && (
+        <div class="social-links">
+          {socials.map((s) => (
             <a
-              href={s.href}
+              href={s!.href}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={s.label}
+              aria-label={s!.label}
               class="social-link"
-              set:html={s.icon}
+              set:html={s!.icon}
             />
-          ))
-        }
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   </div>
 
   <div class="footer-bottom">
     <div class="container">
       <p>
-        &copy; {new Date().getFullYear()} York City Harmonisers. All rights reserved.
+        &copy; {new Date().getFullYear()} {global.site_name}. All rights reserved.
       </p>
     </div>
   </div>

@@ -1,54 +1,58 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { getCollection, getEntry } from "astro:content";
+import StrapiBlocks from "../../components/StrapiBlocks.astro";
+import { getNewsPosts, getNewsPost, mediaUrl } from "../../lib/strapi";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("news");
-  return posts.map((post) => ({
-    params: { slug: post.slug },
-  }));
+  const posts = await getNewsPosts();
+  return posts.map((post) => ({ params: { slug: post.slug } }));
 }
 
 const { slug } = Astro.params;
-const post = await getEntry("news", slug);
+const post = await getNewsPost(slug);
 
 if (!post) {
   return Astro.redirect("/news");
 }
-
-const { Content } = await post.render();
 ---
 
-<Layout title={post.data.title} description={post.data.summary}>
+<Layout title={post.title} description={post.summary}>
   <!-- ── Post hero ──────────────────────────────────────────── -->
   <section class="post-hero">
     <div class="container">
       <a href="/news" class="back-link">← All news</a>
-      <time class="post-date" datetime={post.data.date.toISOString()}>
-        {post.data.date.toLocaleDateString("en-GB", {
+      <time class="post-date" datetime={post.date}>
+        {new Date(post.date).toLocaleDateString("en-GB", {
           day: "numeric",
           month: "long",
           year: "numeric",
         })}
       </time>
-      <h1>{post.data.title}</h1>
-      <p class="post-summary">{post.data.summary}</p>
+      <h1>{post.title}</h1>
+      <p class="post-summary">{post.summary}</p>
     </div>
   </section>
 
-  <!-- PLACEHOLDER: Replace with post.data.image if provided -->
-  <div class="post-cover img-placeholder" aria-hidden="true">
-    Photo placeholder
-  </div>
+  {mediaUrl(post.image) ? (
+    <img
+      class="post-cover"
+      src={mediaUrl(post.image)!}
+      alt={post.image?.alternativeText ?? post.title}
+    />
+  ) : (
+    <div class="post-cover img-placeholder" aria-hidden="true">
+      Photo placeholder
+    </div>
+  )}
 
   <!-- ── Post content ───────────────────────────────────────── -->
   <article class="section">
     <div class="container post-content">
-      <Content />
+      <StrapiBlocks content={post.content} />
     </div>
   </article>
 
-  <!-- ── More news ──────────────────────────────────────────── -->
+  <!-- ── Back link ──────────────────────────────────────────── -->
   <section class="more-news section--accent section">
     <div class="container">
       <a href="/news" class="btn btn-primary">← Back to all news</a>
@@ -104,6 +108,7 @@ const { Content } = await post.render();
   .post-cover {
     height: 360px;
     width: 100%;
+    object-fit: cover;
   }
 
   /* Prose */
