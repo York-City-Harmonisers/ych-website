@@ -1,14 +1,7 @@
 ---
-export const prerender = false;
-
 import Layout from "../../layouts/Layout.astro";
 import StrapiBlocks from "../../components/StrapiBlocks.astro";
-import { getNewsPosts, getNewsPost, mediaUrl } from "../../lib/strapi";
-
-export async function getStaticPaths() {
-  const posts = await getNewsPosts();
-  return posts.map((post) => ({ params: { slug: post.slug } }));
-}
+import { getNewsPost, mediaUrl } from "../../lib/strapi";
 
 const { slug } = Astro.params;
 const post = await getNewsPost(slug);
