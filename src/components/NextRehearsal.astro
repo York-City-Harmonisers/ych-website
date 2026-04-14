@@ -45,7 +45,7 @@ const uid = Math.random().toString(36).slice(2);
       const now = new Date();
       // How many full intervals have elapsed since the anchor?
       const elapsed = now.getTime() - ANCHOR.getTime();
-      const periods = Math.ceil(elapsed / INTERVAL_MS);
+      const periods = Math.floor(elapsed / INTERVAL_MS);
       // Candidate: this period's rehearsal date
       let candidate = new Date(ANCHOR.getTime() + periods * INTERVAL_MS);
 
