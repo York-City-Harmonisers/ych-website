@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { getHomepage, getNewsPosts, mediaUrl } from "../lib/strapi";
+import NextRehearsal from "../components/NextRehearsal.astro";
 
 const [home, allPosts] = await Promise.all([getHomepage(), getNewsPosts()]);
 const latestNews = allPosts.slice(0, 3);
@@ -122,6 +123,9 @@ const latestNews = allPosts.slice(0, 3);
     <div class="container">
       <h2>{home.join_cta_title}</h2>
       <p>{home.join_cta_body}</p>
+      <div class="join-cta-rehearsal">
+        <NextRehearsal />
+      </div>
       <a href="/join" class="btn btn-primary" style="margin-top:1.5rem;">
         {home.join_cta_button}
       </a>
@@ -322,6 +326,18 @@ const latestNews = allPosts.slice(0, 3);
     color: var(--color-text-muted);
     margin-inline: auto;
     max-width: 50ch;
+  }
+
+  .join-cta-rehearsal {
+    margin-top: 1.75rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  .join-cta-rehearsal :global(.rehearsal-card) {
+    text-align: left;
+    max-width: 480px;
+    width: 100%;
   }
 
   @media (max-width: 900px) {

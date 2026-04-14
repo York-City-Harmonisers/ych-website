@@ -2,6 +2,7 @@
 
 import Layout from "../layouts/Layout.astro";
 import { getJoinPage } from "../lib/strapi";
+import NextRehearsal from "../components/NextRehearsal.astro";
 
 const join = await getJoinPage();
 
@@ -156,13 +157,7 @@ if (Astro.request.method === "POST") {
           </ul>
         </div>
 
-        <div class="info-block">
-          <h3>Rehearsal details</h3>
-          <p><strong>When:</strong> {join.rehearsal_when}</p>
-          <p style="margin-top:0.5rem;">
-            <strong>Where:</strong> {join.rehearsal_where}
-          </p>
-        </div>
+        <NextRehearsal />
 
         <div class="info-block">
           <h3>Prefer to email?</h3>
