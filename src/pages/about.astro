@@ -72,7 +72,7 @@ const about = await getAboutPage();
         about.rehearsal_map_url && (
           <iframe
             src={about.rehearsal_map_url}
-            width="600"
+            class="rehearsal-map"
             height="450"
             style="border:0;"
             allowfullscreen=""
@@ -172,6 +172,10 @@ const about = await getAboutPage();
     grid-template-columns: 1fr 1fr;
     gap: 3rem;
     align-items: center;
+  }
+
+  .rehearsal-map {
+    width: 100%;
   }
 
   .info-list {
