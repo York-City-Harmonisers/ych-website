@@ -2,45 +2,7 @@
 export const prerender = false;
 
 import Layout from "../layouts/Layout.astro";
-
-let success = false;
-let error = "";
-
-if (Astro.request.method === "POST") {
-  try {
-    const form = await Astro.request.formData();
-    const name = form.get("name")?.toString().trim() ?? "";
-    const email = form.get("email")?.toString().trim() ?? "";
-    const experience = form.get("experience")?.toString() ?? "";
-    const voicePart = form.get("voice_part")?.toString() ?? "";
-    const message = form.get("message")?.toString().trim() ?? "";
-
-    if (!name || !email) {
-      error = "Please fill in all required fields.";
-    } else {
-      // ── Send notification email ───────────────────────────────────
-      // Configure your email provider here. Example using Resend:
-      //
-      // import { Resend } from "resend";
-      // const resend = new Resend(import.meta.env.RESEND_API_KEY);
-      // await resend.emails.send({
-      //   from: "website@yorkcityharmonisers.com",
-      //   to: "secretary@yorkcityharmonisers.com",
-      //   subject: `New membership enquiry from ${name}`,
-      //   text: `Name: ${name}\nEmail: ${email}\nExperience: ${experience}\nVoice part: ${voicePart}\nMessage: ${message}`,
-      // });
-      //
-      // See: https://resend.com/docs
-      // Add RESEND_API_KEY to your Cloudflare Workers environment variables.
-      // ─────────────────────────────────────────────────────────────
-
-      console.log("Join form submission:", { name, email, experience, voicePart, message });
-      success = true;
-    }
-  } catch {
-    error = "Something went wrong. Please try again or email us directly.";
-  }
-}
+import NextRehearsal from "../components/NextRehearsal.astro";
 ---
 
 <Layout
@@ -63,87 +25,15 @@ if (Astro.request.method === "POST") {
     <div class="container join-layout">
       <!-- ── Form ────────────────────────────────────────────── -->
       <div class="form-card card">
-        {success ? (
-          <div class="success-message">
-            <div class="success-icon" aria-hidden="true">🎵</div>
-            <h2>Thanks, we'll be in touch!</h2>
-            <p>
-              We've received your enquiry and we'll get back to you soon to
-              arrange your trial rehearsal.
-            </p>
-            <a href="/" class="btn btn-primary" style="margin-top:1.25rem;">
-              Back to home
-            </a>
-          </div>
-        ) : (
-          <form method="POST" class="join-form" novalidate>
-            <h2>Membership enquiry</h2>
-
-            {error && (
-              <div class="form-error" role="alert">{error}</div>
-            )}
-
-            <div class="form-group">
-              <label for="name">Full name <span class="required">*</span></label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                required
-                autocomplete="name"
-                placeholder="Jane Smith"
-              />
-            </div>
-
-            <div class="form-group">
-              <label for="email">Email address <span class="required">*</span></label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                required
-                autocomplete="email"
-                placeholder="jane@example.com"
-              />
-            </div>
-
-            <div class="form-group">
-              <label for="voice_part">Voice part (if you know it)</label>
-              <select id="voice_part" name="voice_part">
-                <option value="">I'm not sure yet</option>
-                <option value="soprano">Soprano</option>
-                <option value="mezzo">Mezzo-soprano / Alto</option>
-                <option value="tenor">Tenor</option>
-                <option value="baritone">Baritone</option>
-                <option value="bass">Bass</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="experience">Singing experience</label>
-              <select id="experience" name="experience">
-                <option value="">Please select…</option>
-                <option value="none">Complete beginner</option>
-                <option value="some">A little (school choir, casual singing)</option>
-                <option value="choir">Choir experience</option>
-                <option value="trained">Trained / professional</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="message">Anything else you'd like us to know?</label>
-              <textarea
-                id="message"
-                name="message"
-                placeholder="Questions, availability, how you heard about us…"
-              ></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-submit">
-              Send enquiry
-            </button>
-          </form>
-        )}
+        <iframe
+          data-tally-src="https://tally.so/embed/wbdKd6?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
+          loading="lazy"
+          width="100%"
+          height="1108"
+          frameborder="0"
+          marginheight="0"
+          marginwidth="0"
+          title="York City Harmonisers Sign-up"></iframe>
       </div>
 
       <!-- ── Info sidebar ───────────────────────────────────── -->
@@ -162,7 +52,7 @@ if (Astro.request.method === "POST") {
           <h3>Rehearsal details</h3>
           <p><strong>When:</strong> Every two weeks, Tuesday 19:45–21:45</p>
           <p style="margin-top:0.5rem;">
-            <strong>Where:</strong> Super Sustainable Centre, Derwent Way, York, YO31 0RW
+            <strong>Where:</strong> Clifton Moor Church, York, YO30 4WD
           </p>
         </div>
 
@@ -179,6 +69,28 @@ if (Astro.request.method === "POST") {
     </div>
   </section>
 </Layout>
+
+<script is:inline>
+  var d = document,
+    w = "https://tally.so/widgets/embed.js",
+    v = function () {
+      "undefined" != typeof Tally
+        ? Tally.loadEmbeds()
+        : d
+            .querySelectorAll("iframe[data-tally-src]:not([src])")
+            .forEach(function (e) {
+              e.src = e.dataset.tallySrc;
+            });
+    };
+  if ("undefined" != typeof Tally) v();
+  else if (d.querySelector('script[src="' + w + '"]') == null) {
+    var s = d.createElement("script");
+    s.src = w;
+    s.onload = v;
+    s.onerror = v;
+    d.body.appendChild(s);
+  }
+</script>
 
 <style>
   .page-hero {
@@ -222,55 +134,6 @@ if (Astro.request.method === "POST") {
   /* Form card */
   .form-card {
     padding: 2.5rem;
-  }
-
-  .join-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  .join-form h2 {
-    font-size: 1.375rem;
-    color: var(--color-primary);
-    margin-bottom: 0.5rem;
-  }
-
-  .required {
-    color: #d00;
-  }
-
-  .form-error {
-    background: #fff0f0;
-    border: 1px solid #f5c0c0;
-    border-radius: var(--radius-sm);
-    padding: 0.75rem 1rem;
-    color: #c00;
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-
-  .btn-submit {
-    align-self: flex-start;
-    margin-top: 0.5rem;
-  }
-
-  /* Success */
-  .success-message {
-    text-align: center;
-    padding: 2rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .success-icon {
-    font-size: 3rem;
-  }
-
-  .success-message h2 {
-    color: var(--color-primary);
   }
 
   /* Info sidebar */

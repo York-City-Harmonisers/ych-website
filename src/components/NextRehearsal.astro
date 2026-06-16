@@ -1,0 +1,198 @@
+---
+/**
+ * NextRehearsal
+ *
+ * Calculates and displays the next fortnightly rehearsal date client-side,
+ * so the value stays accurate after static deployment.
+ *
+ * Anchor: Tuesday 14 April 2026, every 14 days thereafter.
+ * Time:   19:45 – 21:45
+ * Venue:  Clifton Moor Church, York
+ */
+
+// Unique ID so multiple instances on the same page don't conflict
+const uid = Math.random().toString(36).slice(2);
+---
+
+<div
+  class="rehearsal-card"
+  id={`rehearsal-card-${uid}`}
+  data-rehearsal-card
+  aria-live="polite"
+>
+  <svg
+    class="rehearsal-icon"
+    aria-hidden="true"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <rect
+      x="3"
+      y="4"
+      width="18"
+      height="18"
+      rx="3"
+      stroke="currentColor"
+      stroke-width="2"></rect>
+    <path d="M3 9h18" stroke="currentColor" stroke-width="2"></path>
+    <path
+      d="M8 2v4M16 2v4"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"></path>
+    <path
+      d="M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2M15 17h2"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"></path>
+  </svg>
+  <div class="rehearsal-body">
+    <p class="rehearsal-label">
+      Next rehearsal <span class="rehearsal-today-badge">Tonight</span>
+    </p>
+    <p class="rehearsal-date" id={`rehearsal-date-${uid}`}>Loading…</p>
+    <p class="rehearsal-meta">
+      <span class="rehearsal-time">19:45 – 21:45</span>
+      <span class="rehearsal-sep" aria-hidden="true">·</span>
+      <span class="rehearsal-venue">Clifton Moor Church, York, YO30 4WD</span>
+    </p>
+  </div>
+</div>
+
+<script define:vars={{ uid }}>
+  (function () {
+    // Anchor date: Tuesday 14 April 2026 (UTC midnight)
+    const ANCHOR = new Date(Date.UTC(2026, 3, 14)); // month is 0-indexed
+    const INTERVAL_MS = 14 * 24 * 60 * 60 * 1000;
+    // Rehearsal ends at 21:45 BST (≈ 20:45 UTC in summer)
+    const END_HOUR_UTC = 20;
+    const END_MIN_UTC = 45;
+
+    function getNextRehearsal() {
+      const now = new Date();
+      // How many full intervals have elapsed since the anchor?
+      const elapsed = now.getTime() - ANCHOR.getTime();
+      const periods = Math.floor(elapsed / INTERVAL_MS);
+      // Candidate: this period's rehearsal date
+      let candidate = new Date(ANCHOR.getTime() + periods * INTERVAL_MS);
+
+      // If the rehearsal today has already finished, advance by one interval
+      const rehearsalEnd = new Date(candidate);
+      rehearsalEnd.setUTCHours(END_HOUR_UTC, END_MIN_UTC, 0, 0);
+      if (now > rehearsalEnd) {
+        candidate = new Date(candidate.getTime() + INTERVAL_MS);
+      }
+
+      return candidate;
+    }
+
+    const next = getNextRehearsal();
+    const today = new Date();
+
+    const isToday =
+      next.getUTCFullYear() === today.getUTCFullYear() &&
+      next.getUTCMonth() === today.getUTCMonth() &&
+      next.getUTCDate() === today.getUTCDate();
+
+    const formatted = next.toLocaleDateString("en-GB", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+
+    const dateEl = document.getElementById(`rehearsal-date-${uid}`);
+    if (dateEl) {
+      dateEl.textContent = formatted;
+    }
+
+    if (isToday) {
+      const cardEl = document.getElementById(`rehearsal-card-${uid}`);
+      cardEl?.classList.add("rehearsal-card--today");
+    }
+  })();
+</script>
+
+<style>
+  .rehearsal-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .rehearsal-card--today {
+    border-color: var(--color-primary-light);
+    background: var(--color-accent);
+    box-shadow: var(--shadow-md);
+  }
+
+  .rehearsal-icon {
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+    color: var(--color-primary);
+  }
+
+  .rehearsal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .rehearsal-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-primary);
+    max-width: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .rehearsal-today-badge {
+    display: none;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.2em 0.6em;
+    border-radius: 999px;
+  }
+
+  .rehearsal-card--today .rehearsal-today-badge {
+    display: inline-block;
+  }
+
+  .rehearsal-date {
+    font-family: var(--font-header);
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--color-text);
+    max-width: none;
+  }
+
+  .rehearsal-meta {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: none;
+  }
+
+  .rehearsal-sep {
+    opacity: 0.4;
+  }
+</style>
