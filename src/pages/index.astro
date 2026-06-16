@@ -122,10 +122,13 @@ const galleryItems = [
     <div class="container">
       <h2>Ready to join us?</h2>
       <p>
-        No audition required — just a love of singing. Come along for a free
+        Come along for a free
         trial rehearsal and see if we're the right fit for you.
       </p>
-      <a href="/join" class="btn btn-primary" style="margin-top:1.5rem;">
+      <div class="join-cta-rehearsal">
+        <NextRehearsal />
+      </div>
+      <a href="/join" class="btn btn-primary">
         Get in touch
       </a>
     </div>
@@ -323,6 +326,18 @@ const galleryItems = [
     color: var(--color-text-muted);
     margin-inline: auto;
     max-width: 50ch;
+  }
+
+  .join-cta-rehearsal {
+    margin-block: 1.5rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  .join-cta-rehearsal > :global(.rehearsal-card) {
+    max-width: 480px;
+    width: 100%;
+    text-align: left;
   }
 
   @media (max-width: 900px) {

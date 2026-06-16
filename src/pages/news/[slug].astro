@@ -36,10 +36,9 @@ const { Content } = await post.render();
     </div>
   </section>
 
-  <!-- PLACEHOLDER: Replace with post.data.image if provided -->
-  <div class="post-cover img-placeholder" aria-hidden="true">
-    Photo placeholder
-  </div>
+  {post.data.image && (
+    <img class="post-cover" src={post.data.image} alt="" />
+  )}
 
   <!-- ── Post content ───────────────────────────────────────── -->
   <article class="section">
@@ -104,6 +103,8 @@ const { Content } = await post.render();
   .post-cover {
     height: 360px;
     width: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   /* Prose */
