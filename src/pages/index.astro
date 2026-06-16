@@ -8,9 +8,9 @@ const latestNews = (await getCollection("news"))
   .slice(0, 3);
 
 const galleryItems = [
-  { caption: "York Community Choir Festival 2025", image: "yccf2025.jpg" },
-  { caption: "Harrogate Music Festival 2025 — Winners!", image: "harrogate2025.jpg" },
-  { caption: "First public performance celebration", image: "group-photo.jpg" },
+  { caption: "York Community Choir Festival 2025", image: "/yccf2025.jpg" },
+  { caption: "Harrogate Music Festival 2025 — Winners!", image: "/harrogate2025.jpg" },
+  { caption: "First public performance celebration", image: "/group-photo.jpg" },
 ];
 ---
 
@@ -31,7 +31,7 @@ const galleryItems = [
           <a href="/about" class="btn btn-outline-white">Learn more</a>
         </div>
       </div>
-      <img src="yccf2025.jpg" class="hero-image" aria-hidden="true">
+      <img src="/yccf2025.jpg" class="hero-image" aria-hidden="true">
     </div>
   </section>
 
@@ -45,7 +45,9 @@ const galleryItems = [
       <div class="gallery-grid">
         {galleryItems.map((item) => (
           <figure class="gallery-item card">
+            
             <img src=`${item.image}` class="gallery-img"/>
+            
             <figcaption>{item.caption}</figcaption>
           </figure>
         ))}
@@ -216,7 +218,9 @@ const galleryItems = [
   }
 
   .gallery-img {
+    width: 100%;
     height: 220px;
+    object-fit: cover;
   }
 
   .gallery-item figcaption {
