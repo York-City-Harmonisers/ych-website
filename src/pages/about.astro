@@ -1,5 +1,16 @@
 ---
 import Layout from "../layouts/Layout.astro";
+
+const repertoire = [
+  { title: "Blame It On The Boogie", artist: "Mick Jackson" },
+  { title: "Can't Buy Me Love", artist: "The Beatles" },
+  { title: "Dancing In The Dark", artist: "Bruce Springsteen" },
+  { title: "God Only Knows", artist: "The Beach Boys" },
+  { title: "New York, New York", artist: "Frank Sinatra" },
+  { title: "Someone Like You", artist: "from Jekyll & Hyde" },
+  { title: "Songbird", artist: "Eva Cassidy" },
+  { title: "The Parting Glass", artist: "Traditional" },
+];
 ---
 
 <Layout
@@ -100,6 +111,27 @@ import Layout from "../layouts/Layout.astro";
           </p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ── Repertoire ─────────────────────────────────────────── -->
+  <section class="section section--accent">
+    <div class="container">
+      <h2 class="section-title">Repertoire</h2>
+      <p class="section-subtitle">
+        From barbershop classics to pop anthems — here's a taste of what we
+        sing.
+      </p>
+      <ul class="repertoire-grid">
+        {
+          repertoire.map((song) => (
+            <li class="repertoire-item">
+              <span class="repertoire-title">{song.title}</span>
+              <span class="repertoire-artist">{song.artist}</span>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 </Layout>
@@ -259,6 +291,40 @@ import Layout from "../layouts/Layout.astro";
     max-width: none;
   }
 
+  /* Repertoire */
+  .repertoire-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 2rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .repertoire-item {
+    background: #fff;
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  }
+
+  .repertoire-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .repertoire-artist {
+    font-size: 0.8rem;
+    color: var(--color-primary);
+    font-family: var(--font-header);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
   @media (max-width: 900px) {
     .story-grid,
     .rehearsal-grid,
@@ -274,11 +340,17 @@ import Layout from "../layouts/Layout.astro";
     .committee-grid {
       grid-template-columns: repeat(3, 1fr);
     }
+    .repertoire-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
   }
 
   @media (max-width: 600px) {
     .committee-grid {
       grid-template-columns: repeat(2, 1fr);
+    }
+    .repertoire-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>
