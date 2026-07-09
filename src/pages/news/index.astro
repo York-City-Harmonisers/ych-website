@@ -12,7 +12,7 @@ const posts = (await getCollection("news")).sort(
   description="The latest news and updates from York City Harmonisers."
 >
   <!-- ── Page hero ─────────────────────────────────────────── -->
-  <section class="page-hero">
+  <section class="page-hero hero-gradient">
     <div class="container">
       <p class="eyebrow">What's happening</p>
       <h1>News &amp; updates</h1>
@@ -58,41 +58,6 @@ const posts = (await getCollection("news")).sort(
 </Layout>
 
 <style>
-  .page-hero {
-    background: linear-gradient(
-      135deg,
-      var(--color-primary) 0%,
-      var(--color-primary-light) 100%
-    );
-    color: #fff;
-    padding-block: 4rem;
-  }
-
-  .page-hero .eyebrow {
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: 0.8rem;
-    font-weight: 700;
-    opacity: 0.7;
-    margin-bottom: 0.5rem;
-    max-width: none;
-  }
-
-  .page-hero h1 {
-    color: #fff;
-    margin-bottom: 0.75rem;
-  }
-
-  .page-hero p {
-    opacity: 0.85;
-    font-size: 1.1rem;
-  }
-
-  .empty {
-    color: var(--color-text-muted);
-    font-size: 1.1rem;
-  }
-
   .posts-list {
     display: flex;
     flex-direction: column;
