@@ -1,0 +1,85 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getCollection, getEntry } from "astro:content";
+import { isPastEvent, formatEventDate, formatEventTime } from "../../lib/events";
+
+export async function getStaticPaths() {
+  const events = await getCollection("events");
+  return events.map((event) => ({
+    params: { slug: event.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const event = await getEntry("events", slug);
+
+if (!event) {
+  return Astro.redirect("/events");
+}
+
+const { Content } = await event.render();
+const { title, date, endDate, location, summary, ticketUrl, image } = event.data;
+const isPast = isPastEvent(event.data);
+---
+
+<Layout title={title} description={summary}>
+  <section class="event-hero hero-gradient detail-hero">
+    <div class="container">
+      <a href="/events" class="back-link">← All events</a>
+      {isPast && <span class="past-badge">Past event</span>}
+      <time class="event-date detail-date" datetime={date.toISOString()}>
+        {formatEventDate(date)} · {formatEventTime(date)}
+        {endDate && ` – ${formatEventTime(endDate)}`}
+      </time>
+      <h1>{title}</h1>
+      <p class="event-location">{location}</p>
+      <p class="event-summary">{summary}</p>
+      {ticketUrl && !isPast && (
+        <a href={ticketUrl} class="btn btn-white" target="_blank" rel="noopener noreferrer">
+          Tickets &amp; RSVP →
+        </a>
+      )}
+    </div>
+  </section>
+
+  {image && <img class="cover-image" src={image} alt="" />}
+
+  <article class="section">
+    <div class="container prose">
+      <Content />
+    </div>
+  </article>
+
+  <section class="more-events section--accent section">
+    <div class="container">
+      <a href="/events" class="btn btn-primary">← Back to all events</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .past-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.15);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.2em 0.7em;
+    border-radius: 999px;
+    margin-bottom: 0.75rem;
+  }
+
+  .event-location {
+    font-weight: 600;
+    opacity: 0.9;
+    margin-bottom: 0.25rem;
+  }
+
+  .event-summary {
+    font-size: 1.1rem;
+    opacity: 0.85;
+    max-width: 60ch;
+    margin-bottom: 1.25rem;
+  }
+</style>
