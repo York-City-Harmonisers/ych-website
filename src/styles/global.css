@@ -153,6 +153,17 @@ p {
   background-color: var(--color-accent);
 }
 
+.btn-outline-white {
+  background-color: transparent;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.btn-outline-white:hover {
+  border-color: #fff;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
 /* ── Cards ─────────────────────────────────────────────────── */
 .card {
   background: var(--color-surface);

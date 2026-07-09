@@ -1,0 +1,105 @@
+---
+import { getCollection } from "astro:content";
+import {
+  isPastEvent,
+  compareByDateAsc,
+  formatEventDate,
+  formatEventTime,
+} from "../lib/events";
+
+const nextFeatured = (await getCollection("events"))
+  .filter((event) => event.data.featured && !isPastEvent(event.data))
+  .sort((a, b) => compareByDateAsc(a.data, b.data))[0];
+---
+
+{nextFeatured && (
+  <section class="section featured-event-section">
+    <div class="container">
+      <div class="featured-event card">
+        <div class="featured-event-body">
+          <p class="featured-event-label">Featured event</p>
+          <h2>{nextFeatured.data.title}</h2>
+          <p class="featured-event-meta">
+            <time datetime={nextFeatured.data.date.toISOString()}>
+              {formatEventDate(nextFeatured.data.date)} · {formatEventTime(nextFeatured.data.date)}
+            </time>
+            <span class="featured-event-sep" aria-hidden="true">·</span>
+            <span>{nextFeatured.data.location}</span>
+          </p>
+          <p class="featured-event-summary">{nextFeatured.data.summary}</p>
+          <div class="featured-event-actions">
+            <a href={`/events/${nextFeatured.slug}`} class="btn btn-outline-white">Details</a>
+            {nextFeatured.data.ticketUrl && (
+              <a
+                href={nextFeatured.data.ticketUrl}
+                class="btn btn-white"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Get tickets →
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .featured-event-section {
+    padding-block: 3rem 0;
+  }
+
+  .featured-event {
+    background: linear-gradient(
+      135deg,
+      var(--color-primary) 0%,
+      var(--color-primary-light) 100%
+    );
+    color: #fff;
+    padding: 2rem 2.5rem;
+    border: none;
+  }
+
+  .featured-event-label {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.75rem;
+    font-weight: 700;
+    opacity: 0.75;
+    margin-bottom: 0.5rem;
+    max-width: none;
+  }
+
+  .featured-event h2 {
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .featured-event-meta {
+    opacity: 0.85;
+    font-size: 0.95rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+    max-width: none;
+  }
+
+  .featured-event-sep {
+    opacity: 0.5;
+  }
+
+  .featured-event-summary {
+    opacity: 0.9;
+    margin-bottom: 1.25rem;
+    max-width: 60ch;
+  }
+
+  .featured-event-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+</style>

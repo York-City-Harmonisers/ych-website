@@ -1,5 +1,6 @@
 ---
 import NextRehearsal from "../components/NextRehearsal.astro";
+import FeaturedEvent from "../components/FeaturedEvent.astro";
 import Layout from "../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 
@@ -34,6 +35,8 @@ const galleryItems = [
       <img src="/yccf2025.jpg" class="hero-image" aria-hidden="true">
     </div>
   </section>
+
+  <FeaturedEvent />
 
   <!-- ── Gallery ──────────────────────────────────────────── -->
   <section class="section">
@@ -182,23 +185,6 @@ const galleryItems = [
     display: flex;
     gap: 1rem;
     flex-wrap: wrap;
-  }
-
-  .btn-outline-white {
-    display: inline-block;
-    padding: 0.75rem 1.75rem;
-    border-radius: var(--radius-lg);
-    font-weight: 700;
-    font-size: 1rem;
-    background: transparent;
-    color: #fff;
-    border: 2px solid rgba(255, 255, 255, 0.6);
-    transition: border-color 0.15s ease, background-color 0.15s ease;
-  }
-
-  .btn-outline-white:hover {
-    border-color: #fff;
-    background-color: rgba(255, 255, 255, 0.1);
   }
 
   .hero-image {
