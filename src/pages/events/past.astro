@@ -1,0 +1,38 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import EventCard from "../../components/EventCard.astro";
+import { getCollection } from "astro:content";
+import { isPastEvent, compareByDateDesc } from "../../lib/events";
+
+const past = (await getCollection("events"))
+  .filter((event) => isPastEvent(event.data))
+  .sort((a, b) => compareByDateDesc(a.data, b.data));
+---
+
+<Layout
+  title="Past events"
+  description="A look back at previous York City Harmonisers concerts, competitions, and events."
+>
+  <section class="page-hero hero-gradient">
+    <div class="container">
+      <a href="/events" class="back-link">← Upcoming events</a>
+      <p class="eyebrow">Looking back</p>
+      <h1>Past events</h1>
+      <p>A look back at where we've been and what we've been up to.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {past.length === 0 ? (
+        <p class="empty">No past events yet — check back after our first event!</p>
+      ) : (
+        <ul class="events-list">
+          {past.map((event) => (
+            <li><EventCard event={event} /></li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+</Layout>
