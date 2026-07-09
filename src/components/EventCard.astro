@@ -1,0 +1,126 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatEventDate, formatEventTime } from "../lib/events";
+
+interface Props {
+  event: CollectionEntry<"events">;
+  featured?: boolean;
+}
+
+const { event, featured = false } = Astro.props;
+const { title, date, endDate, location, summary, ticketUrl, image } = event.data;
+---
+
+<a
+  href={`/events/${event.slug}`}
+  class:list={[
+    "event-card",
+    "card",
+    { "event-card--featured": featured, "event-card--no-image": !image },
+  ]}
+>
+  {image && <img class="event-image" src={image} alt="" />}
+  <div class="event-body">
+    {featured && <span class="event-badge">Featured</span>}
+    <time class="event-date" datetime={date.toISOString()}>
+      {formatEventDate(date)} · {formatEventTime(date)}
+      {endDate && ` – ${formatEventTime(endDate)}`}
+    </time>
+    <h2>{title}</h2>
+    <p class="event-location">{location}</p>
+    <p class="event-summary">{summary}</p>
+    {ticketUrl && <span class="event-ticket-link">Tickets &amp; info →</span>}
+  </div>
+</a>
+
+<style>
+  .event-card {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .event-card.event-card--no-image {
+    grid-template-columns: 1fr;
+  }
+
+  .event-card--featured {
+    grid-template-columns: 360px 1fr;
+    border: 2px solid var(--color-primary-light);
+  }
+
+  .event-card--featured.event-card--no-image {
+    grid-template-columns: 1fr;
+  }
+
+  .event-image {
+    height: 100%;
+    min-height: 200px;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .event-body {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .event-badge {
+    align-self: flex-start;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.2em 0.7em;
+    border-radius: 999px;
+    margin-bottom: 0.25rem;
+  }
+
+  .event-date {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-primary);
+  }
+
+  .event-body h2 {
+    font-size: 1.375rem;
+  }
+
+  .event-location {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .event-summary {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+  }
+
+  .event-ticket-link {
+    color: var(--color-primary);
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+  }
+
+  @media (max-width: 700px) {
+    .event-card,
+    .event-card--featured {
+      grid-template-columns: 1fr;
+    }
+    .event-image {
+      height: 200px;
+    }
+    .event-body {
+      padding: 1.25rem;
+    }
+  }
+</style>
