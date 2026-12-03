@@ -1,6 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { getCollection, getEntry } from "astro:content";
+import { getCollection, getEntry, render } from "astro:content";
 import {
   isPastEvent,
   formatEventDate,
@@ -10,7 +10,7 @@ import {
 export async function getStaticPaths() {
   const events = await getCollection("events");
   return events.map((event) => ({
-    params: { slug: event.slug },
+    params: { slug: event.id },
   }));
 }
 
@@ -21,7 +21,7 @@ if (!event) {
   return Astro.redirect("/events");
 }
 
-const { Content } = await event.render();
+const { Content } = await render(event);
 const { title, date, endDate, location, summary, ticketUrl, image } =
   event.data;
 const isPast = isPastEvent(event.data);

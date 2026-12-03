@@ -1,6 +1,6 @@
 # Editing site content
 
-Events and news posts are Markdown files in `src/content/`. Each file becomes a page; its filename (without `.md`) becomes the URL slug. The fields allowed at the top of each file (the "frontmatter") are defined in `src/content/config.ts`. If a field is missing or has the wrong type, `npm run build` fails and names the file.
+Events and news posts are Markdown files in `src/content/`. Each file becomes a page; its filename (without `.md`) becomes the URL slug. The fields allowed at the top of each file (the "frontmatter") are defined in `src/content.config.ts`. If a field is missing or has the wrong type, `npm run build` fails and names the file.
 
 ## Events
 
