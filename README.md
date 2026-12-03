@@ -29,6 +29,8 @@ The dev server runs at <http://localhost:4321> and reloads when you save.
 | `npm run dev`        | Start the local dev server.                                          |
 | `npm run build`      | Build the site into `dist/`. Fails on invalid content frontmatter.   |
 | `npm test`           | Run the unit tests (Node's built-in test runner, `*.test.ts` files). |
+| `npm run check`      | Type-check `.astro` and `.ts` files.                                 |
+| `npm run format`     | Format everything with Prettier (`format:check` only reports).       |
 | `npm run preview`    | Build, then serve `dist/` through Wrangler, as Cloudflare would.     |
 | `npm run deploy`     | Manual deploy to Cloudflare. Not normally needed; see Deployment.    |
 | `npm run cf-typegen` | Regenerate Cloudflare Worker types.                                  |
@@ -50,6 +52,7 @@ src/
   styles/global.css Design tokens and shared classes
 public/             Static files served as-is (images, favicon)
 docs/               Contributor docs, design specs and implementation plans
+.github/            CI workflow, code owners, pull request and issue templates
 ```
 
 ## Common tasks
@@ -61,6 +64,14 @@ docs/               Contributor docs, design specs and implementation plans
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and pull request workflow. If you use an AI coding agent, it should read [AGENTS.md](AGENTS.md), which most agents pick up automatically.
+
+## Checks
+
+Every pull request runs formatting, type-checking, unit tests and a build in GitHub Actions (`.github/workflows/ci.yml`). Run the same checks locally before pushing:
+
+```bash
+npm run format:check && npm run check && npm test && npm run build
+```
 
 ## Deployment
 
