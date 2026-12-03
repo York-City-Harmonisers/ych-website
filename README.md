@@ -1,0 +1,69 @@
+# York City Harmonisers website
+
+The website for [York City Harmonisers](https://github.com/York-City-Harmonisers), a mixed-voice a cappella choir based in York.
+
+It is a static site built with [Astro](https://astro.build) and hosted on [Cloudflare Workers](https://developers.cloudflare.com/workers/) (static assets).
+
+## Quick start
+
+You need **Node.js 22** (the exact version is in `.nvmrc`) and npm.
+
+```bash
+nvm use
+```
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+The dev server runs at <http://localhost:4321> and reloads when you save.
+
+## Scripts
+
+| Command           | What it does                                                         |
+| ----------------- | -------------------------------------------------------------------- |
+| `npm run dev`     | Start the local dev server.                                          |
+| `npm run build`   | Build the site into `dist/`. Fails on invalid content frontmatter.   |
+| `npm test`        | Run the unit tests (Node's built-in test runner, `*.test.ts` files). |
+| `npm run preview` | Build, then serve `dist/` through Wrangler, as Cloudflare would.     |
+| `npm run deploy`  | Build and deploy to Cloudflare (needs Cloudflare account access).    |
+| `npm run cf-typegen` | Regenerate Cloudflare Worker types.                               |
+
+## Project layout
+
+```
+src/
+  pages/            Routes. Each .astro file is a page (file-based routing).
+    events/         /events, /events/past, /events/[slug]
+    news/           /news, /news/[slug]
+  components/       Reusable .astro components (Header, Footer, EventCard, …)
+  layouts/          Layout.astro: the page shell (head, header, footer)
+  content/
+    config.ts       Schemas for the content collections
+    events/         One Markdown file per event
+    news/           One Markdown file per news post
+  lib/              Plain TypeScript helpers, with *.test.ts unit tests
+  styles/global.css Design tokens and shared classes
+public/             Static files served as-is (images, favicon)
+docs/               Contributor docs, design specs and implementation plans
+```
+
+## Common tasks
+
+- **Add or edit an event or news post:** see [docs/content.md](docs/content.md). No code changes are needed.
+- **Change a page:** edit the matching file in `src/pages/`.
+- **Change site-wide styles:** use the design tokens and shared classes in `src/styles/global.css`.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and pull request workflow. If you use an AI coding agent, it should read [AGENTS.md](AGENTS.md), which most agents pick up automatically.
+
+## Deployment
+
+The site is fully static (`output: "static"` in `astro.config.mjs`); the Cloudflare adapter and `wrangler.jsonc` serve the built `dist/` folder.
+
+Because the site is static, **dates are evaluated when the site is built**. An event moves from "Upcoming" to "Past", and the homepage's featured event changes, only when the site is rebuilt and deployed. The "Next rehearsal" card is the exception: it is calculated in the visitor's browser.

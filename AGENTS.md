@@ -1,0 +1,60 @@
+# AGENTS.md
+
+Instructions for AI coding agents working on this repository. Human contributors should read [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md); this file adds what an agent needs on top.
+
+## Project
+
+Static website for York City Harmonisers, an a cappella choir in York, UK. Astro 5, TypeScript (strict), plain CSS, deployed to Cloudflare Workers as static assets. No UI framework, no CSS framework, no database, no server-side code.
+
+## Commands
+
+| Task                         | Command          |
+| ---------------------------- | ---------------- |
+| Install dependencies         | `npm ci`         |
+| Dev server (localhost:4321)  | `npm run dev`    |
+| Unit tests                   | `npm test`       |
+| Build (also validates content) | `npm run build` |
+
+Node 22 (see `.nvmrc`). Tests use Node's built-in runner (`node:test`, `node:assert/strict`) running `.ts` files directly; do not add Vitest or Jest.
+
+If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it is a broken nvm shell wrapper on that machine: prefix them with `command` (e.g. `command npm run build`). Don't edit shell profile files to fix it.
+
+**Before saying a change is done, run `npm test` and `npm run build`, and both must pass.** For visual changes, also check the page in the dev server or the built HTML in `dist/`.
+
+## Where things live
+
+- `src/pages/` – routes (file-based). `events/[slug].astro` and `news/[slug].astro` generate a page per content entry.
+- `src/content/config.ts` – Zod schemas for the `events` and `news` collections. Content files are in `src/content/events/` and `src/content/news/`.
+- `src/components/` – `.astro` components. `NextRehearsal.astro` computes the next fortnightly rehearsal **in the browser**; `FeaturedEvent.astro` shows the soonest upcoming `featured` event on the homepage.
+- `src/lib/` – pure TypeScript helpers with `*.test.ts` beside them. `events.ts` holds all event date logic (past/upcoming, sorting, formatting).
+- `src/styles/global.css` – design tokens (`--color-*`, `--radius-*`, `--shadow-*`, fonts) and shared classes.
+- `public/` – static assets served from `/`.
+- `docs/content.md` – how to add events and news, including frontmatter fields. Keep it in sync with `src/content/config.ts`.
+- `docs/superpowers/specs/`, `docs/superpowers/plans/` – design docs and implementation plans for larger features.
+
+## Conventions
+
+- **Reuse before adding.** Use the shared classes in `global.css` before writing new CSS: layout (`.container`, `.section`, `.section-title`), buttons (`.btn`, `.btn-primary`, `.btn-outline`, `.btn-white`, `.btn-outline-white`), `.card`, page chrome (`.hero-gradient`, `.page-hero`, `.detail-hero`, `.detail-date`, `.back-link`, `.empty`, `.section--accent`, `.cover-image`, `.events-list`), and `.prose` for rendered Markdown. Component-specific styles go in the component's scoped `<style>` block. Use CSS variables, never hard-coded brand colours.
+- **Logic goes in `src/lib/`** as pure functions (no `astro:content` imports) with unit tests. Pages and components should call these rather than reimplementing date or sorting logic.
+- **Times are UK wall-clock time.** Always format dates with `timeZone: "Europe/London"` (use `formatEventDate`/`formatEventTime` from `src/lib/events.ts`). In frontmatter, write ISO 8601 with the UK offset in effect on that date: `+01:00` during BST, `+00:00` during GMT.
+- **The site is static.** Anything computed in page frontmatter (e.g. which events are "past") is fixed at build time. If something must be current for the visitor, it needs a client-side `<script>`, like `NextRehearsal.astro`.
+- **Content schema changes** go in `src/content/config.ts`; update `docs/content.md` and any existing content files in the same change.
+- **New pages** use `src/layouts/Layout.astro` with a `title` and `description`. If a page belongs in the main navigation, add it to `navLinks` in `src/components/Header.astro`.
+- **Accessibility:** meaningful `alt` text on content images (`alt=""` for decorative ones), `aria-hidden` on decorative SVGs, semantic elements (`<time datetime>`, headings in order).
+- **British English** in user-facing text ("organise", "colour", "programme").
+- Style: two-space indent, double quotes, semicolons, strict TypeScript.
+
+## Content and copy
+
+- Don't invent facts about the choir: events, dates, venues, prices, people, awards or quotes. If content is needed and not provided, use a clearly marked placeholder and say so in your summary.
+- Don't delete past events; they appear on `/events/past`.
+- Don't add large images. Resize to about 2000px on the longest side and under 500 KB before committing.
+
+## Boundaries
+
+- Don't run `npm run deploy` or other `wrangler` commands that change Cloudflare, and don't change `wrangler.jsonc` or `astro.config.mjs` unless asked.
+- Don't add dependencies unless the task needs them; say why in your summary if you do.
+- Never commit secrets, `.env`, `.dev.vars`, `dist/`, `.astro/` or `node_modules/`.
+- Work on a branch, not `main`. One feature or fix per branch; commit messages are short and imperative (`Add spring concert event`).
+- For larger features, write a spec and plan in `docs/superpowers/` first (see the existing Events ones for the format) and get the human's agreement before implementing.
+- If you learn a rule that future agents need, add it to this file.
