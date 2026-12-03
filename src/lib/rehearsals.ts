@@ -137,3 +137,15 @@ export function getNextRehearsal(now: Date = new Date()): Rehearsal {
 
   return rehearsalOn(fromDayNumber(todayNumber + daysUntil), false);
 }
+
+/**
+ * When the result of `getNextRehearsal` next changes after `now`: just after
+ * tonight's rehearsal ends, or else UK midnight at the start of the next
+ * rehearsal day (when it becomes "today"). Lets the card refresh itself while
+ * the page stays open.
+ */
+export function getNextRehearsalChange(now: Date = new Date()): Date {
+  const next = getNextRehearsal(now);
+  if (next.isToday) return new Date(next.end.getTime() + 1);
+  return ukWallTime(ukDate(next.start), 0, 0);
+}

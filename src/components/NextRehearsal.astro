@@ -68,19 +68,48 @@ import { REHEARSAL_START_TIME, REHEARSAL_END_TIME } from "../lib/rehearsals";
 </div>
 
 <script>
-  // Runs in the browser so the date stays current on a static site. The date
-  // logic (in UK time, whatever the visitor's time zone) is in src/lib.
+  // Runs in the browser so the date stays current on a static site, and
+  // refreshes itself if the page is left open (for example past 21:45 on a
+  // rehearsal night). The date logic, in UK time whatever the visitor's time
+  // zone, is in src/lib.
   import { formatEventDate } from "../lib/events";
-  import { getNextRehearsal } from "../lib/rehearsals";
+  import { getNextRehearsal, getNextRehearsalChange } from "../lib/rehearsals";
 
-  const next = getNextRehearsal();
-  const formatted = formatEventDate(next.start);
+  // Cap each wait so a long timer can't overflow or drift (e.g. if the
+  // device sleeps); waking early just re-checks and waits again.
+  const MAX_WAIT_MS = 60 * 60 * 1000;
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
-  for (const card of document.querySelectorAll("[data-rehearsal-card]")) {
-    const dateEl = card.querySelector("[data-rehearsal-date]");
-    if (dateEl) dateEl.textContent = formatted;
-    card.classList.toggle("rehearsal-card--today", next.isToday);
+  function render() {
+    const now = new Date();
+    const next = getNextRehearsal(now);
+    const formatted = formatEventDate(next.start);
+
+    for (const card of document.querySelectorAll("[data-rehearsal-card]")) {
+      const dateEl = card.querySelector("[data-rehearsal-date]");
+      // Only touch the text when it changes, so screen readers (the card is
+      // aria-live) don't re-announce it on every check.
+      if (dateEl && dateEl.textContent !== formatted) {
+        dateEl.textContent = formatted;
+      }
+      card.classList.toggle("rehearsal-card--today", next.isToday);
+    }
+
+    clearTimeout(timer);
+    const wait = getNextRehearsalChange(now).getTime() - now.getTime();
+    timer = setTimeout(render, Math.min(Math.max(wait, 0), MAX_WAIT_MS));
   }
+
+  render();
+
+  // Timers are paused or throttled in background tabs and while asleep, so
+  // re-check whenever the page is shown again.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") render();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) render();
+  });
 </script>
 
 <style>

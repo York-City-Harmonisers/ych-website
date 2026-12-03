@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   getNextRehearsal,
+  getNextRehearsalChange,
   ukWallTime,
   REHEARSAL_START_TIME,
   REHEARSAL_END_TIME,
@@ -96,4 +97,41 @@ test("before the anchor date: the first rehearsal is 14 April 2026", () => {
 test("display times match the schedule", () => {
   assert.equal(REHEARSAL_START_TIME, "19:45");
   assert.equal(REHEARSAL_END_TIME, "21:45");
+});
+
+test("next change: just after 21:45 UK on a rehearsal night (GMT)", () => {
+  const now = new Date("2026-12-08T20:00:00Z");
+  const change = getNextRehearsalChange(now);
+  assert.equal(change.toISOString(), "2026-12-08T21:45:00.001Z");
+  // At that moment the card really does move on.
+  assert.equal(
+    getNextRehearsal(change).start.toISOString(),
+    "2026-12-22T19:45:00.000Z",
+  );
+});
+
+test("next change: just after 21:45 UK on a rehearsal night (BST)", () => {
+  const now = new Date("2026-07-07T08:00:00Z");
+  assert.equal(
+    getNextRehearsalChange(now).toISOString(),
+    "2026-07-07T20:45:00.001Z",
+  );
+});
+
+test("next change: UK midnight at the start of the next rehearsal day", () => {
+  // GMT: midnight UK is midnight UTC.
+  const gmt = getNextRehearsalChange(new Date("2026-12-03T12:00:00Z"));
+  assert.equal(gmt.toISOString(), "2026-12-08T00:00:00.000Z");
+  assert.equal(getNextRehearsal(gmt).isToday, true);
+  assert.equal(getNextRehearsal(new Date(gmt.getTime() - 1)).isToday, false);
+
+  // BST: midnight UK is 23:00 UTC the day before.
+  const bst = getNextRehearsalChange(new Date("2026-07-01T12:00:00Z"));
+  assert.equal(bst.toISOString(), "2026-07-06T23:00:00.000Z");
+  assert.equal(getNextRehearsal(bst).isToday, true);
+});
+
+test("next change: straight after a rehearsal it's midnight before the next one", () => {
+  const change = getNextRehearsalChange(new Date("2026-12-08T21:45:00.001Z"));
+  assert.equal(change.toISOString(), "2026-12-22T00:00:00.000Z");
 });
