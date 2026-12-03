@@ -1,0 +1,10 @@
+# Owners are requested for review automatically on matching pull requests.
+# Later rules take precedence. See https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+*                       @ptrbrynt
+
+# Build, deploy and CI configuration
+/.github/               @ptrbrynt
+/wrangler.jsonc         @ptrbrynt
+/astro.config.mjs       @ptrbrynt
+/package.json           @ptrbrynt
+/package-lock.json      @ptrbrynt
