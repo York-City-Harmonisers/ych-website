@@ -10,6 +10,10 @@
  * Time:   19:45 – 21:45 UK time (BST or GMT)
  * Venue:  Clifton Moor Church, York
  */
+import {
+  REHEARSAL_START_TIME,
+  REHEARSAL_END_TIME,
+} from "../lib/rehearsals";
 ---
 
 <div class="rehearsal-card" data-rehearsal-card aria-live="polite">
@@ -48,7 +52,9 @@
     </p>
     <p class="rehearsal-date" data-rehearsal-date>Loading…</p>
     <p class="rehearsal-meta">
-      <span class="rehearsal-time">19:45 – 21:45</span>
+      <span class="rehearsal-time"
+        >{REHEARSAL_START_TIME} – {REHEARSAL_END_TIME}</span
+      >
       <span class="rehearsal-sep" aria-hidden="true">·</span>
       <span class="rehearsal-venue"
         >Clifton Moor Church, Rivelin Way, York, YO30 4WD</span

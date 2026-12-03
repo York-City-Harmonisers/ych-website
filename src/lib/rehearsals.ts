@@ -8,6 +8,14 @@ const INTERVAL_DAYS = 14;
 const START = { hour: 19, minute: 45 };
 const END = { hour: 21, minute: 45 };
 
+function pad(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+/** Rehearsal start and end as UK wall-clock "HH:MM" strings, for display. */
+export const REHEARSAL_START_TIME = `${pad(START.hour)}:${pad(START.minute)}`;
+export const REHEARSAL_END_TIME = `${pad(END.hour)}:${pad(END.minute)}`;
+
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export interface Rehearsal {
@@ -19,7 +27,7 @@ export interface Rehearsal {
   isToday: boolean;
 }
 
-interface CalendarDate {
+export interface CalendarDate {
   year: number;
   /** 1–12 */
   month: number;
@@ -99,7 +107,7 @@ function rehearsalOn(date: CalendarDate, isToday: boolean): Rehearsal {
 
 /**
  * The next rehearsal that hasn't finished yet at `now`. A rehearsal in
- * progress counts until 21:45 UK time. Works in UK time whatever the
+ * progress counts up to and including 21:45 UK time, like `isPastEvent`. Works in UK time whatever the
  * visitor's time zone.
  */
 export function getNextRehearsal(now: Date = new Date()): Rehearsal {
@@ -116,7 +124,7 @@ export function getNextRehearsal(now: Date = new Date()): Rehearsal {
 
   if (daysUntil === 0) {
     const tonight = rehearsalOn(fromDayNumber(todayNumber), true);
-    if (now.getTime() < tonight.end.getTime()) return tonight;
+    if (now.getTime() <= tonight.end.getTime()) return tonight;
     return rehearsalOn(fromDayNumber(todayNumber + INTERVAL_DAYS), false);
   }
 

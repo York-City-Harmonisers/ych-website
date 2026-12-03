@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getNextRehearsal, ukWallTime } from "./rehearsals.ts";
+import {
+  getNextRehearsal,
+  ukWallTime,
+  REHEARSAL_START_TIME,
+  REHEARSAL_END_TIME,
+} from "./rehearsals.ts";
 
 // Rehearsal nights used below (every 14 days from Tuesday 14 April 2026):
 // 7 July 2026 (BST, UTC+1) and 8 December 2026 (GMT, UTC+0).
@@ -45,6 +50,12 @@ test("GMT rehearsal night: just before 21:45 UK it's tonight's rehearsal", () =>
   assert.equal(next.isToday, true);
 });
 
+test("GMT rehearsal night: at exactly 21:45 UK it's still tonight's rehearsal", () => {
+  const next = getNextRehearsal(new Date("2026-12-08T21:45:00Z"));
+  assert.equal(next.start.toISOString(), "2026-12-08T19:45:00.000Z");
+  assert.equal(next.isToday, true);
+});
+
 test("GMT rehearsal night: just after 21:45 UK it moves to the next one", () => {
   const next = getNextRehearsal(new Date("2026-12-08T21:45:01Z")); // 21:45:01 GMT
   assert.equal(next.start.toISOString(), "2026-12-22T19:45:00.000Z");
@@ -80,4 +91,9 @@ test("before the anchor date: the first rehearsal is 14 April 2026", () => {
   const next = getNextRehearsal(new Date("2026-03-01T12:00:00Z"));
   assert.equal(next.start.toISOString(), "2026-04-14T18:45:00.000Z");
   assert.equal(next.isToday, false);
+});
+
+test("display times match the schedule", () => {
+  assert.equal(REHEARSAL_START_TIME, "19:45");
+  assert.equal(REHEARSAL_END_TIME, "21:45");
 });
