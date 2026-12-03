@@ -32,7 +32,7 @@ The full description, in Markdown. Shown on the event's own page.
 | `image`     | No       | A path to a file in `public/`, e.g. `/photo.jpg`.                                             |
 | `featured`  | No       | Defaults to `false`. The soonest upcoming featured event is highlighted on the homepage.      |
 
-Events are split into `/events` (upcoming) and `/events/past` automatically. Never delete an old event just because it has happened.
+Events are split into `/events` (upcoming) and `/events/past` automatically; the site rebuilds every night at midnight, so a finished event moves to "Past" overnight. Never delete an old event just because it has happened.
 
 ## News posts
 
@@ -66,4 +66,4 @@ Put image files in `public/` and refer to them with a leading slash (`/my-photo.
 
 ## Checking your change
 
-Run `npm run dev` and open the page, or run `npm run build` to check that every content file is valid. Remember the site is static: whether an event is "upcoming" is decided when the site is built.
+Run `npm run dev` and open the page, or run `npm run build` to check that every content file is valid. Remember the site is static: whether an event is "upcoming" is decided when the site is built, which happens on every merge to `main` and every night at midnight.

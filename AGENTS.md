@@ -4,7 +4,7 @@ Instructions for AI coding agents working on this repository. Human contributors
 
 ## Project
 
-Static website for York City Harmonisers, an a cappella choir in York, UK. Astro 5, TypeScript (strict), plain CSS, deployed to Cloudflare Workers as static assets. Cloudflare builds and deploys automatically on every merge to `main`, so merging is publishing. No UI framework, no CSS framework, no database, no server-side code.
+Static website for York City Harmonisers, an a cappella choir in York, UK. Astro 5, TypeScript (strict), plain CSS, deployed to Cloudflare Workers as static assets. Cloudflare builds and deploys `main` automatically on every merge (so merging is publishing) and again every night at midnight via a cron trigger. No UI framework, no CSS framework, no database, no server-side code.
 
 ## Commands
 
@@ -37,7 +37,7 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 - **Reuse before adding.** Use the shared classes in `global.css` before writing new CSS: layout (`.container`, `.section`, `.section-title`), buttons (`.btn`, `.btn-primary`, `.btn-outline`, `.btn-white`, `.btn-outline-white`), `.card`, page chrome (`.hero-gradient`, `.page-hero`, `.detail-hero`, `.detail-date`, `.back-link`, `.empty`, `.section--accent`, `.cover-image`, `.events-list`), and `.prose` for rendered Markdown. Component-specific styles go in the component's scoped `<style>` block. Use CSS variables, never hard-coded brand colours.
 - **Logic goes in `src/lib/`** as pure functions (no `astro:content` imports) with unit tests. Pages and components should call these rather than reimplementing date or sorting logic.
 - **Times are UK wall-clock time.** Always format dates with `timeZone: "Europe/London"` (use `formatEventDate`/`formatEventTime` from `src/lib/events.ts`). In frontmatter, write ISO 8601 with the UK offset in effect on that date: `+01:00` during BST, `+00:00` during GMT.
-- **The site is static.** Anything computed in page frontmatter (e.g. which events are "past") is fixed at build time. If something must be current for the visitor, it needs a client-side `<script>`, like `NextRehearsal.astro`.
+- **The site is static.** Anything computed in page frontmatter (e.g. which events are "past") is fixed at build time. Builds happen on every merge to `main` and nightly at midnight, so build-time dates can be up to a day stale. That is fine for day-level logic like past/upcoming events; if something must be current to the hour or minute for the visitor, it needs a client-side `<script>`, like `NextRehearsal.astro`.
 - **Content schema changes** go in `src/content/config.ts`; update `docs/content.md` and any existing content files in the same change.
 - **New pages** use `src/layouts/Layout.astro` with a `title` and `description`. If a page belongs in the main navigation, add it to `navLinks` in `src/components/Header.astro`.
 - **Accessibility:** meaningful `alt` text on content images (`alt=""` for decorative ones), `aria-hidden` on decorative SVGs, semantic elements (`<time datetime>`, headings in order).
