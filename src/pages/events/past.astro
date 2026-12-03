@@ -15,7 +15,9 @@ const past = (await getCollection("events"))
 >
   <section class="page-hero hero-gradient">
     <div class="container">
-      <a href="/events" class="back-link">← Upcoming events</a>
+      <a href="/events" class="back-link">
+        ← Upcoming events
+      </a>
       <p class="eyebrow">Looking back</p>
       <h1>Past events</h1>
       <p>A look back at where we've been and what we've been up to.</p>
@@ -25,11 +27,15 @@ const past = (await getCollection("events"))
   <section class="section">
     <div class="container">
       {past.length === 0 ? (
-        <p class="empty">No past events yet — check back after our first event!</p>
+        <p class="empty">
+          No past events yet — check back after our first event!
+        </p>
       ) : (
         <ul class="events-list">
           {past.map((event) => (
-            <li><EventCard event={event} /></li>
+            <li>
+              <EventCard event={event} />
+            </li>
           ))}
         </ul>
       )}

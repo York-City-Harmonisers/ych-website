@@ -21,16 +21,16 @@ featured: true
 The full description, in Markdown. Shown on the event's own page.
 ```
 
-| Field       | Required | Notes                                                                                         |
-| ----------- | -------- | --------------------------------------------------------------------------------------------- |
-| `title`     | Yes      |                                                                                               |
-| `date`      | Yes      | Start date and time. See "Dates and times" below.                                             |
-| `endDate`   | No       | If set, the event counts as upcoming until this time has passed.                              |
-| `location`  | Yes      | Free text.                                                                                    |
-| `summary`   | Yes      | Short; used on cards and the homepage.                                                        |
-| `ticketUrl` | No       | Must be a full URL. Adds a tickets link while upcoming.                                        |
-| `image`     | No       | A path to a file in `public/`, e.g. `/photo.jpg`.                                             |
-| `featured`  | No       | Defaults to `false`. The soonest upcoming featured event is highlighted on the homepage.      |
+| Field       | Required | Notes                                                                                    |
+| ----------- | -------- | ---------------------------------------------------------------------------------------- |
+| `title`     | Yes      |                                                                                          |
+| `date`      | Yes      | Start date and time. See "Dates and times" below.                                        |
+| `endDate`   | No       | If set, the event counts as upcoming until this time has passed.                         |
+| `location`  | Yes      | Free text.                                                                               |
+| `summary`   | Yes      | Short; used on cards and the homepage.                                                   |
+| `ticketUrl` | No       | Must be a full URL. Adds a tickets link while upcoming.                                  |
+| `image`     | No       | A path to a file in `public/`, e.g. `/photo.jpg`.                                        |
+| `featured`  | No       | Defaults to `false`. The soonest upcoming featured event is highlighted on the homepage. |
 
 Events are split into `/events` (upcoming) and `/events/past` automatically; the site rebuilds every night at midnight, so a finished event moves to "Past" overnight. Never delete an old event just because it has happened.
 

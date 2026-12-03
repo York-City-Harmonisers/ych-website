@@ -16,16 +16,16 @@ alongside the existing `news` collection. Markdown files live in
 
 Schema:
 
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `title` | `string` | yes | Event name |
-| `date` | `date` (coerced) | yes | Start date/time |
-| `endDate` | `date` (coerced) | no | End date/time, for showing a time range |
-| `location` | `string` | yes | Venue name/address, plain text |
-| `summary` | `string` | yes | Short blurb for cards/previews |
-| `ticketUrl` | `string` (URL) | no | Ticket/RSVP link. Omitted for free/drop-in events |
-| `image` | `string` | no | Optional cover image path |
-| `featured` | `boolean` | no, default `false` | Marks an event as highlighted |
+| Field       | Type             | Required            | Notes                                             |
+| ----------- | ---------------- | ------------------- | ------------------------------------------------- |
+| `title`     | `string`         | yes                 | Event name                                        |
+| `date`      | `date` (coerced) | yes                 | Start date/time                                   |
+| `endDate`   | `date` (coerced) | no                  | End date/time, for showing a time range           |
+| `location`  | `string`         | yes                 | Venue name/address, plain text                    |
+| `summary`   | `string`         | yes                 | Short blurb for cards/previews                    |
+| `ticketUrl` | `string` (URL)   | no                  | Ticket/RSVP link. Omitted for free/drop-in events |
+| `image`     | `string`         | no                  | Optional cover image path                         |
+| `featured`  | `boolean`        | no, default `false` | Marks an event as highlighted                     |
 
 The markdown body is the full rich-text content for the event's own page
 (directions, set list, sponsor info, etc.) — mirrors how `news` posts work.
