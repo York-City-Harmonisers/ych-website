@@ -8,18 +8,20 @@ Static website for York City Harmonisers, an a cappella choir in York, UK. Astro
 
 ## Commands
 
-| Task                           | Command         |
-| ------------------------------ | --------------- |
-| Install dependencies           | `npm ci`        |
-| Dev server (localhost:4321)    | `npm run dev`   |
-| Unit tests                     | `npm test`      |
-| Build (also validates content) | `npm run build` |
+| Task                           | Command          |
+| ------------------------------ | ---------------- |
+| Install dependencies           | `npm ci`         |
+| Dev server (localhost:4321)    | `npm run dev`    |
+| Unit tests                     | `npm test`       |
+| Type-check                     | `npm run check`  |
+| Format (writes files)          | `npm run format` |
+| Build (also validates content) | `npm run build`  |
 
 Node 22 (see `.nvmrc`). Tests use Node's built-in runner (`node:test`, `node:assert/strict`) running `.ts` files directly; do not add Vitest or Jest.
 
 If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it is a broken nvm shell wrapper on that machine: prefix them with `command` (e.g. `command npm run build`). Don't edit shell profile files to fix it.
 
-**Before saying a change is done, run `npm test` and `npm run build`, and both must pass.** For visual changes, also check the page in the dev server or the built HTML in `dist/`.
+**Before saying a change is done, run `npm run format`, then `npm run check`, `npm test` and `npm run build`; all must pass.** CI runs the same checks (plus `npm run format:check`) on every pull request, and `main` is protected, so a failing pull request can't be merged. For visual changes, also check the page in the dev server or the built HTML in `dist/`.
 
 ## Where things live
 
@@ -30,7 +32,8 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 - `src/styles/global.css` – design tokens (`--color-*`, `--radius-*`, `--shadow-*`, fonts) and shared classes.
 - `public/` – static assets served from `/`.
 - `docs/content.md` – how to add events and news, including frontmatter fields. Keep it in sync with `src/content/config.ts`.
-- `docs/superpowers/specs/`, `docs/superpowers/plans/` – design docs and implementation plans for larger features.
+- `docs/superpowers/specs/`, `docs/superpowers/plans/` – design docs and implementation plans for larger features. They were written with the "superpowers" agent plugin and mention its skills; if you don't have that plugin, read them as ordinary documents and work through the plan's checkbox steps in order.
+- `.github/` – CI workflow, `CODEOWNERS`, Dependabot config, pull request and issue templates.
 
 ## Conventions
 
@@ -42,7 +45,7 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 - **New pages** use `src/layouts/Layout.astro` with a `title` and `description`. If a page belongs in the main navigation, add it to `navLinks` in `src/components/Header.astro`.
 - **Accessibility:** meaningful `alt` text on content images (`alt=""` for decorative ones), `aria-hidden` on decorative SVGs, semantic elements (`<time datetime>`, headings in order).
 - **British English** in user-facing text ("organise", "colour", "programme").
-- Style: two-space indent, double quotes, semicolons, strict TypeScript.
+- Style is enforced by Prettier (`.prettierrc.json`); don't hand-format or reformat unrelated files. Strict TypeScript.
 
 ## Content and copy
 
@@ -55,6 +58,6 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 - Don't run `npm run deploy` or other `wrangler` commands that change Cloudflare (deployment is automatic), and don't change `wrangler.jsonc` or `astro.config.mjs` unless asked.
 - Don't add dependencies unless the task needs them; say why in your summary if you do.
 - Never commit secrets, `.env`, `.dev.vars`, `dist/`, `.astro/` or `node_modules/`.
-- Work on a branch, and never push or merge to `main`: anything on `main` goes live. One feature or fix per branch; commit messages are short and imperative (`Add spring concert event`).
+- Work on a branch, and never push or merge to `main`: anything on `main` goes live. When opening a pull request, fill in `.github/pull_request_template.md`. One feature or fix per branch; commit messages are short and imperative (`Add spring concert event`).
 - For larger features, write a spec and plan in `docs/superpowers/` first (see the existing Events ones for the format) and get the human's agreement before implementing.
 - If you learn a rule that future agents need, add it to this file.
