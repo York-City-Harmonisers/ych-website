@@ -45,6 +45,7 @@ const posts = (await getCollection("news")).sort(
                       day: "numeric",
                       month: "long",
                       year: "numeric",
+                      timeZone: "Europe/London",
                     })}
                   </time>
                   <h2>{post.data.title}</h2>
