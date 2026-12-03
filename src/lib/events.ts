@@ -5,8 +5,8 @@ export interface EventDates {
 
 // Advertised event times are wall-clock UK time; formatting with an explicit
 // timeZone keeps them correct for every visitor and the build machine,
-// regardless of BST/GMT, matching NextRehearsal.astro's approach.
-const UK_TIME_ZONE = "Europe/London";
+// regardless of BST/GMT.
+export const UK_TIME_ZONE = "Europe/London";
 
 export function isPastEvent(
   event: EventDates,
