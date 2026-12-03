@@ -113,7 +113,7 @@ const galleryItems = [
         <p class="section-subtitle">Stay up to date with the choir.</p>
         <div class="news-grid">
           {latestNews.map((post) => (
-            <a href={`/news/${post.slug}`} class="news-card card">
+            <a href={`/news/${post.id}`} class="news-card card">
               <div class="news-card-body">
                 <time class="news-date" datetime={post.data.date.toISOString()}>
                   {post.data.date.toLocaleDateString("en-GB", {

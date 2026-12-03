@@ -26,12 +26,12 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 ## Where things live
 
 - `src/pages/` – routes (file-based). `events/[slug].astro` and `news/[slug].astro` generate a page per content entry.
-- `src/content/config.ts` – Zod schemas for the `events` and `news` collections. Content files are in `src/content/events/` and `src/content/news/`.
+- `src/content.config.ts` – Zod schemas for the `events` and `news` collections. Content files are in `src/content/events/` and `src/content/news/`.
 - `src/components/` – `.astro` components. `NextRehearsal.astro` computes the next fortnightly rehearsal **in the browser**; `FeaturedEvent.astro` shows the soonest upcoming `featured` event on the homepage.
 - `src/lib/` – pure TypeScript helpers with `*.test.ts` beside them. `events.ts` holds all event date logic (past/upcoming, sorting, formatting).
 - `src/styles/global.css` – design tokens (`--color-*`, `--radius-*`, `--shadow-*`, fonts) and shared classes.
 - `public/` – static assets served from `/`.
-- `docs/content.md` – how to add events and news, including frontmatter fields. Keep it in sync with `src/content/config.ts`.
+- `docs/content.md` – how to add events and news, including frontmatter fields. Keep it in sync with `src/content.config.ts`.
 - `docs/superpowers/specs/`, `docs/superpowers/plans/` – design docs and implementation plans for larger features. They were written with the "superpowers" agent plugin and mention its skills; if you don't have that plugin, read them as ordinary documents and work through the plan's checkbox steps in order.
 - `.github/` – CI workflow, `CODEOWNERS`, Dependabot config, pull request and issue templates.
 
@@ -41,7 +41,7 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 - **Logic goes in `src/lib/`** as pure functions (no `astro:content` imports) with unit tests. Pages and components should call these rather than reimplementing date or sorting logic.
 - **Times are UK wall-clock time.** Always format dates with `timeZone: "Europe/London"` (use `formatEventDate`/`formatEventTime` from `src/lib/events.ts`). In frontmatter, write ISO 8601 with the UK offset in effect on that date: `+01:00` during BST, `+00:00` during GMT.
 - **The site is static.** Anything computed in page frontmatter (e.g. which events are "past") is fixed at build time. Builds happen on every merge to `main` and nightly at midnight, so build-time dates can be up to a day stale. That is fine for day-level logic like past/upcoming events; if something must be current to the hour or minute for the visitor, it needs a client-side `<script>`, like `NextRehearsal.astro`.
-- **Content schema changes** go in `src/content/config.ts`; update `docs/content.md` and any existing content files in the same change.
+- **Content schema changes** go in `src/content.config.ts`; update `docs/content.md` and any existing content files in the same change.
 - **New pages** use `src/layouts/Layout.astro` with a `title` and `description`. If a page belongs in the main navigation, add it to `navLinks` in `src/components/Header.astro`.
 - **Accessibility:** meaningful `alt` text on content images (`alt=""` for decorative ones), `aria-hidden` on decorative SVGs, semantic elements (`<time datetime>`, headings in order).
 - **British English** in user-facing text ("organise", "colour", "programme").

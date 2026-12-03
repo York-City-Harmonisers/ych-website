@@ -32,7 +32,7 @@ const nextFeatured = (await getCollection("events"))
           <p class="featured-event-summary">{nextFeatured.data.summary}</p>
           <div class="featured-event-actions">
             <a
-              href={`/events/${nextFeatured.slug}`}
+              href={`/events/${nextFeatured.id}`}
               class="btn btn-outline-white"
             >
               Details

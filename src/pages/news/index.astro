@@ -30,7 +30,7 @@ const posts = (await getCollection("news")).sort(
           {posts.map((post) => (
             <li>
               <a
-                href={`/news/${post.slug}`}
+                href={`/news/${post.id}`}
                 class={`post-card card${post.data.image ? "" : " no-image"}`}
               >
                 {post.data.image && (
