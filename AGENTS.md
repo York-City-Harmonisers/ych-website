@@ -4,7 +4,7 @@ Instructions for AI coding agents working on this repository. Human contributors
 
 ## Project
 
-Static website for York City Harmonisers, an a cappella choir in York, UK. Astro 5, TypeScript (strict), plain CSS, deployed to Cloudflare Workers as static assets. No UI framework, no CSS framework, no database, no server-side code.
+Static website for York City Harmonisers, an a cappella choir in York, UK. Astro 5, TypeScript (strict), plain CSS, deployed to Cloudflare Workers as static assets. Cloudflare builds and deploys automatically on every merge to `main`, so merging is publishing. No UI framework, no CSS framework, no database, no server-side code.
 
 ## Commands
 
@@ -52,9 +52,9 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 
 ## Boundaries
 
-- Don't run `npm run deploy` or other `wrangler` commands that change Cloudflare, and don't change `wrangler.jsonc` or `astro.config.mjs` unless asked.
+- Don't run `npm run deploy` or other `wrangler` commands that change Cloudflare (deployment is automatic), and don't change `wrangler.jsonc` or `astro.config.mjs` unless asked.
 - Don't add dependencies unless the task needs them; say why in your summary if you do.
 - Never commit secrets, `.env`, `.dev.vars`, `dist/`, `.astro/` or `node_modules/`.
-- Work on a branch, not `main`. One feature or fix per branch; commit messages are short and imperative (`Add spring concert event`).
+- Work on a branch, and never push or merge to `main`: anything on `main` goes live. One feature or fix per branch; commit messages are short and imperative (`Add spring concert event`).
 - For larger features, write a spec and plan in `docs/superpowers/` first (see the existing Events ones for the format) and get the human's agreement before implementing.
 - If you learn a rule that future agents need, add it to this file.

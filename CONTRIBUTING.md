@@ -2,7 +2,7 @@
 
 ## Getting access
 
-Ask a maintainer to add your GitHub account to the `York-City-Harmonisers` organisation with write access to this repository. Deploying needs access to the Cloudflare account; most contributors won't need it.
+Ask a maintainer to add your GitHub account to the `York-City-Harmonisers` organisation with write access to this repository. You don't need Cloudflare access: Cloudflare deploys automatically whenever `main` changes.
 
 ## Workflow
 
@@ -27,6 +27,7 @@ Ask a maintainer to add your GitHub account to the `York-City-Harmonisers` organ
 4. Commit with a short message in the imperative, describing what changed: `Add spring concert event`, `Fix nav overlap on mobile`.
 5. Push and open a pull request against `main`. Describe what changed and why, and include a screenshot for visual changes.
 6. Another contributor reviews before it is merged. Don't push directly to `main`.
+7. Once merged, Cloudflare builds and deploys `main` to the live site automatically, usually within a few minutes. Check the live page afterwards.
 
 ## Working with AI agents
 

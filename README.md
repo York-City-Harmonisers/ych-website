@@ -30,7 +30,7 @@ The dev server runs at <http://localhost:4321> and reloads when you save.
 | `npm run build`   | Build the site into `dist/`. Fails on invalid content frontmatter.   |
 | `npm test`        | Run the unit tests (Node's built-in test runner, `*.test.ts` files). |
 | `npm run preview` | Build, then serve `dist/` through Wrangler, as Cloudflare would.     |
-| `npm run deploy`  | Build and deploy to Cloudflare (needs Cloudflare account access).    |
+| `npm run deploy`  | Manual deploy to Cloudflare. Not normally needed; see Deployment.    |
 | `npm run cf-typegen` | Regenerate Cloudflare Worker types.                               |
 
 ## Project layout
@@ -64,6 +64,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and pull request workflow
 
 ## Deployment
 
+**Cloudflare deploys the site automatically.** It watches this repository, and every merge to `main` triggers a build and deploy to the live site. You don't need Cloudflare access or to run `npm run deploy` yourself. Merging a pull request is publishing it.
+
 The site is fully static (`output: "static"` in `astro.config.mjs`); the Cloudflare adapter and `wrangler.jsonc` serve the built `dist/` folder.
 
-Because the site is static, **dates are evaluated when the site is built**. An event moves from "Upcoming" to "Past", and the homepage's featured event changes, only when the site is rebuilt and deployed. The "Next rehearsal" card is the exception: it is calculated in the visitor's browser.
+Because the site is static, **dates are evaluated when the site is built**. An event moves from "Upcoming" to "Past", and the homepage's featured event changes, only when the site is next rebuilt, i.e. on the next merge to `main` (or a rebuild triggered from the Cloudflare dashboard). The "Next rehearsal" card is the exception: it is calculated in the visitor's browser.
