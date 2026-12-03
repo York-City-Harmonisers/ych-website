@@ -23,8 +23,13 @@ const { Content } = await post.render();
   <!-- ── Post hero ──────────────────────────────────────────── -->
   <section class="post-hero hero-gradient detail-hero">
     <div class="container">
-      <a href="/news" class="back-link">← All news</a>
-      <time class="post-date detail-date" datetime={post.data.date.toISOString()}>
+      <a href="/news" class="back-link">
+        ← All news
+      </a>
+      <time
+        class="post-date detail-date"
+        datetime={post.data.date.toISOString()}
+      >
         {post.data.date.toLocaleDateString("en-GB", {
           day: "numeric",
           month: "long",
@@ -36,9 +41,7 @@ const { Content } = await post.render();
     </div>
   </section>
 
-  {post.data.image && (
-    <img class="cover-image" src={post.data.image} alt="" />
-  )}
+  {post.data.image && <img class="cover-image" src={post.data.image} alt="" />}
 
   <!-- ── Post content ───────────────────────────────────────── -->
   <article class="section">
@@ -50,7 +53,9 @@ const { Content } = await post.render();
   <!-- ── More news ──────────────────────────────────────────── -->
   <section class="more-news section--accent section">
     <div class="container">
-      <a href="/news" class="btn btn-primary">← Back to all news</a>
+      <a href="/news" class="btn btn-primary">
+        ← Back to all news
+      </a>
     </div>
   </section>
 </Layout>

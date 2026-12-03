@@ -21,34 +21,34 @@ const currentPath = Astro.url.pathname;
       aria-label="Toggle navigation"
       aria-expanded="false"
     >
-      <span></span><span></span><span></span>
+      <span></span>
+      <span></span>
+      <span></span>
     </button>
 
     <nav class="nav" id="main-nav">
       <ul class="nav-list">
-        {
-          navLinks.map((link) => {
-            const isJoin = link.label === "Sing with us!";
-            const isActive =
-              link.href === "/"
-                ? currentPath === "/"
-                : currentPath.startsWith(link.href);
-            return (
-              <li>
-                <a
-                  href={link.href}
-                  class:list={[
-                    "nav-link",
-                    { "nav-link--active": isActive && !isJoin },
-                    { "nav-link--cta": isJoin },
-                  ]}
-                >
-                  {link.label}
-                </a>
-              </li>
-            );
-          })
-        }
+        {navLinks.map((link) => {
+          const isJoin = link.label === "Sing with us!";
+          const isActive =
+            link.href === "/"
+              ? currentPath === "/"
+              : currentPath.startsWith(link.href);
+          return (
+            <li>
+              <a
+                href={link.href}
+                class:list={[
+                  "nav-link",
+                  { "nav-link--active": isActive && !isJoin },
+                  { "nav-link--cta": isJoin },
+                ]}
+              >
+                {link.label}
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   </div>

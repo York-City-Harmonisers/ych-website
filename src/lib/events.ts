@@ -8,7 +8,10 @@ export interface EventDates {
 // regardless of BST/GMT.
 export const UK_TIME_ZONE = "Europe/London";
 
-export function isPastEvent(event: EventDates, now: Date = new Date()): boolean {
+export function isPastEvent(
+  event: EventDates,
+  now: Date = new Date(),
+): boolean {
   const end = event.endDate ?? event.date;
   return end.valueOf() < now.valueOf();
 }

@@ -20,7 +20,10 @@ const rest = upcoming.filter((event) => !event.data.featured);
     <div class="container">
       <p class="eyebrow">What's on</p>
       <h1>Upcoming events</h1>
-      <p>Come and see us in action — concerts, competitions, and community events.</p>
+      <p>
+        Come and see us in action — concerts, competitions, and community
+        events.
+      </p>
     </div>
   </section>
 
@@ -33,20 +36,28 @@ const rest = upcoming.filter((event) => !event.data.featured);
           {featured.length > 0 && (
             <ul class="events-list">
               {featured.map((event) => (
-                <li><EventCard event={event} featured /></li>
+                <li>
+                  <EventCard event={event} featured />
+                </li>
               ))}
             </ul>
           )}
           {rest.length > 0 && (
             <ul class="events-list">
               {rest.map((event) => (
-                <li><EventCard event={event} /></li>
+                <li>
+                  <EventCard event={event} />
+                </li>
               ))}
             </ul>
           )}
         </div>
       )}
-      <p class="past-link"><a href="/events/past" class="btn btn-outline">Past events →</a></p>
+      <p class="past-link">
+        <a href="/events/past" class="btn btn-outline">
+          Past events →
+        </a>
+      </p>
     </div>
   </section>
 </Layout>

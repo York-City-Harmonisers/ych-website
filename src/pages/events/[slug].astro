@@ -1,7 +1,11 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { getCollection, getEntry } from "astro:content";
-import { isPastEvent, formatEventDate, formatEventTime } from "../../lib/events";
+import {
+  isPastEvent,
+  formatEventDate,
+  formatEventTime,
+} from "../../lib/events";
 
 export async function getStaticPaths() {
   const events = await getCollection("events");
@@ -18,14 +22,17 @@ if (!event) {
 }
 
 const { Content } = await event.render();
-const { title, date, endDate, location, summary, ticketUrl, image } = event.data;
+const { title, date, endDate, location, summary, ticketUrl, image } =
+  event.data;
 const isPast = isPastEvent(event.data);
 ---
 
 <Layout title={title} description={summary}>
   <section class="event-hero hero-gradient detail-hero">
     <div class="container">
-      <a href="/events" class="back-link">← All events</a>
+      <a href="/events" class="back-link">
+        ← All events
+      </a>
       {isPast && <span class="past-badge">Past event</span>}
       <time class="event-date detail-date" datetime={date.toISOString()}>
         {formatEventDate(date)} · {formatEventTime(date)}
@@ -35,7 +42,12 @@ const isPast = isPastEvent(event.data);
       <p class="event-location">{location}</p>
       <p class="event-summary">{summary}</p>
       {ticketUrl && !isPast && (
-        <a href={ticketUrl} class="btn btn-white" target="_blank" rel="noopener noreferrer">
+        <a
+          href={ticketUrl}
+          class="btn btn-white"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Tickets &amp; RSVP →
         </a>
       )}
@@ -52,7 +64,9 @@ const isPast = isPastEvent(event.data);
 
   <section class="more-events section--accent section">
     <div class="container">
-      <a href="/events" class="btn btn-primary">← Back to all events</a>
+      <a href="/events" class="btn btn-primary">
+        ← Back to all events
+      </a>
     </div>
   </section>
 </Layout>

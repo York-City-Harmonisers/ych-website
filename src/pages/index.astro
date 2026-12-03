@@ -10,8 +10,14 @@ const latestNews = (await getCollection("news"))
 
 const galleryItems = [
   { caption: "York Community Choir Festival 2025", image: "/yccf2025.jpg" },
-  { caption: "Harrogate Music Festival 2025 — Winners!", image: "/harrogate2025.jpg" },
-  { caption: "First public performance celebration", image: "/group-photo.jpg" },
+  {
+    caption: "Harrogate Music Festival 2025 — Winners!",
+    image: "/harrogate2025.jpg",
+  },
+  {
+    caption: "First public performance celebration",
+    image: "/group-photo.jpg",
+  },
 ];
 ---
 
@@ -21,18 +27,26 @@ const galleryItems = [
     <div class="container hero-inner">
       <div class="hero-content">
         <p class="hero-eyebrow">Award-winning a cappella choir</p>
-        <h1>Singing together<br />in York since 2024</h1>
+        <h1>
+          Singing together
+          <br />
+          in York since 2024
+        </h1>
         <p class="hero-body">
           York City Harmonisers is a mixed-voice choir that creates thrilling
           music — spanning barbershop, rock, musical theatre, and jazz — while
           having the most fun possible.
         </p>
         <div class="hero-actions">
-          <a href="/join" class="btn btn-white">Sing with us!</a>
-          <a href="/about" class="btn btn-outline-white">Learn more</a>
+          <a href="/join" class="btn btn-white">
+            Sing with us!
+          </a>
+          <a href="/about" class="btn btn-outline-white">
+            Learn more
+          </a>
         </div>
       </div>
-      <img src="/yccf2025.jpg" class="hero-image" aria-hidden="true">
+      <img src="/yccf2025.jpg" class="hero-image" aria-hidden="true" />
     </div>
   </section>
 
@@ -42,15 +56,12 @@ const galleryItems = [
   <section class="section">
     <div class="container">
       <h2 class="section-title">Recent highlights</h2>
-      <p class="section-subtitle">
-        A glimpse at what we've been up to.
-      </p>
+      <p class="section-subtitle">A glimpse at what we've been up to.</p>
       <div class="gallery-grid">
         {galleryItems.map((item) => (
           <figure class="gallery-item card">
-            
-            <img src=`${item.image}` class="gallery-img"/>
-            
+            <img src=`${item.image}` class="gallery-img" />
+
             <figcaption>{item.caption}</figcaption>
           </figure>
         ))}
@@ -70,10 +81,12 @@ const galleryItems = [
           so there's always something new to learn and love.
         </p>
         <p>
-          We rehearse every two weeks on Tuesday evenings at Clifton Moor Church in York — and we always offer a free
-          trial rehearsal.
+          We rehearse every two weeks on Tuesday evenings at Clifton Moor Church
+          in York — and we always offer a free trial rehearsal.
         </p>
-        <a href="/about" class="btn btn-white" style="margin-top:1rem;">Meet the team →</a>
+        <a href="/about" class="btn btn-white" style="margin-top:1rem;">
+          Meet the team →
+        </a>
       </div>
       <div class="about-stats">
         <div class="stat">
@@ -116,7 +129,9 @@ const galleryItems = [
           ))}
         </div>
         <div style="margin-top:2rem;">
-          <a href="/news" class="btn btn-outline">All news →</a>
+          <a href="/news" class="btn btn-outline">
+            All news →
+          </a>
         </div>
       </div>
     </section>
@@ -127,8 +142,8 @@ const galleryItems = [
     <div class="container">
       <h2>Ready to join us?</h2>
       <p>
-        Come along for a free
-        trial rehearsal and see if we're the right fit for you.
+        Come along for a free trial rehearsal and see if we're the right fit for
+        you.
       </p>
       <div class="join-cta-rehearsal">
         <NextRehearsal />

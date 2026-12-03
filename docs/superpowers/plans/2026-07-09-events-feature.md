@@ -23,12 +23,14 @@
 ### Task 1: Events content collection schema + sample content
 
 **Files:**
+
 - Modify: `src/content/config.ts`
 - Create: `src/content/events/autumn-showcase-concert-2026.md`
 - Create: `src/content/events/community-carol-sing-along-2026.md`
 - Create: `src/content/events/harrogate-music-festival-prelims-2026.md`
 
 **Interfaces:**
+
 - Produces: an `events` content collection queryable via `getCollection("events")` / `getEntry("events", slug)`, with entries shaped as `{ slug: string; data: { title: string; date: Date; endDate?: Date; location: string; summary: string; ticketUrl?: string; image?: string; featured: boolean } }`. Every later task depends on this schema and on there being at least one upcoming-featured, one upcoming-non-featured, and one past event in the collection.
 
 - [ ] **Step 1: Add the `events` collection schema**
@@ -151,11 +153,13 @@ EOF
 ### Task 2: Extract shared page-chrome styles; migrate `news` pages onto them
 
 **Files:**
+
 - Modify: `src/styles/global.css`
 - Modify: `src/pages/news/index.astro`
 - Modify: `src/pages/news/[slug].astro`
 
 **Interfaces:**
+
 - Produces (global CSS classes, used by Tasks 4–7 as well as the migrated `news` pages):
   - `.hero-gradient` — the purple gradient background + white text, applied alongside a padding variant.
   - `.page-hero` — list-page hero padding (4rem block); expects `.eyebrow`, `h1`, `p` children.
@@ -325,7 +329,7 @@ import Layout from "../../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 
 const posts = (await getCollection("news")).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 ---
 
@@ -351,7 +355,10 @@ const posts = (await getCollection("news")).sort(
         <ul class="posts-list">
           {posts.map((post) => (
             <li>
-              <a href={`/news/${post.slug}`} class={`post-card card${post.data.image ? "" : " no-image"}`}>
+              <a
+                href={`/news/${post.slug}`}
+                class={`post-card card${post.data.image ? "" : " no-image"}`}
+              >
                 {post.data.image && (
                   <img class="post-image" src={post.data.image} alt="" />
                 )}
@@ -482,8 +489,13 @@ const { Content } = await post.render();
   <!-- ── Post hero ──────────────────────────────────────────── -->
   <section class="post-hero hero-gradient detail-hero">
     <div class="container">
-      <a href="/news" class="back-link">← All news</a>
-      <time class="post-date detail-date" datetime={post.data.date.toISOString()}>
+      <a href="/news" class="back-link">
+        ← All news
+      </a>
+      <time
+        class="post-date detail-date"
+        datetime={post.data.date.toISOString()}
+      >
         {post.data.date.toLocaleDateString("en-GB", {
           day: "numeric",
           month: "long",
@@ -495,9 +507,7 @@ const { Content } = await post.render();
     </div>
   </section>
 
-  {post.data.image && (
-    <img class="cover-image" src={post.data.image} alt="" />
-  )}
+  {post.data.image && <img class="cover-image" src={post.data.image} alt="" />}
 
   <!-- ── Post content ───────────────────────────────────────── -->
   <article class="section">
@@ -509,7 +519,9 @@ const { Content } = await post.render();
   <!-- ── More news ──────────────────────────────────────────── -->
   <section class="more-news section--accent section">
     <div class="container">
-      <a href="/news" class="btn btn-primary">← Back to all news</a>
+      <a href="/news" class="btn btn-primary">
+        ← Back to all news
+      </a>
     </div>
   </section>
 </Layout>
@@ -558,10 +570,12 @@ EOF
 ### Task 3: Event date helper functions (with unit tests)
 
 **Files:**
+
 - Create: `src/lib/events.test.ts`
 - Create: `src/lib/events.ts`
 
 **Interfaces:**
+
 - Consumes: nothing (pure functions, no Astro/astro:content imports — keeps this module trivially unit-testable).
 - Produces (used by Tasks 4–7):
   - `export interface EventDates { date: Date; endDate?: Date }`
@@ -654,7 +668,10 @@ export interface EventDates {
 // regardless of BST/GMT, matching NextRehearsal.astro's approach.
 const UK_TIME_ZONE = "Europe/London";
 
-export function isPastEvent(event: EventDates, now: Date = new Date()): boolean {
+export function isPastEvent(
+  event: EventDates,
+  now: Date = new Date(),
+): boolean {
   const end = event.endDate ?? event.date;
   return end.valueOf() < now.valueOf();
 }
@@ -709,10 +726,12 @@ EOF
 ### Task 4: EventCard component + upcoming events page (`/events`)
 
 **Files:**
+
 - Create: `src/components/EventCard.astro`
 - Create: `src/pages/events/index.astro`
 
 **Interfaces:**
+
 - Consumes: `isPastEvent`, `compareByDateAsc`, `formatEventDate`, `formatEventTime` from `src/lib/events.ts` (Task 3); the `events` collection (Task 1); the shared `.page-hero`, `.hero-gradient`, `.empty`, `.events-list` classes from `global.css` (Task 2).
 - Produces: `EventCard.astro` default-exports an Astro component with `Props = { event: CollectionEntry<"events">; featured?: boolean }`, rendering one event as a `<a class="event-card card">` block. Used by this task's page and by Task 5 (`/events/past`).
 
@@ -731,7 +750,8 @@ interface Props {
 }
 
 const { event, featured = false } = Astro.props;
-const { title, date, endDate, location, summary, ticketUrl, image } = event.data;
+const { title, date, endDate, location, summary, ticketUrl, image } =
+  event.data;
 ---
 
 <a
@@ -876,7 +896,10 @@ const rest = upcoming.filter((event) => !event.data.featured);
     <div class="container">
       <p class="eyebrow">What's on</p>
       <h1>Upcoming events</h1>
-      <p>Come and see us in action — concerts, competitions, and community events.</p>
+      <p>
+        Come and see us in action — concerts, competitions, and community
+        events.
+      </p>
     </div>
   </section>
 
@@ -889,20 +912,28 @@ const rest = upcoming.filter((event) => !event.data.featured);
           {featured.length > 0 && (
             <ul class="events-list">
               {featured.map((event) => (
-                <li><EventCard event={event} featured /></li>
+                <li>
+                  <EventCard event={event} featured />
+                </li>
               ))}
             </ul>
           )}
           {rest.length > 0 && (
             <ul class="events-list">
               {rest.map((event) => (
-                <li><EventCard event={event} /></li>
+                <li>
+                  <EventCard event={event} />
+                </li>
               ))}
             </ul>
           )}
         </div>
       )}
-      <p class="past-link"><a href="/events/past" class="btn btn-outline">Past events →</a></p>
+      <p class="past-link">
+        <a href="/events/past" class="btn btn-outline">
+          Past events →
+        </a>
+      </p>
     </div>
   </section>
 </Layout>
@@ -954,9 +985,11 @@ EOF
 ### Task 5: Past events page (`/events/past`)
 
 **Files:**
+
 - Create: `src/pages/events/past.astro`
 
 **Interfaces:**
+
 - Consumes: `EventCard` (Task 4, `{ event, featured? }` props — note: intentionally never pass `featured` here, since featuring only matters for upcoming events per the design doc); `isPastEvent`, `compareByDateDesc` from `src/lib/events.ts` (Task 3); the shared `.page-hero`, `.hero-gradient`, `.back-link`, `.empty`, `.events-list` classes from `global.css` (Task 2).
 
 - [ ] **Step 1: Create the past events page**
@@ -981,7 +1014,9 @@ const past = (await getCollection("events"))
 >
   <section class="page-hero hero-gradient">
     <div class="container">
-      <a href="/events" class="back-link">← Upcoming events</a>
+      <a href="/events" class="back-link">
+        ← Upcoming events
+      </a>
       <p class="eyebrow">Looking back</p>
       <h1>Past events</h1>
       <p>A look back at where we've been and what we've been up to.</p>
@@ -991,11 +1026,15 @@ const past = (await getCollection("events"))
   <section class="section">
     <div class="container">
       {past.length === 0 ? (
-        <p class="empty">No past events yet — check back after our first event!</p>
+        <p class="empty">
+          No past events yet — check back after our first event!
+        </p>
       ) : (
         <ul class="events-list">
           {past.map((event) => (
-            <li><EventCard event={event} /></li>
+            <li>
+              <EventCard event={event} />
+            </li>
           ))}
         </ul>
       )}
@@ -1039,9 +1078,11 @@ EOF
 ### Task 6: Event detail page (`/events/[slug]`)
 
 **Files:**
+
 - Create: `src/pages/events/[slug].astro`
 
 **Interfaces:**
+
 - Consumes: `isPastEvent`, `formatEventDate`, `formatEventTime` from `src/lib/events.ts` (Task 3); the `events` collection (Task 1); the shared `.hero-gradient`, `.detail-hero`, `.detail-date`, `.back-link`, `.cover-image`, `.prose`, `.section--accent` classes from `global.css` (Task 2). Mirrors `src/pages/news/[slug].astro`'s structure (`getStaticPaths`, `getEntry`, `.render()`).
 
 - [ ] **Step 1: Create the event detail page**
@@ -1052,7 +1093,11 @@ Create `src/pages/events/[slug].astro`:
 ---
 import Layout from "../../layouts/Layout.astro";
 import { getCollection, getEntry } from "astro:content";
-import { isPastEvent, formatEventDate, formatEventTime } from "../../lib/events";
+import {
+  isPastEvent,
+  formatEventDate,
+  formatEventTime,
+} from "../../lib/events";
 
 export async function getStaticPaths() {
   const events = await getCollection("events");
@@ -1069,14 +1114,17 @@ if (!event) {
 }
 
 const { Content } = await event.render();
-const { title, date, endDate, location, summary, ticketUrl, image } = event.data;
+const { title, date, endDate, location, summary, ticketUrl, image } =
+  event.data;
 const isPast = isPastEvent(event.data);
 ---
 
 <Layout title={title} description={summary}>
   <section class="event-hero hero-gradient detail-hero">
     <div class="container">
-      <a href="/events" class="back-link">← All events</a>
+      <a href="/events" class="back-link">
+        ← All events
+      </a>
       {isPast && <span class="past-badge">Past event</span>}
       <time class="event-date detail-date" datetime={date.toISOString()}>
         {formatEventDate(date)} · {formatEventTime(date)}
@@ -1086,7 +1134,12 @@ const isPast = isPastEvent(event.data);
       <p class="event-location">{location}</p>
       <p class="event-summary">{summary}</p>
       {ticketUrl && !isPast && (
-        <a href={ticketUrl} class="btn btn-white" target="_blank" rel="noopener noreferrer">
+        <a
+          href={ticketUrl}
+          class="btn btn-white"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Tickets &amp; RSVP →
         </a>
       )}
@@ -1103,7 +1156,9 @@ const isPast = isPastEvent(event.data);
 
   <section class="more-events section--accent section">
     <div class="container">
-      <a href="/events" class="btn btn-primary">← Back to all events</a>
+      <a href="/events" class="btn btn-primary">
+        ← Back to all events
+      </a>
     </div>
   </section>
 </Layout>
@@ -1171,11 +1226,13 @@ EOF
 ### Task 7: Homepage featured-event highlight
 
 **Files:**
+
 - Create: `src/components/FeaturedEvent.astro`
 - Modify: `src/styles/global.css`
 - Modify: `src/pages/index.astro`
 
 **Interfaces:**
+
 - Consumes: `isPastEvent`, `compareByDateAsc`, `formatEventDate`, `formatEventTime` from `src/lib/events.ts` (Task 3); the `events` collection (Task 1).
 - Produces: `FeaturedEvent.astro` — a no-props Astro component (mirrors `NextRehearsal.astro`'s self-contained style) that renders nothing when there is no upcoming event with `featured: true`, otherwise renders a full `<section class="section featured-event-section">` for the single soonest such event.
 
@@ -1201,22 +1258,24 @@ In `src/styles/global.css`, add this immediately after the existing `.btn-white:
 In `src/pages/index.astro`, delete this now-redundant block from its `<style>` section:
 
 ```css
-  .btn-outline-white {
-    display: inline-block;
-    padding: 0.75rem 1.75rem;
-    border-radius: var(--radius-lg);
-    font-weight: 700;
-    font-size: 1rem;
-    background: transparent;
-    color: #fff;
-    border: 2px solid rgba(255, 255, 255, 0.6);
-    transition: border-color 0.15s ease, background-color 0.15s ease;
-  }
+.btn-outline-white {
+  display: inline-block;
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--radius-lg);
+  font-weight: 700;
+  font-size: 1rem;
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
 
-  .btn-outline-white:hover {
-    border-color: #fff;
-    background-color: rgba(255, 255, 255, 0.1);
-  }
+.btn-outline-white:hover {
+  border-color: #fff;
+  background-color: rgba(255, 255, 255, 0.1);
+}
 ```
 
 (The `<a href="/about" class="btn btn-outline-white">Learn more</a>` markup in `index.astro`'s hero is unchanged — it already combines `.btn` with `.btn-outline-white`, so it keeps working once `.btn-outline-white` is global.)
@@ -1249,14 +1308,22 @@ const nextFeatured = (await getCollection("events"))
           <h2>{nextFeatured.data.title}</h2>
           <p class="featured-event-meta">
             <time datetime={nextFeatured.data.date.toISOString()}>
-              {formatEventDate(nextFeatured.data.date)} · {formatEventTime(nextFeatured.data.date)}
+              {formatEventDate(nextFeatured.data.date)} ·{" "}
+              {formatEventTime(nextFeatured.data.date)}
             </time>
-            <span class="featured-event-sep" aria-hidden="true">·</span>
+            <span class="featured-event-sep" aria-hidden="true">
+              ·
+            </span>
             <span>{nextFeatured.data.location}</span>
           </p>
           <p class="featured-event-summary">{nextFeatured.data.summary}</p>
           <div class="featured-event-actions">
-            <a href={`/events/${nextFeatured.slug}`} class="btn btn-outline-white">Details</a>
+            <a
+              href={`/events/${nextFeatured.slug}`}
+              class="btn btn-outline-white"
+            >
+              Details
+            </a>
             {nextFeatured.data.ticketUrl && (
               <a
                 href={nextFeatured.data.ticketUrl}
@@ -1340,27 +1407,21 @@ Note: this component's `background: linear-gradient(...)` duplicates the same gr
 In `src/pages/index.astro`, add the import alongside the existing `NextRehearsal` import:
 
 ```astro
-import NextRehearsal from "../components/NextRehearsal.astro";
-import FeaturedEvent from "../components/FeaturedEvent.astro";
-import Layout from "../layouts/Layout.astro";
+import NextRehearsal from "../components/NextRehearsal.astro"; import
+FeaturedEvent from "../components/FeaturedEvent.astro"; import Layout from
+"../layouts/Layout.astro";
 ```
 
 Then insert `<FeaturedEvent />` directly after the closing `</section>` of the `<!-- ── Hero ── -->` section and before the `<!-- ── Gallery ── -->` section comment, i.e. immediately after this line:
 
 ```astro
-  </section>
 
-  <!-- ── Gallery ──────────────────────────────────────────── -->
 ```
 
 becomes:
 
 ```astro
-  </section>
 
-  <FeaturedEvent />
-
-  <!-- ── Gallery ──────────────────────────────────────────── -->
 ```
 
 - [ ] **Step 4: Build and verify the rendered output**
@@ -1394,6 +1455,7 @@ EOF
 ### Task 8: Add "Events" to the site navigation
 
 **Files:**
+
 - Modify: `src/components/Header.astro`
 
 - [ ] **Step 1: Add the nav link**
@@ -1465,6 +1527,7 @@ Navigate to `/news`, then to `/news/weve-moved-may-2026`. Confirm both look exac
 - [ ] **Step 3: Check `/events`**
 
 Navigate to `/events`. Confirm:
+
 - "Autumn Showcase Concert" appears as a larger card with a "Featured" badge, at the top.
 - "Community Carol Sing-Along" appears below it as a normal card, with no ticket-link text (since it has no `ticketUrl`).
 - "Harrogate Music Festival — Prelims" does **not** appear anywhere on this page.
@@ -1473,6 +1536,7 @@ Navigate to `/events`. Confirm:
 - [ ] **Step 4: Check `/events/past`**
 
 Navigate to `/events/past`. Confirm:
+
 - "Harrogate Music Festival — Prelims" appears.
 - Neither upcoming event appears.
 - The card has no "Featured" badge even though `featured: true` in its frontmatter (featuring is upcoming-only per the design).

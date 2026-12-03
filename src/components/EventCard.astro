@@ -8,7 +8,8 @@ interface Props {
 }
 
 const { event, featured = false } = Astro.props;
-const { title, date, endDate, location, summary, ticketUrl, image } = event.data;
+const { title, date, endDate, location, summary, ticketUrl, image } =
+  event.data;
 ---
 
 <a

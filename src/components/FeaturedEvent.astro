@@ -21,14 +21,22 @@ const nextFeatured = (await getCollection("events"))
           <h2>{nextFeatured.data.title}</h2>
           <p class="featured-event-meta">
             <time datetime={nextFeatured.data.date.toISOString()}>
-              {formatEventDate(nextFeatured.data.date)} · {formatEventTime(nextFeatured.data.date)}
+              {formatEventDate(nextFeatured.data.date)} ·{" "}
+              {formatEventTime(nextFeatured.data.date)}
             </time>
-            <span class="featured-event-sep" aria-hidden="true">·</span>
+            <span class="featured-event-sep" aria-hidden="true">
+              ·
+            </span>
             <span>{nextFeatured.data.location}</span>
           </p>
           <p class="featured-event-summary">{nextFeatured.data.summary}</p>
           <div class="featured-event-actions">
-            <a href={`/events/${nextFeatured.slug}`} class="btn btn-outline-white">Details</a>
+            <a
+              href={`/events/${nextFeatured.slug}`}
+              class="btn btn-outline-white"
+            >
+              Details
+            </a>
             {nextFeatured.data.ticketUrl && (
               <a
                 href={nextFeatured.data.ticketUrl}
