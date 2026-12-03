@@ -8,11 +8,11 @@ Static website for York City Harmonisers, an a cappella choir in York, UK. Astro
 
 ## Commands
 
-| Task                         | Command          |
-| ---------------------------- | ---------------- |
-| Install dependencies         | `npm ci`         |
-| Dev server (localhost:4321)  | `npm run dev`    |
-| Unit tests                   | `npm test`       |
+| Task                           | Command         |
+| ------------------------------ | --------------- |
+| Install dependencies           | `npm ci`        |
+| Dev server (localhost:4321)    | `npm run dev`   |
+| Unit tests                     | `npm test`      |
 | Build (also validates content) | `npm run build` |
 
 Node 22 (see `.nvmrc`). Tests use Node's built-in runner (`node:test`, `node:assert/strict`) running `.ts` files directly; do not add Vitest or Jest.

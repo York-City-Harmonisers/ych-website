@@ -3,7 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 
 const posts = (await getCollection("news")).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 ---
 
@@ -29,7 +29,10 @@ const posts = (await getCollection("news")).sort(
         <ul class="posts-list">
           {posts.map((post) => (
             <li>
-              <a href={`/news/${post.slug}`} class={`post-card card${post.data.image ? "" : " no-image"}`}>
+              <a
+                href={`/news/${post.slug}`}
+                class={`post-card card${post.data.image ? "" : " no-image"}`}
+              >
                 {post.data.image && (
                   <img class="post-image" src={post.data.image} alt="" />
                 )}

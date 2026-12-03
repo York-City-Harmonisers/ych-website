@@ -24,14 +24,14 @@ The dev server runs at <http://localhost:4321> and reloads when you save.
 
 ## Scripts
 
-| Command           | What it does                                                         |
-| ----------------- | -------------------------------------------------------------------- |
-| `npm run dev`     | Start the local dev server.                                          |
-| `npm run build`   | Build the site into `dist/`. Fails on invalid content frontmatter.   |
-| `npm test`        | Run the unit tests (Node's built-in test runner, `*.test.ts` files). |
-| `npm run preview` | Build, then serve `dist/` through Wrangler, as Cloudflare would.     |
-| `npm run deploy`  | Manual deploy to Cloudflare. Not normally needed; see Deployment.    |
-| `npm run cf-typegen` | Regenerate Cloudflare Worker types.                               |
+| Command              | What it does                                                         |
+| -------------------- | -------------------------------------------------------------------- |
+| `npm run dev`        | Start the local dev server.                                          |
+| `npm run build`      | Build the site into `dist/`. Fails on invalid content frontmatter.   |
+| `npm test`           | Run the unit tests (Node's built-in test runner, `*.test.ts` files). |
+| `npm run preview`    | Build, then serve `dist/` through Wrangler, as Cloudflare would.     |
+| `npm run deploy`     | Manual deploy to Cloudflare. Not normally needed; see Deployment.    |
+| `npm run cf-typegen` | Regenerate Cloudflare Worker types.                                  |
 
 ## Project layout
 
@@ -69,7 +69,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and pull request workflow
 - **On every merge to `main`.** Cloudflare watches this repository and builds and deploys `main` to the live site.
 - **Every night at midnight.** A Cloudflare cron trigger rebuilds and redeploys `main`, even when nothing has changed, so date-based content stays current.
 
- You don't need Cloudflare access or to run `npm run deploy` yourself. Merging a pull request is publishing it.
+You don't need Cloudflare access or to run `npm run deploy` yourself. Merging a pull request is publishing it.
 
 The site is fully static (`output: "static"` in `astro.config.mjs`); the Cloudflare adapter and `wrangler.jsonc` serve the built `dist/` folder.
 

@@ -22,10 +22,18 @@ const socials = [
 
     <nav class="footer-nav" aria-label="Footer navigation">
       <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/about">About</a></li>
-        <li><a href="/news">News</a></li>
-        <li><a href="/join">Sing with us!</a></li>
+        <li>
+          <a href="/">Home</a>
+        </li>
+        <li>
+          <a href="/about">About</a>
+        </li>
+        <li>
+          <a href="/news">News</a>
+        </li>
+        <li>
+          <a href="/join">Sing with us!</a>
+        </li>
       </ul>
     </nav>
 
@@ -36,18 +44,16 @@ const socials = [
         </a>
       </p>
       <div class="social-links">
-        {
-          socials.map((s) => (
-            <a
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={s.label}
-              class="social-link"
-              set:html={s.icon}
-            />
-          ))
-        }
+        {socials.map((s) => (
+          <a
+            href={s.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={s.label}
+            class="social-link"
+            set:html={s.icon}
+          />
+        ))}
       </div>
     </div>
   </div>
@@ -55,7 +61,8 @@ const socials = [
   <div class="footer-bottom">
     <div class="container">
       <p>
-        &copy; {new Date().getFullYear()} York City Harmonisers. All rights reserved.
+        &copy; {new Date().getFullYear()} York City Harmonisers. All rights
+        reserved.
       </p>
     </div>
   </div>

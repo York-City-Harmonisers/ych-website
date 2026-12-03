@@ -62,9 +62,9 @@ const repertoire = [
         <ul class="info-list">
           <li>
             <span class="info-icon">📅</span>
-            <span
-              >Every two weeks on <strong>Tuesday evenings</strong>, 19:45–21:45</span
-            >
+            <span>
+              Every two weeks on <strong>Tuesday evenings</strong>, 19:45–21:45
+            </span>
           </li>
           <li>
             <span class="info-icon">📍</span>
@@ -88,7 +88,8 @@ const repertoire = [
         style="border:0;"
         allowfullscreen=""
         loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"></iframe>
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
     </div>
   </section>
 
@@ -123,14 +124,12 @@ const repertoire = [
         sing.
       </p>
       <ul class="repertoire-grid">
-        {
-          repertoire.map((song) => (
-            <li class="repertoire-item">
-              <span class="repertoire-title">{song.title}</span>
-              <span class="repertoire-artist">{song.artist}</span>
-            </li>
-          ))
-        }
+        {repertoire.map((song) => (
+          <li class="repertoire-item">
+            <span class="repertoire-title">{song.title}</span>
+            <span class="repertoire-artist">{song.artist}</span>
+          </li>
+        ))}
       </ul>
     </div>
   </section>

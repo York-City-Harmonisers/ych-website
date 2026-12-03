@@ -24,6 +24,7 @@ Ask a maintainer to add your GitHub account to the `York-City-Harmonisers` organ
    ```
 
    Then look at the affected pages in `npm run dev`, on a narrow (mobile) window as well as a wide one.
+
 4. Commit with a short message in the imperative, describing what changed: `Add spring concert event`, `Fix nav overlap on mobile`.
 5. Push and open a pull request against `main`. Describe what changed and why, and include a screenshot for visual changes.
 6. Another contributor reviews before it is merged. Don't push directly to `main`.
