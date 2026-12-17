@@ -57,7 +57,7 @@ test("GMT rehearsal night: at exactly 21:45 UK it's still tonight's rehearsal", 
 });
 
 test("GMT rehearsal night: just after 21:45 UK it moves to the next one", () => {
-  const next = getNextRehearsal(new Date("2026-12-08T21:45:01Z")); // 21:45:01 GMT
+  const next = getNextRehearsal(new Date("2026-12-08T21:45:01Z"), []); // 21:45:01 GMT
   assert.equal(next.start.toISOString(), "2026-12-22T19:45:00.000Z");
   assert.equal(next.isToday, false);
 });
@@ -96,4 +96,30 @@ test("before the anchor date: the first rehearsal is 14 April 2026", () => {
 test("display times match the schedule", () => {
   assert.equal(REHEARSAL_START_TIME, "19:45");
   assert.equal(REHEARSAL_END_TIME, "21:45");
+});
+
+test("cancelled rehearsals are skipped", () => {
+  // 22 December 2026 is cancelled for the Christmas break.
+  const next = getNextRehearsal(new Date("2026-12-17T12:00:00Z"));
+  assert.equal(next.start.toISOString(), "2027-01-05T19:45:00.000Z");
+  assert.equal(next.isToday, false);
+});
+
+test("a cancelled rehearsal is not shown as tonight", () => {
+  const next = getNextRehearsal(new Date("2026-12-22T18:00:00Z"));
+  assert.equal(next.start.toISOString(), "2027-01-05T19:45:00.000Z");
+  assert.equal(next.isToday, false);
+});
+
+test("consecutive cancelled rehearsals are all skipped", () => {
+  const next = getNextRehearsal(new Date("2026-12-17T12:00:00Z"), [
+    "2026-12-22",
+    "2027-01-05",
+  ]);
+  assert.equal(next.start.toISOString(), "2027-01-19T19:45:00.000Z");
+});
+
+test("with no cancellations, 22 December 2026 is the next rehearsal", () => {
+  const next = getNextRehearsal(new Date("2026-12-17T12:00:00Z"), []);
+  assert.equal(next.start.toISOString(), "2026-12-22T19:45:00.000Z");
 });

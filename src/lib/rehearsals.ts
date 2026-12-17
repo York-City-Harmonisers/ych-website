@@ -8,6 +8,15 @@ const INTERVAL_DAYS = 14;
 const START = { hour: 19, minute: 45 };
 const END = { hour: 21, minute: 45 };
 
+/**
+ * Rehearsal nights that are cancelled (e.g. holidays), as UK "YYYY-MM-DD"
+ * dates. The "Next rehearsal" card skips these and shows the one after. Old
+ * dates can stay here; they have no effect once they've passed.
+ */
+export const CANCELLED_REHEARSALS: readonly string[] = [
+  "2026-12-22", // Christmas break
+];
+
 function pad(n: number): string {
   return String(n).padStart(2, "0");
 }
@@ -104,6 +113,10 @@ export function ukWallTime(
   return new Date(result);
 }
 
+function isoDate({ year, month, day }: CalendarDate): string {
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
 function rehearsalOn(date: CalendarDate, isToday: boolean): Rehearsal {
   return {
     start: ukWallTime(date, START.hour, START.minute),
@@ -113,27 +126,40 @@ function rehearsalOn(date: CalendarDate, isToday: boolean): Rehearsal {
 }
 
 /**
- * The next rehearsal that hasn't finished yet at `now`. A rehearsal in
- * progress counts up to and including 21:45 UK time, like `isPastEvent`. Works in UK time whatever the
- * visitor's time zone.
+ * The next rehearsal that hasn't finished yet at `now`, skipping any dates in
+ * `cancelled` ("YYYY-MM-DD", UK dates). A rehearsal in progress counts up to
+ * and including 21:45 UK time, like `isPastEvent`. Works in UK time whatever
+ * the visitor's time zone.
  */
-export function getNextRehearsal(now: Date = new Date()): Rehearsal {
+export function getNextRehearsal(
+  now: Date = new Date(),
+  cancelled: readonly string[] = CANCELLED_REHEARSALS,
+): Rehearsal {
   const todayNumber = dayNumber(ukDate(now));
   const anchorNumber = dayNumber(ANCHOR);
   const sinceAnchor = todayNumber - anchorNumber;
 
+  let candidate: number;
   if (sinceAnchor < 0) {
-    return rehearsalOn(ANCHOR, false);
+    candidate = anchorNumber;
+  } else {
+    candidate =
+      todayNumber +
+      ((INTERVAL_DAYS - (sinceAnchor % INTERVAL_DAYS)) % INTERVAL_DAYS);
+    // Tonight's rehearsal has finished: move on to the next one.
+    if (
+      candidate === todayNumber &&
+      now.getTime() >
+        ukWallTime(fromDayNumber(candidate), END.hour, END.minute).getTime()
+    ) {
+      candidate += INTERVAL_DAYS;
+    }
   }
 
-  const daysUntil =
-    (INTERVAL_DAYS - (sinceAnchor % INTERVAL_DAYS)) % INTERVAL_DAYS;
-
-  if (daysUntil === 0) {
-    const tonight = rehearsalOn(fromDayNumber(todayNumber), true);
-    if (now.getTime() <= tonight.end.getTime()) return tonight;
-    return rehearsalOn(fromDayNumber(todayNumber + INTERVAL_DAYS), false);
+  const skip = new Set(cancelled);
+  while (skip.has(isoDate(fromDayNumber(candidate)))) {
+    candidate += INTERVAL_DAYS;
   }
 
-  return rehearsalOn(fromDayNumber(todayNumber + daysUntil), false);
+  return rehearsalOn(fromDayNumber(candidate), candidate === todayNumber);
 }
