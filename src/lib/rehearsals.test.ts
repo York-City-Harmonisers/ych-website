@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  CANCELLED_REHEARSALS,
   getNextRehearsal,
   ukWallTime,
   REHEARSAL_START_TIME,
@@ -122,4 +123,13 @@ test("consecutive cancelled rehearsals are all skipped", () => {
 test("with no cancellations, 22 December 2026 is the next rehearsal", () => {
   const next = getNextRehearsal(new Date("2026-12-17T12:00:00Z"), []);
   assert.equal(next.start.toISOString(), "2026-12-22T19:45:00.000Z");
+});
+
+test("every cancelled date is a real rehearsal night", () => {
+  // A typo or a non-rehearsal date would otherwise be silently ignored.
+  for (const date of CANCELLED_REHEARSALS) {
+    assert.match(date, /^\d{4}-\d{2}-\d{2}$/, `${date} is not YYYY-MM-DD`);
+    const next = getNextRehearsal(new Date(`${date}T12:00:00Z`), []);
+    assert.equal(next.isToday, true, `${date} is not a rehearsal night`);
+  }
 });
