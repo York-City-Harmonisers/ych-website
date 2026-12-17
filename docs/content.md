@@ -51,6 +51,18 @@ The post body, in Markdown.
 
 The three most recent posts appear on the homepage.
 
+## Cancelled rehearsals
+
+The "Next rehearsal" card on the site works out the next fortnightly Tuesday automatically. To skip a night (for example over Christmas), add its date to `CANCELLED_REHEARSALS` in `src/lib/rehearsals.ts`, as `"YYYY-MM-DD"`:
+
+```ts
+export const CANCELLED_REHEARSALS: readonly string[] = [
+  "2026-12-22", // Christmas break
+];
+```
+
+The card then shows the following rehearsal instead. Past dates can stay in the list.
+
 ## Dates and times
 
 All times on the site are shown in UK time (`Europe/London`), whoever is viewing it. Write times with the UK offset that applies **on that date**:
