@@ -331,6 +331,21 @@ p {
   margin-block: 1.5rem;
 }
 
+.prose figure {
+  margin-block: 1.5rem;
+}
+
+.prose figure img {
+  max-height: 560px;
+  border-radius: var(--radius-md);
+}
+
+.prose figcaption {
+  margin-top: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
 /* ── Forms ─────────────────────────────────────────────────── */
 .form-group {
   display: flex;
