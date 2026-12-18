@@ -19,52 +19,37 @@ if (!post) {
 const { Content } = await render(post);
 ---
 
-<Layout title={post.data.title} description={post.data.summary}>
-  <!-- ── Post hero ──────────────────────────────────────────── -->
-  <section class="post-hero hero-gradient detail-hero">
-    <div class="container">
-      <a href="/news" class="back-link">
-        ← All news
-      </a>
-      <time
-        class="post-date detail-date"
-        datetime={post.data.date.toISOString()}
-      >
-        {post.data.date.toLocaleDateString("en-GB", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-          timeZone: "Europe/London",
-        })}
-      </time>
-      <h1>{post.data.title}</h1>
-      <p class="post-summary">{post.data.summary}</p>
-    </div>
-  </section>
-
-  {post.data.image && <img class="cover-image" src={post.data.image} alt="" />}
-
-  <!-- ── Post content ───────────────────────────────────────── -->
-  <article class="section">
-    <div class="container prose">
-      <Content />
+<Layout
+  title={post.data.title}
+  description={post.data.summary}
+  image={post.data.image}
+>
+  <article class="section section--flow" aria-labelledby="post-h">
+    <div class="wrap stack-7">
+      <div class="page-head">
+        <a class="link" href="/news">
+          All news
+        </a>
+        <h1 id="post-h">{post.data.title}</h1>
+        <p class="meta">
+          <time datetime={post.data.date.toISOString()}>
+            {post.data.date.toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+              timeZone: "Europe/London",
+            })}
+          </time>
+        </p>
+      </div>
+      {post.data.image && (
+        <figure class="cover-image">
+          <img src={post.data.image} alt="" />
+        </figure>
+      )}
+      <div class="prose">
+        <Content />
+      </div>
     </div>
   </article>
-
-  <!-- ── More news ──────────────────────────────────────────── -->
-  <section class="more-news section--accent section">
-    <div class="container">
-      <a href="/news" class="btn btn-primary">
-        ← Back to all news
-      </a>
-    </div>
-  </section>
 </Layout>
-
-<style>
-  .post-summary {
-    font-size: 1.1rem;
-    opacity: 0.85;
-    max-width: 60ch;
-  }
-</style>

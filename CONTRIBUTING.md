@@ -53,7 +53,7 @@ Commit these with (or before) the code, so reviewers and other people's agents c
 
 - Formatting is handled by Prettier: run `npm run format`, or set your editor to format on save with the Prettier extension. CI fails on unformatted code.
 - TypeScript in strict mode (`tsconfig.json` extends `astro/tsconfigs/strict`), checked by `npm run check`.
-- Plain CSS only. Use the tokens and shared classes in `src/styles/global.css`; component-specific styles go in that component's `<style>` block.
+- Plain CSS only. Use the design system classes in `public/assets/system.css` and the tokens in `src/styles/global.css`; component-specific styles go in that component's `<style>` block.
 - Put logic in `src/lib/` as plain functions with a `*.test.ts` file beside them, rather than inline in pages.
 
 ## Git blame

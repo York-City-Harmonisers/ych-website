@@ -5,54 +5,39 @@ import { getCollection } from "astro:content";
 const posts = (await getCollection("news")).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
+
+const longDate = (date: Date) =>
+  date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/London",
+  });
 ---
 
 <Layout
   title="News"
-  description="The latest news and updates from York City Harmonisers."
+  description="Announcements from York City Harmonisers: new venues, results and choir news."
 >
-  <!-- ── Page hero ─────────────────────────────────────────── -->
-  <section class="page-hero hero-gradient">
-    <div class="container">
-      <p class="eyebrow">What's happening</p>
-      <h1>News &amp; updates</h1>
-      <p>Stay up to date with concerts, achievements, and choir life.</p>
-    </div>
-  </section>
-
-  <!-- ── Posts ─────────────────────────────────────────────── -->
-  <section class="section">
-    <div class="container">
+  <section class="section section--flow" aria-labelledby="news-h">
+    <div class="wrap stack-6">
+      <div class="page-head">
+        <h1 id="news-h">Choir news</h1>
+        <p class="meta">Announcements, results and changes, newest first.</p>
+      </div>
       {posts.length === 0 ? (
-        <p class="empty">No posts yet — check back soon!</p>
+        <p class="empty">No news yet.</p>
       ) : (
-        <ul class="posts-list">
+        <ul class="rows news-rows">
           {posts.map((post) => (
             <li>
-              <a
-                href={`/news/${post.id}`}
-                class={`post-card card${post.data.image ? "" : " no-image"}`}
-              >
-                {post.data.image && (
-                  <img class="post-image" src={post.data.image} alt="" />
-                )}
-                <div class="post-body">
-                  <time
-                    class="post-date"
-                    datetime={post.data.date.toISOString()}
-                  >
-                    {post.data.date.toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                      timeZone: "Europe/London",
-                    })}
-                  </time>
-                  <h2>{post.data.title}</h2>
-                  <p>{post.data.summary}</p>
-                  <span class="read-more">Read more →</span>
-                </div>
+              <a class="rows__name" href={`/news/${post.id}`}>
+                {post.data.title}
+                <small>{post.data.summary}</small>
               </a>
+              <time class="rows__value" datetime={post.data.date.toISOString()}>
+                {longDate(post.data.date)}
+              </time>
             </li>
           ))}
         </ul>
@@ -62,71 +47,13 @@ const posts = (await getCollection("news")).sort(
 </Layout>
 
 <style>
-  .posts-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
+  .news-rows {
+    max-width: 900px;
   }
-
-  .post-card {
-    display: grid;
-    grid-template-columns: 280px 1fr;
-    text-decoration: none;
-    color: inherit;
+  .news-rows .rows__name {
+    font: 400 var(--t-card) / 1.4 var(--font-display);
   }
-
-  .post-card.no-image {
-    grid-template-columns: 1fr;
-  }
-
-  .post-image {
-    height: 100%;
-    min-height: 200px;
-    object-fit: cover;
-    width: 100%;
-  }
-
-  .post-body {
-    padding: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .post-date {
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--color-primary);
-  }
-
-  .post-body h2 {
-    font-size: 1.375rem;
-  }
-
-  .post-body p {
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-    margin-top: 0.25rem;
-  }
-
-  .read-more {
-    color: var(--color-primary);
-    font-weight: 700;
-    font-size: 0.9rem;
-    margin-top: 0.5rem;
-  }
-
-  @media (max-width: 700px) {
-    .post-card {
-      grid-template-columns: 1fr;
-    }
-    .post-image {
-      height: 200px;
-    }
-    .post-body {
-      padding: 1.25rem;
-    }
+  .news-rows .rows__value {
+    color: var(--muted);
   }
 </style>

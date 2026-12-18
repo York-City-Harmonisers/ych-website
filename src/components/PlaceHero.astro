@@ -1,0 +1,55 @@
+---
+// The place hero (design-taste-frontend layout-v4.md, The place hero): one
+// photograph full-bleed under the header with nothing on it, the h1 under it
+// on the ground, the sub-line and the one main button from the split line.
+// It enters once on load (data-enter). A notice line goes in the default slot.
+import { photoSize } from "../lib/photos";
+interface Props {
+  image: string;
+  alt: string;
+  /** object-position of the photograph, e.g. "50% 40%". */
+  position?: string;
+  title: string;
+  lead: string;
+  actionHref?: string;
+}
+
+const {
+  image,
+  alt,
+  position = "50% 50%",
+  title,
+  lead,
+  actionHref = "/join",
+} = Astro.props;
+---
+
+<section class="hero hero--place" data-enter aria-labelledby="hero-h">
+  <img
+    class="hero__bg"
+    data-phone-fill
+    src={image}
+    alt={alt}
+    {...photoSize(image)}
+    style={`--ly-pos: ${position}`}
+    fetchpriority="high"
+  />
+  <div class="wrap">
+    <div class="hero-text">
+      <div class="hero__text">
+        <slot />
+        <h1 id="hero-h">{title}</h1>
+        <p class="hero__lead">{lead}</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={actionHref}>
+            Book a free trial
+            <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+              <path class="m-arrow__stem" d="M1 6h8"></path>
+              <path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

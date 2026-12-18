@@ -1,5 +1,16 @@
 ---
+/*
+ * About (place, one screen a section):
+ *   1. hero        harrogate2025, what the choir is and since when
+ *   2. story       who we are and what we sing, beside group-photo
+ *   3. rehearsals  the visit block on --g-alt beside yccf2025
+ *   4. director    Nick Bryant beside his photograph
+ *   5. repertoire  songs as ruled rows in two groups
+ *   6. close       no photograph left: the head row alone (close-word without the name)
+ */
 import Layout from "../layouts/Layout.astro";
+import PlaceHero from "../components/PlaceHero.astro";
+import NextRehearsal from "../components/NextRehearsal.astro";
 
 const repertoire = [
   { title: "Blame It On The Boogie", artist: "Mick Jackson" },
@@ -11,352 +22,164 @@ const repertoire = [
   { title: "Songbird", artist: "Eva Cassidy" },
   { title: "The Parting Glass", artist: "Traditional" },
 ];
+const half = Math.ceil(repertoire.length / 2);
+const repertoireGroups = [repertoire.slice(0, half), repertoire.slice(half)];
+
+const directions =
+  "https://www.openstreetmap.org/search?query=Clifton%20Moor%20Church%20Rivelin%20Way%20York";
 ---
 
 <Layout
   title="About"
-  description="Learn about York City Harmonisers — our story, our team, and how we rehearse."
+  description="Our story, where and when we rehearse, our musical director Nick Bryant and the songs we sing."
+  image="/harrogate2025.jpg"
 >
-  <!-- ── Page hero ─────────────────────────────────────────── -->
-  <section class="page-hero">
-    <div class="container">
-      <p class="eyebrow">About us</p>
-      <h1>Our story</h1>
-      <p>
-        A choir built on harmony, friendship, and a shared love of great music.
-      </p>
-    </div>
-  </section>
+  <PlaceHero
+    image="/harrogate2025.jpg"
+    alt="The choir together after winning at Harrogate Music Festival 2025, one singer holding the trophy"
+    position="50% 45%"
+    title="Mixed-voice choir in York, formed in 2024"
+    lead="Barbershop harmony first, with rock, musical theatre and jazz too."
+  />
 
-  <!-- ── Our story ─────────────────────────────────────────── -->
-  <section class="section">
-    <div class="container story-grid">
-      <div class="story-text">
-        <h2 class="section-title">Who we are</h2>
-        <p>
-          York City Harmonisers is a mixed-voice choir based in York, formed in
-          2024. We strive to create thrilling music while having the most fun
-          possible.
+  <section class="section" id="story" aria-labelledby="story-h">
+    <div class="wrap grid grid--top">
+      <div class="span-6 stack-5">
+        <h2 id="story-h">Our story</h2>
+        <p class="t-lead">
+          York City Harmonisers is a mixed-voice choir, formed in 2024. We want
+          to make thrilling music and have as much fun as possible doing it.
         </p>
         <p>
-          We welcome singers of all experience levels — from seasoned performers
-          to complete beginners. Our speciality is barbershop harmony, but our
-          repertoire stretches from rock anthems and musical theatre to jazz
-          standards, so there's always something fresh to explore.
+          Singers of every level are welcome, from seasoned performers to
+          complete beginners. Barbershop harmony is our speciality, but we also
+          sing rock anthems, musical theatre and jazz standards.
         </p>
         <p>
-          Interested in joining? Just come along to a rehearsal and see how you
-          get on!
+          In 2025 we sang at the York Community Choir Festival and won at
+          Harrogate Music Festival.
         </p>
       </div>
-      <img class="story-image" src="/group-photo.jpg" />
+      <figure class="pl-photo pl-photo--end span-6 start-7" style="--pl-r: 1">
+        <img
+          src="/group-photo.jpg"
+          alt="A selfie of the choir crowded together in a theatre auditorium, all smiling"
+          width="1598"
+          height="1162"
+          loading="lazy"
+        />
+      </figure>
     </div>
   </section>
 
-  <!-- ── Rehearsals ─────────────────────────────────────────── -->
-  <section class="section section--accent">
-    <div class="container rehearsal-grid">
-      <div>
-        <h2 class="section-title">Rehearsals</h2>
-        <p class="section-subtitle">Come and sing with us.</p>
-        <ul class="info-list">
-          <li>
-            <span class="info-icon">📅</span>
-            <span>
-              Every two weeks on <strong>Tuesday evenings</strong>, 19:45–21:45
-            </span>
-          </li>
-          <li>
-            <span class="info-icon">📍</span>
-            <span>
-              <strong>Clifton Moor Church</strong>, Rivelin Way, York, YO30 4WD
-            </span>
-          </li>
-          <li>
-            <span class="info-icon">🎵</span>
-            <span>Free trial rehearsal available for new members</span>
-          </li>
-        </ul>
-        <a href="/join" class="btn btn-primary" style="margin-top:1.5rem;">
-          Sing with us
-        </a>
-      </div>
-      <iframe
-        class="rehearsal-map"
-        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2345.8835407205124!2d-1.1078137870318545!3d53.987091226473126!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x487931647ffe5f35%3A0x7b704b9377c06615!2sClifton%20Moor%20Church%20%26%20Community%20Centre!5e0!3m2!1sen!2suk!4v1781609112024!5m2!1sen!2suk"
-        height="450"
-        style="border:0;"
-        allowfullscreen=""
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"
-      ></iframe>
-    </div>
-  </section>
-
-  <!-- ── Musical Director ───────────────────────────────────── -->
-  <section class="section">
-    <div class="container">
-      <h2 class="section-title">Musical Director</h2>
-      <p class="section-subtitle">The person who makes us sound good.</p>
-
-      <div class="director-card card">
-        <img src="/nick.jpg" class="director-photo" aria-hidden="true" />
-        <div class="director-info">
-          <h3>Nick Bryant</h3>
-          <p class="director-role">Musical Director</p>
-          <p>
-            Nick has over 15 years of experience in barbershop — as a singer,
-            arranger, and director. He leads York City Harmonisers with energy,
-            expertise, and a genuine passion for making every rehearsal both
-            productive and enjoyable.
-          </p>
+  <section
+    class="section"
+    id="rehearsals"
+    data-place="visit"
+    aria-labelledby="rehearsals-h"
+  >
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="visit visit--card span-6">
+          <div class="visit__head">
+            <h2 id="rehearsals-h">Rehearsals</h2>
+          </div>
+          <div class="visit__cols">
+            <div class="visit__col stack-4">
+              <address class="visit__address">
+                Clifton Moor Church
+                <br />
+                Rivelin Way, Clifton Moor
+              </address>
+              <a class="link" href={directions}>
+                Get directions
+              </a>
+            </div>
+            <div class="visit__col">
+              <NextRehearsal />
+            </div>
+          </div>
+          <ul class="visit__rows">
+            <li>
+              <span>When</span>
+              <span>Every other Tuesday</span>
+            </li>
+            <li>
+              <span>New singers</span>
+              <span>First rehearsal free</span>
+            </li>
+          </ul>
         </div>
+        <figure
+          class="pl-photo pl-photo--end span-6 start-7"
+          style="--pl-r: 1.333"
+        >
+          <img
+            src="/yccf2025.jpg"
+            alt="The choir singing on stage at the York Community Choir Festival 2025"
+            width="2000"
+            height="1096"
+            loading="lazy"
+          />
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- ── Repertoire ─────────────────────────────────────────── -->
-  <section class="section section--accent">
-    <div class="container">
-      <h2 class="section-title">Repertoire</h2>
-      <p class="section-subtitle">
-        From barbershop classics to pop anthems — here's a taste of what we
-        sing.
-      </p>
-      <ul class="repertoire-grid">
-        {repertoire.map((song) => (
-          <li class="repertoire-item">
-            <span class="repertoire-title">{song.title}</span>
-            <span class="repertoire-artist">{song.artist}</span>
-          </li>
+  <section class="section" id="director" aria-labelledby="director-h">
+    <div class="wrap grid grid--top">
+      <figure class="pl-photo span-5" style="--pl-r: 1">
+        <img
+          src="/nick.jpg"
+          alt="Nick Bryant, the choir's musical director"
+          width="574"
+          height="575"
+          loading="lazy"
+        />
+      </figure>
+      <div class="span-6 start-7 stack-5">
+        <h2 id="director-h">Nick Bryant, musical director</h2>
+        <p class="t-lead">
+          Nick has sung, arranged and directed barbershop for over 15 years.
+        </p>
+        <p>
+          He leads York City Harmonisers with energy and expertise, and works to
+          make every rehearsal both productive and enjoyable.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="repertoire" aria-labelledby="repertoire-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="repertoire-h">Songs we sing</h2>
+        <p>From barbershop classics to pop anthems, a taste of our songbook.</p>
+      </div>
+      <div class="grid grid--top">
+        {repertoireGroups.map((group) => (
+          <ul class="rows span-6">
+            {group.map((song) => (
+              <li>
+                <span class="rows__name">
+                  {song.title}
+                  <small>{song.artist}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
         ))}
-      </ul>
+      </div>
     </div>
   </section>
 </Layout>
 
 <style>
-  .page-hero {
-    background: linear-gradient(
-      135deg,
-      var(--color-primary) 0%,
-      var(--color-primary-light) 100%
-    );
-    color: #fff;
-    padding-block: 4rem;
+  #rehearsals .visit--card {
+    background: var(--surface);
+    padding: var(--s-7);
   }
-
-  .page-hero .eyebrow {
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: 0.8rem;
-    font-weight: 700;
-    opacity: 0.7;
-    margin-bottom: 0.5rem;
-    max-width: none;
-  }
-
-  .page-hero h1 {
-    color: #fff;
-    margin-bottom: 0.75rem;
-  }
-
-  .page-hero p {
-    opacity: 0.85;
-    font-size: 1.1rem;
-  }
-
-  /* Story */
-  .story-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: center;
-  }
-
-  .story-text {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .story-image {
-    height: 360px;
-    border-radius: var(--radius-lg);
-  }
-
-  /* Rehearsals */
-  .section--accent {
-    background: var(--color-accent);
-  }
-
-  .rehearsal-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: center;
-  }
-
-  .info-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    margin-top: 0.5rem;
-  }
-
-  .info-list li {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
-    font-size: 1rem;
-  }
-
-  .info-icon {
-    font-size: 1.25rem;
-    flex-shrink: 0;
-    margin-top: 0.1rem;
-  }
-
-  .map-placeholder {
-    height: 280px;
-    border-radius: var(--radius-md);
-  }
-
-  .rehearsal-map {
-    width: 100%;
-    border-radius: var(--radius-md);
-  }
-
-  /* Director */
-  .director-card {
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    gap: 0;
-    max-width: 700px;
-  }
-
-  .director-photo {
-    height: 100%;
-    min-height: 260px;
-  }
-
-  .director-info {
-    padding: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .director-role {
-    color: var(--color-primary);
-    font-family: var(--font-header);
-    font-weight: 700;
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    max-width: none;
-  }
-
-  /* Committee */
-  .section--purple {
-    background: var(--color-primary);
-    color: #fff;
-  }
-
-  .section--purple h2 {
-    color: #fff;
-    margin-bottom: 0.5rem;
-  }
-
-  .committee-subtitle {
-    opacity: 0.75;
-    margin-bottom: 2.5rem;
-  }
-
-  .committee-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-  }
-
-  .committee-card {
-    text-align: center;
-  }
-
-  .committee-name {
-    font-weight: 700;
-    color: #fff;
-    max-width: none;
-  }
-
-  .committee-role {
-    font-size: 0.8rem;
-    opacity: 0.7;
-    max-width: none;
-  }
-
-  /* Repertoire */
-  .repertoire-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-    margin-top: 2rem;
-    list-style: none;
-    padding: 0;
-  }
-
-  .repertoire-item {
-    background: #fff;
-    border-radius: var(--radius-md);
-    padding: 1rem 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  }
-
-  .repertoire-title {
-    font-weight: 700;
-    font-size: 0.95rem;
-  }
-
-  .repertoire-artist {
-    font-size: 0.8rem;
-    color: var(--color-primary);
-    font-family: var(--font-header);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  @media (max-width: 900px) {
-    .story-grid,
-    .rehearsal-grid,
-    .director-card {
-      grid-template-columns: 1fr;
-    }
-    .story-image {
-      height: 260px;
-    }
-    .director-photo {
-      height: 200px;
-      width: 100%;
-      object-fit: cover;
-    }
-    .committee-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-    .repertoire-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (max-width: 600px) {
-    .committee-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .repertoire-grid {
-      grid-template-columns: 1fr;
-    }
+  #rehearsals .visit__head h2 {
+    margin: 0;
   }
 </style>

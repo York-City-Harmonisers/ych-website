@@ -4,72 +4,38 @@ import EventCard from "../../components/EventCard.astro";
 import { getCollection } from "astro:content";
 import { isPastEvent, compareByDateAsc } from "../../lib/events";
 
+// Upcoming is decided at build time; the site rebuilds every night.
 const upcoming = (await getCollection("events"))
   .filter((event) => !isPastEvent(event.data))
   .sort((a, b) => compareByDateAsc(a.data, b.data));
-
-const featured = upcoming.filter((event) => event.data.featured);
-const rest = upcoming.filter((event) => !event.data.featured);
 ---
 
 <Layout
   title="Events"
-  description="Upcoming concerts, competitions, and community events from York City Harmonisers."
+  description="Concerts, festivals and open evenings where you can hear York City Harmonisers sing."
 >
-  <section class="page-hero hero-gradient">
-    <div class="container">
-      <p class="eyebrow">What's on</p>
-      <h1>Upcoming events</h1>
-      <p>
-        Come and see us in action — concerts, competitions, and community
-        events.
-      </p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
+  <section class="section section--flow" aria-labelledby="events-h">
+    <div class="wrap stack-6">
+      <div class="page-head">
+        <h1 id="events-h">Concerts and events</h1>
+        <p class="meta">
+          Where to hear us sing next, with tickets where they're on sale.
+        </p>
+      </div>
       {upcoming.length === 0 ? (
-        <p class="empty">No events scheduled — check back soon!</p>
+        <p class="empty">No concerts are booked right now.</p>
       ) : (
-        <div class="events-groups">
-          {featured.length > 0 && (
-            <ul class="events-list">
-              {featured.map((event) => (
-                <li>
-                  <EventCard event={event} featured />
-                </li>
-              ))}
-            </ul>
-          )}
-          {rest.length > 0 && (
-            <ul class="events-list">
-              {rest.map((event) => (
-                <li>
-                  <EventCard event={event} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <ul class="event-rows">
+          {upcoming.map((event) => (
+            <EventCard event={event} />
+          ))}
+        </ul>
       )}
-      <p class="past-link">
-        <a href="/events/past" class="btn btn-outline">
-          Past events →
+      <p>
+        <a class="link" href="/events/past">
+          See past events
         </a>
       </p>
     </div>
   </section>
 </Layout>
-
-<style>
-  .events-groups {
-    display: flex;
-    flex-direction: column;
-    gap: 3rem;
-  }
-
-  .past-link {
-    margin-top: 2.5rem;
-  }
-</style>
