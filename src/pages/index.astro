@@ -1,375 +1,180 @@
 ---
-import NextRehearsal from "../components/NextRehearsal.astro";
-import FeaturedEvent from "../components/FeaturedEvent.astro";
-import Layout from "../layouts/Layout.astro";
+/*
+ * Home, the skill's short place page (four photographs of the choir's own):
+ *   1. hero    the place hero: yccf2025 full-bleed, h1, the rehearsal fact, one button
+ *   2. on      one screen: events and news as ruled groups beside the Harrogate
+ *              photograph (the dealt moment, picture-develops), then the visit
+ *              block in three columns (where, next rehearsal, getting there)
+ *   3. close   footer.closing on the brand band with group-photo (close-photo)
+ */
 import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import FeaturedEvent from "../components/FeaturedEvent.astro";
+import PlaceHero from "../components/PlaceHero.astro";
+import NextRehearsal from "../components/NextRehearsal.astro";
+import {
+  compareByDateAsc,
+  compareByDateDesc,
+  isPastEvent,
+} from "../lib/events";
 
-const latestNews = (await getCollection("news"))
+const allEvents = await getCollection("events");
+const upcoming = allEvents
+  .filter((e) => !isPastEvent(e.data))
+  .sort((a, b) => compareByDateAsc(a.data, b.data));
+const recent = allEvents
+  .filter((e) => isPastEvent(e.data))
+  .sort((a, b) => compareByDateDesc(a.data, b.data));
+// Upcoming first; with fewer than three booked, the most recent fill in.
+const events = [...upcoming, ...recent].slice(0, 3);
+const eventsLabel = upcoming.length > 0 ? "Concerts" : "Recent concerts";
+
+const news = (await getCollection("news"))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 
-const galleryItems = [
-  { caption: "York Community Choir Festival 2025", image: "/yccf2025.jpg" },
-  {
-    caption: "Harrogate Music Festival 2025 — Winners!",
-    image: "/harrogate2025.jpg",
-  },
-  {
-    caption: "First public performance celebration",
-    image: "/group-photo.jpg",
-  },
-];
+const shortDate = (date: Date) =>
+  date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Europe/London",
+  });
+
+const directions =
+  "https://www.openstreetmap.org/search?query=Clifton%20Moor%20Church%20Rivelin%20Way%20York";
 ---
 
-<Layout title="Home">
-  <!-- ── Hero ──────────────────────────────────────────────── -->
-  <section class="hero">
-    <div class="container hero-inner">
-      <div class="hero-content">
-        <p class="hero-eyebrow">Award-winning a cappella choir</p>
-        <h1>
-          Singing together
-          <br />
-          in York since 2024
-        </h1>
-        <p class="hero-body">
-          York City Harmonisers is a mixed-voice choir that creates thrilling
-          music — spanning barbershop, rock, musical theatre, and jazz — while
-          having the most fun possible.
-        </p>
-        <div class="hero-actions">
-          <a href="/join" class="btn btn-white">
-            Sing with us!
-          </a>
-          <a href="/about" class="btn btn-outline-white">
-            Learn more
-          </a>
-        </div>
-      </div>
-      <img src="/yccf2025.jpg" class="hero-image" aria-hidden="true" />
-    </div>
-  </section>
+<Layout
+  title="Home"
+  moments
+  closePhoto={{
+    src: "/harrogate2025.jpg",
+    alt: "The choir together after winning at Harrogate Music Festival 2025, one singer holding the trophy",
+  }}
+>
+  <PlaceHero
+    image="/yccf2025.jpg"
+    alt="York City Harmonisers singing on stage at the York Community Choir Festival 2025, their director in front"
+    position="50% 38%"
+    title="Mixed-voice a cappella choir in York"
+    lead="Rehearsals every other Tuesday, 19:45 to 21:45, at Clifton Moor Church."
+  >
+    <FeaturedEvent />
+  </PlaceHero>
 
-  <FeaturedEvent />
-
-  <!-- ── Gallery ──────────────────────────────────────────── -->
-  <section class="section">
-    <div class="container">
-      <h2 class="section-title">Recent highlights</h2>
-      <p class="section-subtitle">A glimpse at what we've been up to.</p>
-      <div class="gallery-grid">
-        {galleryItems.map((item) => (
-          <figure class="gallery-item card">
-            <img src=`${item.image}` class="gallery-img" />
-
-            <figcaption>{item.caption}</figcaption>
-          </figure>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ── About snippet ────────────────────────────────────── -->
-  <section class="section section--purple">
-    <div class="container about-snippet">
-      <div class="about-text">
-        <h2>What we're about</h2>
-        <p>
-          Formed in 2024, York City Harmonisers welcomes singers of all
-          experience levels. Our speciality is barbershop harmony, but our
-          repertoire spans rock anthems, musical theatre, and jazz standards —
-          so there's always something new to learn and love.
-        </p>
-        <p>
-          We rehearse every two weeks on Tuesday evenings at Clifton Moor Church
-          in York — and we always offer a free trial rehearsal.
-        </p>
-        <a href="/about" class="btn btn-white" style="margin-top:1rem;">
-          Meet the team →
+  <section class="section" id="visit" data-place="visit" aria-labelledby="on-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="on-h">Concerts, news and rehearsals</h2>
+        <a class="link" href="/events">
+          See all events
         </a>
       </div>
-      <div class="about-stats">
-        <div class="stat">
-          <span class="stat-number">2024</span>
-          <span class="stat-label">Founded</span>
+      <div class="grid grid--top">
+        <div class="span-6 stack-6">
+          <div>
+            <p class="t-label">{eventsLabel}</p>
+            <ul class="rows">
+              {events.map((event) => (
+                <li>
+                  <a class="rows__name" href={`/events/${event.id}`}>
+                    {event.data.title}
+                    <small>
+                      <time datetime={event.data.date.toISOString()}>
+                        {shortDate(event.data.date)}
+                      </time>
+                    </small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p class="t-label">News</p>
+            <ul class="rows">
+              {news.map((post) => (
+                <li>
+                  <a class="rows__name" href={`/news/${post.id}`}>
+                    {post.data.title}
+                    <small>
+                      <time datetime={post.data.date.toISOString()}>
+                        {shortDate(post.data.date)}
+                      </time>
+                    </small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <div class="stat">
-          <span class="stat-number">Mixed</span>
-          <span class="stat-label">Voices</span>
-        </div>
-        <div class="stat">
-          <span class="stat-number">Free</span>
-          <span class="stat-label">Trial rehearsal</span>
-        </div>
+        <figure
+          class="pl-photo span-6"
+          style="--pl-r: 1.5"
+          data-moment="picture-develops"
+        >
+          <img
+            src="/group-photo.jpg"
+            alt="A selfie of the choir crowded together in a theatre auditorium, all smiling"
+            width="1598"
+            height="1162"
+            loading="lazy"
+          />
+        </figure>
       </div>
-    </div>
-  </section>
-
-  <!-- ── Latest news ──────────────────────────────────────── -->
-  {latestNews.length > 0 && (
-    <section class="section">
-      <div class="container">
-        <h2 class="section-title">Latest news</h2>
-        <p class="section-subtitle">Stay up to date with the choir.</p>
-        <div class="news-grid">
-          {latestNews.map((post) => (
-            <a href={`/news/${post.id}`} class="news-card card">
-              <div class="news-card-body">
-                <time class="news-date" datetime={post.data.date.toISOString()}>
-                  {post.data.date.toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                    timeZone: "Europe/London",
-                  })}
-                </time>
-                <h3>{post.data.title}</h3>
-                <p>{post.data.summary}</p>
-              </div>
+      <div class="visit visit--cols">
+        <div class="visit__cols">
+          <div class="visit__col stack-4">
+            <p class="t-label">Where we rehearse</p>
+            <address class="visit__address">
+              Clifton Moor Church
+              <br />
+              Rivelin Way, Clifton Moor
+            </address>
+            <a class="link" href={directions}>
+              Get directions
             </a>
-          ))}
-        </div>
-        <div style="margin-top:2rem;">
-          <a href="/news" class="btn btn-outline">
-            All news →
-          </a>
+          </div>
+          <div class="visit__col">
+            <NextRehearsal />
+          </div>
+          <div class="visit__col stack-4">
+            <p class="t-label">Getting there</p>
+            <p>
+              On the number 6 bus route, close to the A1237, with plenty of
+              parking.
+            </p>
+          </div>
         </div>
       </div>
-    </section>
-  )}
-
-  <!-- ── Join CTA ──────────────────────────────────────────── -->
-  <section class="section join-cta">
-    <div class="container">
-      <h2>Ready to join us?</h2>
-      <p>
-        Come along for a free trial rehearsal and see if we're the right fit for
-        you.
-      </p>
-      <div class="join-cta-rehearsal">
-        <NextRehearsal />
-      </div>
-      <a href="/join" class="btn btn-primary">
-        Get in touch
-      </a>
     </div>
   </section>
 </Layout>
 
 <style>
-  /* Hero */
-  .hero {
-    background: linear-gradient(
-      135deg,
-      var(--color-primary) 0%,
-      var(--color-primary-light) 100%
-    );
-    color: #fff;
-    padding-block: 5rem 4rem;
+  #visit .visit {
+    margin-top: var(--s-8);
   }
-
-  .hero-inner {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: center;
+  #visit .t-label {
+    margin: 0 0 var(--s-3);
   }
-
-  .hero-eyebrow {
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: 0.8rem;
-    font-weight: 700;
-    opacity: 0.75;
-    margin-bottom: 0.75rem;
-    max-width: none;
-  }
-
-  .hero-content h1 {
-    color: #fff;
-    margin-bottom: 1.25rem;
-  }
-
-  .hero-body {
-    opacity: 0.9;
-    font-size: 1.1rem;
-    margin-bottom: 2rem;
-    max-width: 48ch;
-  }
-
-  .hero-actions {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-
-  .hero-image {
-    height: 380px;
-    border-radius: var(--radius-lg);
-  }
-
-  /* Gallery */
-  .gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-  }
-
-  .gallery-item {
-    overflow: hidden;
-  }
-
-  .gallery-img {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-  }
-
-  .gallery-item figcaption {
-    padding: 0.875rem 1rem;
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--color-text-muted);
-  }
-
-  /* About snippet */
-  .section--purple {
-    background: var(--color-primary);
-    color: #fff;
-  }
-
-  .section--purple h2 {
-    color: #fff;
-    margin-bottom: 1rem;
-  }
-
-  .section--purple p {
-    opacity: 0.88;
-    margin-bottom: 0.75rem;
-  }
-
-  .about-snippet {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 4rem;
-    align-items: center;
-  }
-
-  .about-stats {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-  }
-
-  .stat {
-    text-align: center;
-  }
-
-  .stat-number {
-    display: block;
-    font-size: 2rem;
-    font-weight: 700;
-    color: #fff;
-    line-height: 1;
-  }
-
-  .stat-label {
-    font-size: 0.8rem;
-    opacity: 0.7;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  /* News grid */
-  .news-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-  }
-
-  .news-card {
-    display: block;
-    text-decoration: none;
-    color: inherit;
-  }
-
-  .news-card-body {
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .news-date {
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--color-primary);
-  }
-
-  .news-card h3 {
-    font-size: 1.05rem;
-  }
-
-  .news-card p {
-    font-size: 0.9rem;
-    color: var(--color-text-muted);
-  }
-
-  /* Join CTA */
-  .join-cta {
-    background: var(--color-accent);
-    text-align: center;
-  }
-
-  .join-cta h2 {
-    color: var(--color-primary);
-    margin-bottom: 0.75rem;
-  }
-
-  .join-cta p {
-    color: var(--color-text-muted);
-    margin-inline: auto;
-    max-width: 50ch;
-  }
-
-  .join-cta-rehearsal {
-    margin-block: 1.5rem;
-    display: flex;
-    justify-content: center;
-  }
-
-  .join-cta-rehearsal > :global(.rehearsal-card) {
-    max-width: 480px;
-    width: 100%;
-    text-align: left;
-  }
-
-  @media (max-width: 900px) {
-    .hero-inner {
-      grid-template-columns: 1fr;
+  /* The tablet keeps the groups and the visit columns across, with the
+     photograph first. */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #visit .grid > :not(.pl-photo) {
+      grid-column: 1 / -1;
     }
-    .hero-image {
-      display: none;
+    #visit .grid > .pl-photo {
+      grid-column: 1 / -1;
+      order: -1;
     }
-    .gallery-grid,
-    .news-grid {
-      grid-template-columns: 1fr;
-    }
-    .about-snippet {
-      grid-template-columns: 1fr;
-    }
-    .about-stats {
-      flex-direction: row;
-      justify-content: center;
+    #visit .visit__cols {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
-
-  @media (min-width: 600px) and (max-width: 900px) {
-    .gallery-grid,
-    .news-grid {
-      grid-template-columns: repeat(2, 1fr);
+  @media (max-width: 639px) {
+    #visit .pl-photo > img {
+      aspect-ratio: 16 / 9;
     }
   }
 </style>

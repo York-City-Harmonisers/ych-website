@@ -23,3 +23,7 @@ node_modules/
 
 # Superpowers scratch state
 .superpowers/
+
+# design-taste-frontend skill state and screenshots
+.taste-skill/
+shots/

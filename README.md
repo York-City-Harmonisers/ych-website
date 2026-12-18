@@ -49,7 +49,7 @@ src/
     events/         One Markdown file per event
     news/           One Markdown file per news post
   lib/              Plain TypeScript helpers, with *.test.ts unit tests
-  styles/global.css Design tokens and shared classes
+  styles/global.css The choir's palette and page rules (the design system is in public/assets/)
 public/             Static files served as-is (images, favicon)
 docs/               Contributor docs, design specs and implementation plans
 .github/            CI workflow, code owners, pull request and issue templates
@@ -59,7 +59,7 @@ docs/               Contributor docs, design specs and implementation plans
 
 - **Add or edit an event or news post:** see [docs/content.md](docs/content.md). No code changes are needed.
 - **Change a page:** edit the matching file in `src/pages/`.
-- **Change site-wide styles:** use the design tokens and shared classes in `src/styles/global.css`.
+- **Change site-wide styles:** change the palette tokens in `src/styles/global.css`; the design system itself is vendored in `public/assets/` and is not edited.
 
 ## Contributing
 

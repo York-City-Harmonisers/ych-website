@@ -6,33 +6,114 @@ import Footer from "../components/Footer.astro";
 interface Props {
   title: string;
   description?: string;
+  /** Share picture, a path under public/. */
+  image?: string;
+  /** Load the moments runtime (a page with a [data-moment]). */
+  moments?: boolean;
+  /** A photograph this page has not shown yet, for the close. */
+  closePhoto?: { src: string; alt: string };
+  /** Where the main action goes ("Book a free trial"). */
+  actionHref?: string;
 }
 
 const {
   title,
-  description = "York City Harmonisers — award-winning a cappella choir based in York.",
+  description = "York City Harmonisers is a mixed-voice a cappella choir in York, rehearsing every other Tuesday at Clifton Moor Church.",
+  image = "/share.jpg",
+  moments = false,
+  closePhoto,
+  actionHref = "/join",
 } = Astro.props;
 
 const fullTitle =
   title === "Home"
-    ? "York City Harmonisers"
+    ? "York City Harmonisers: a cappella choir in York"
     : `${title} | York City Harmonisers`;
+// Absolute once astro.config.mjs sets `site`; a root path until then.
+const imageUrl = Astro.site ? new URL(image, Astro.site).href : image;
 ---
 
 <!doctype html>
-<html lang="en">
+<!--
+  Design: design-taste-frontend (tasteskill 2.5), kind place.
+  deal: hero place, nav nav-cards, close close-photo on colour-band, footer footer-columns,
+  rhythm colour-band, buttons arrow, mark: the choir's own logo, type rethink (Rethink Sans),
+  palette: the choir's own colours (start.mjs brand), moment picture-develops (home).
+  See docs/superpowers/specs/2026-12-18-site-redesign-design.md.
+-->
+<html
+  lang="en"
+  data-type="place"
+  data-radius="soft"
+  data-buttons="arrow"
+  data-motion
+>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#f5f4f0" />
+    <meta name="site-kind" content="other" />
+    <meta name="page-type" content="place" />
+    <meta name="page-kind" content="place" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400..600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/system.css" />
+    <link rel="stylesheet" href="/assets/ui/cards.css" />
+    <link rel="stylesheet" href="/assets/motion/motion.css" />
+    <link rel="stylesheet" href="/assets/layout/layout.css" />
+    <script is:inline>
+      document.documentElement.classList.add("m-enter");
+      setTimeout(
+        () => document.documentElement.classList.add("m-enter-done"),
+        700,
+      );
+    </script>
+    {moments && (
+      <>
+        <script is:inline>
+          document.documentElement.classList.add("mo-js");
+          setTimeout(
+            () => document.documentElement.classList.add("mo-safe"),
+            2500,
+          );
+        </script>
+        <link rel="modulepreload" href="/assets/moments/moments.js" />
+        <link rel="modulepreload" href="/assets/moments/lib.js" />
+        <link
+          rel="modulepreload"
+          href="/assets/moments/picture-develops/moment.js"
+        />
+      </>
+    )}
   </head>
   <body>
     <Header />
-    <main>
+    <main id="top">
       <slot />
     </main>
-    <Footer />
+    <Footer closePhoto={closePhoto} actionHref={actionHref} />
+    <nav class="actionbar" aria-label="Quick actions">
+      <a class="btn btn--primary" href={actionHref}>
+        Book a free trial
+      </a>
+    </nav>
+    <script is:inline type="module" src="/assets/system.js"></script>
+    <script is:inline type="module" src="/assets/motion/motion.js"></script>
+    <script is:inline type="module" src="/assets/layout/layout.js"></script>
   </body>
 </html>

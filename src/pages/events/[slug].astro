@@ -27,73 +27,43 @@ const { title, date, endDate, location, summary, ticketUrl, image } =
 const isPast = isPastEvent(event.data);
 ---
 
-<Layout title={title} description={summary}>
-  <section class="event-hero hero-gradient detail-hero">
-    <div class="container">
-      <a href="/events" class="back-link">
-        ← All events
-      </a>
-      {isPast && <span class="past-badge">Past event</span>}
-      <time class="event-date detail-date" datetime={date.toISOString()}>
-        {formatEventDate(date)} · {formatEventTime(date)}
-        {endDate && ` – ${formatEventTime(endDate)}`}
-      </time>
-      <h1>{title}</h1>
-      <p class="event-location">{location}</p>
-      <p class="event-summary">{summary}</p>
-      {ticketUrl && !isPast && (
-        <a
-          href={ticketUrl}
-          class="btn btn-white"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Tickets &amp; RSVP →
+<Layout title={title} description={summary} image={image}>
+  <article class="section section--flow" aria-labelledby="event-h">
+    <div class="wrap stack-7">
+      <div class="page-head">
+        <a class="link" href={isPast ? "/events/past" : "/events"}>
+          {isPast ? "Past events" : "All events"}
         </a>
+        <h1 id="event-h">{title}</h1>
+        <p class="meta">
+          <time datetime={date.toISOString()}>
+            {formatEventDate(date)}, {formatEventTime(date)}
+            {endDate && ` to ${formatEventTime(endDate)}`}
+          </time>
+          <br />
+          {location}
+        </p>
+        {ticketUrl && !isPast && (
+          <div class="btn-row">
+            <a
+              class="btn btn--secondary"
+              href={ticketUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Get tickets
+            </a>
+          </div>
+        )}
+      </div>
+      {image && (
+        <figure class="cover-image">
+          <img src={image} alt="" />
+        </figure>
       )}
-    </div>
-  </section>
-
-  {image && <img class="cover-image" src={image} alt="" />}
-
-  <article class="section">
-    <div class="container prose">
-      <Content />
+      <div class="prose">
+        <Content />
+      </div>
     </div>
   </article>
-
-  <section class="more-events section--accent section">
-    <div class="container">
-      <a href="/events" class="btn btn-primary">
-        ← Back to all events
-      </a>
-    </div>
-  </section>
 </Layout>
-
-<style>
-  .past-badge {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.15);
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 0.2em 0.7em;
-    border-radius: 999px;
-    margin-bottom: 0.75rem;
-  }
-
-  .event-location {
-    font-weight: 600;
-    opacity: 0.9;
-    margin-bottom: 0.25rem;
-  }
-
-  .event-summary {
-    font-size: 1.1rem;
-    opacity: 0.85;
-    max-width: 60ch;
-    margin-bottom: 1.25rem;
-  }
-</style>

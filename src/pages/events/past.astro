@@ -11,31 +11,25 @@ const past = (await getCollection("events"))
 
 <Layout
   title="Past events"
-  description="A look back at previous York City Harmonisers concerts, competitions, and events."
+  description="Every concert, festival and open evening York City Harmonisers has sung at, newest first."
 >
-  <section class="page-hero hero-gradient">
-    <div class="container">
-      <a href="/events" class="back-link">
-        ← Upcoming events
-      </a>
-      <p class="eyebrow">Looking back</p>
-      <h1>Past events</h1>
-      <p>A look back at where we've been and what we've been up to.</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      {past.length === 0 ? (
-        <p class="empty">
-          No past events yet — check back after our first event!
+  <section class="section section--flow" aria-labelledby="past-h">
+    <div class="wrap stack-6">
+      <div class="page-head">
+        <a class="link" href="/events">
+          Upcoming events
+        </a>
+        <h1 id="past-h">Past events</h1>
+        <p class="meta">
+          Every concert and festival we've sung at, newest first.
         </p>
+      </div>
+      {past.length === 0 ? (
+        <p class="empty">Nothing here yet.</p>
       ) : (
-        <ul class="events-list">
+        <ul class="event-rows">
           {past.map((event) => (
-            <li>
-              <EventCard event={event} />
-            </li>
+            <EventCard event={event} />
           ))}
         </ul>
       )}
