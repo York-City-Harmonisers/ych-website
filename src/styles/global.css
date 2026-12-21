@@ -102,12 +102,13 @@ footer.closing > .wrap {
 /* Lists and articles from the content collections grow with their content,
    so these sections take their content's height instead of one or two
    screens. */
-main > section.section--flow,
-main > section.section--flow.section {
+main > .section--flow {
   height: auto;
   min-height: 0;
 }
-main > section.section--flow:first-child {
+/* the first block clears the fixed header (lists are <section>, articles
+   are <article>, so match on the class) */
+main > .section--flow.section:first-child {
   padding-top: calc(var(--nav) + var(--s-9));
 }
 

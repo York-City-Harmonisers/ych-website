@@ -17,21 +17,18 @@ const aboutCards = [
     title: "Our story",
     line: "A mixed-voice choir, formed in 2024",
     image: "/group-photo.jpg",
-    alt: "A selfie of the choir crowded together in a theatre auditorium, all smiling",
   },
   {
     href: "/about#rehearsals",
     title: "Rehearsals",
     line: "Every other Tuesday, Clifton Moor",
     image: "/yccf2025.jpg",
-    alt: "The choir singing on stage at the York Community Choir Festival",
   },
   {
     href: "/about#director",
     title: "Musical director",
     line: "Nick Bryant leads every rehearsal",
     image: "/nick.jpg",
-    alt: "Nick Bryant, the choir's musical director",
   },
 ];
 
@@ -78,7 +75,7 @@ const isCurrent = (href: string) =>
                       <img
                         class="frame__img"
                         src={card.image}
-                        alt={card.alt}
+                        alt=""
                         {...photoSize(card.image)}
                         loading="lazy"
                       />
