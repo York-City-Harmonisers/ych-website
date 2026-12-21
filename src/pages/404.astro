@@ -1,0 +1,49 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+// Served by Cloudflare for any address with no page, with a 404 status
+// (wrangler.jsonc: assets.not_found_handling = "404-page").
+const links = [
+  { href: "/", name: "Home", line: "Who we are and when we rehearse" },
+  {
+    href: "/events",
+    name: "Events",
+    line: "Concerts and where to get tickets",
+  },
+  { href: "/news", name: "News", line: "Announcements and results" },
+  { href: "/about", name: "About", line: "Our story and musical director" },
+];
+---
+
+<Layout
+  title="Page not found"
+  description="This page doesn't exist on the York City Harmonisers website."
+>
+  <section class="section section--flow" aria-labelledby="missing-h">
+    <div class="wrap stack-6">
+      <div class="page-head">
+        <h1 id="missing-h">We can't find that page</h1>
+        <p class="meta">
+          The address may be mistyped, or the page may have moved. Try one of
+          these instead.
+        </p>
+      </div>
+      <ul class="rows missing-rows">
+        {links.map((link) => (
+          <li>
+            <a class="rows__name" href={link.href}>
+              {link.name}
+              <small>{link.line}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .missing-rows {
+    max-width: 760px;
+  }
+</style>

@@ -25,7 +25,7 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 
 ## Where things live
 
-- `src/pages/` – routes (file-based). `events/[slug].astro` and `news/[slug].astro` generate a page per content entry.
+- `src/pages/` – routes (file-based). `events/[slug].astro` and `news/[slug].astro` generate a page per content entry. `404.astro` is the page Cloudflare serves, with a 404 status, for any address with no page (`assets.not_found_handling` in `wrangler.jsonc`).
 - `src/content.config.ts` – Zod schemas for the `events` and `news` collections. Content files are in `src/content/events/` and `src/content/news/`.
 - `src/components/` – `.astro` components. `NextRehearsal.astro` computes the next fortnightly rehearsal **in the browser**; `FeaturedEvent.astro` shows the soonest upcoming `featured` event on the homepage.
 - `src/lib/` – pure TypeScript helpers with `*.test.ts` beside them. `events.ts` holds all event date logic (past/upcoming, sorting, formatting); `photos.ts` holds the pixel size of each photograph in `public/` (add a line when you add one).

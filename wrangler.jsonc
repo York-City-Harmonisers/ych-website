@@ -10,6 +10,8 @@
     "nodejs_compat"
   ],
   "assets": {
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // Serve dist/client/404.html, with a 404 status, for addresses with no page
+    "not_found_handling": "404-page"
   }
 }
