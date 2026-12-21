@@ -1,127 +1,97 @@
 ---
+// One event as a ruled row (system.css .rows): the date set large on the
+// left, then the title, time and place, and the summary. The whole row links
+// to the event's page. Use inside <ul class="rows event-rows">.
 import type { CollectionEntry } from "astro:content";
-import { formatEventDate, formatEventTime } from "../lib/events";
+import { formatEventTime, UK_TIME_ZONE } from "../lib/events";
 
 interface Props {
   event: CollectionEntry<"events">;
-  featured?: boolean;
 }
 
-const { event, featured = false } = Astro.props;
-const { title, date, endDate, location, summary, ticketUrl, image } =
-  event.data;
+const { event } = Astro.props;
+const { title, date, endDate, location, summary } = event.data;
+
+const day = date.toLocaleDateString("en-GB", {
+  day: "numeric",
+  timeZone: UK_TIME_ZONE,
+});
+const monthYear = date.toLocaleDateString("en-GB", {
+  month: "short",
+  year: "numeric",
+  timeZone: UK_TIME_ZONE,
+});
+const weekday = date.toLocaleDateString("en-GB", {
+  weekday: "long",
+  timeZone: UK_TIME_ZONE,
+});
 ---
 
-<a
-  href={`/events/${event.id}`}
-  class:list={[
-    "event-card",
-    "card",
-    { "event-card--featured": featured, "event-card--no-image": !image },
-  ]}
->
-  {image && <img class="event-image" src={image} alt="" />}
-  <div class="event-body">
-    {featured && <span class="event-badge">Featured</span>}
-    <time class="event-date" datetime={date.toISOString()}>
-      {formatEventDate(date)} · {formatEventTime(date)}
-      {endDate && ` – ${formatEventTime(endDate)}`}
+<li class="event-row">
+  <a href={`/events/${event.id}`}>
+    <time class="event-row__date" datetime={date.toISOString()}>
+      <span class="event-row__day">{day}</span>
+      <span class="event-row__month">{monthYear}</span>
     </time>
-    <h2>{title}</h2>
-    <p class="event-location">{location}</p>
-    <p class="event-summary">{summary}</p>
-    {ticketUrl && <span class="event-ticket-link">Tickets &amp; info →</span>}
-  </div>
-</a>
+    <span class="event-row__body">
+      <span class="event-row__title">{title}</span>
+      <span class="event-row__meta">
+        {weekday}, {formatEventTime(date)}
+        {endDate && ` to ${formatEventTime(endDate)}`} · {location}
+      </span>
+      <span class="event-row__summary">{summary}</span>
+    </span>
+  </a>
+</li>
 
 <style>
-  .event-card {
+  .event-row {
+    border-bottom: 1px solid var(--line);
+  }
+  .event-row > a {
     display: grid;
-    grid-template-columns: 280px 1fr;
-    text-decoration: none;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: var(--s-6);
+    padding-block: var(--s-6);
     color: inherit;
+    text-decoration: none;
   }
-
-  .event-card.event-card--no-image {
-    grid-template-columns: 1fr;
+  .event-row__date {
+    display: grid;
+    align-content: start;
   }
-
-  .event-card--featured {
-    grid-template-columns: 360px 1fr;
-    border: 2px solid var(--color-primary-light);
+  .event-row__day {
+    font: var(--display-weight) 48px/1 var(--font-display);
+    letter-spacing: var(--display-tracking);
   }
-
-  .event-card--featured.event-card--no-image {
-    grid-template-columns: 1fr;
+  .event-row__month {
+    color: var(--muted);
+    font-size: var(--t-small);
+    margin-top: var(--s-2);
   }
-
-  .event-image {
-    height: 100%;
-    min-height: 200px;
-    object-fit: cover;
-    width: 100%;
+  .event-row__body {
+    display: grid;
+    gap: var(--s-2);
+    max-width: 62ch;
   }
-
-  .event-body {
-    padding: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  .event-row__title {
+    font: 400 var(--t-card) / 1.4 var(--font-display);
   }
-
-  .event-badge {
-    align-self: flex-start;
-    background: var(--color-primary);
-    color: #fff;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 0.2em 0.7em;
-    border-radius: 999px;
-    margin-bottom: 0.25rem;
+  .event-row > a:hover .event-row__title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
   }
-
-  .event-date {
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--color-primary);
+  .event-row__meta {
+    color: var(--muted);
   }
-
-  .event-body h2 {
-    font-size: 1.375rem;
-  }
-
-  .event-location {
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-
-  .event-summary {
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-  }
-
-  .event-ticket-link {
-    color: var(--color-primary);
-    font-weight: 700;
-    font-size: 0.9rem;
-    margin-top: 0.5rem;
-  }
-
-  @media (max-width: 700px) {
-    .event-card,
-    .event-card--featured {
-      grid-template-columns: 1fr;
+  @media (max-width: 639px) {
+    .event-row > a {
+      grid-template-columns: 64px minmax(0, 1fr);
+      gap: var(--s-4);
     }
-    .event-image {
-      height: 200px;
-    }
-    .event-body {
-      padding: 1.25rem;
+    .event-row__day {
+      font-size: 32px;
     }
   }
 </style>

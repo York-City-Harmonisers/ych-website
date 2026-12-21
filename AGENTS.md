@@ -25,11 +25,12 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 
 ## Where things live
 
-- `src/pages/` – routes (file-based). `events/[slug].astro` and `news/[slug].astro` generate a page per content entry.
+- `src/pages/` – routes (file-based). `events/[slug].astro` and `news/[slug].astro` generate a page per content entry. `404.astro` is the page Cloudflare serves, with a 404 status, for any address with no page (`assets.not_found_handling` in `wrangler.jsonc`).
 - `src/content.config.ts` – Zod schemas for the `events` and `news` collections. Content files are in `src/content/events/` and `src/content/news/`.
 - `src/components/` – `.astro` components. `NextRehearsal.astro` computes the next fortnightly rehearsal **in the browser**; `FeaturedEvent.astro` shows the soonest upcoming `featured` event on the homepage.
-- `src/lib/` – pure TypeScript helpers with `*.test.ts` beside them. `events.ts` holds all event date logic (past/upcoming, sorting, formatting).
-- `src/styles/global.css` – design tokens (`--color-*`, `--radius-*`, `--shadow-*`, fonts) and shared classes.
+- `src/lib/` – pure TypeScript helpers with `*.test.ts` beside them. `events.ts` holds all event date logic (past/upcoming, sorting, formatting); `photos.ts` holds the pixel size of each photograph in `public/` (add a line when you add one).
+- `public/assets/` – the design system, copied from the `design-taste-frontend` skill (`system.css`, `system.js`, `layout/`, `motion/`, `ui/`, `moments/`). Treat it as vendored: never edit it; restyle through tokens in `global.css`. It is in `.prettierignore`.
+- `src/styles/global.css` – the choir's palette (`--p-*` tokens: navy ink, logo blue accent, Rethink Sans) and the few page rules the kit leaves to the page (`.section--flow`, `.page-head`, `.prose`, `.cover-image`).
 - `public/` – static assets served from `/`.
 - `docs/content.md` – how to add events and news, including frontmatter fields. Keep it in sync with `src/content.config.ts`.
 - `docs/superpowers/specs/`, `docs/superpowers/plans/` – design docs and implementation plans for larger features. They were written with the "superpowers" agent plugin and mention its skills; if you don't have that plugin, read them as ordinary documents and work through the plan's checkbox steps in order.
@@ -37,7 +38,9 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 
 ## Conventions
 
-- **Reuse before adding.** Use the shared classes in `global.css` before writing new CSS: layout (`.container`, `.section`, `.section-title`), buttons (`.btn`, `.btn-primary`, `.btn-outline`, `.btn-white`, `.btn-outline-white`), `.card`, page chrome (`.hero-gradient`, `.page-hero`, `.detail-hero`, `.detail-date`, `.back-link`, `.empty`, `.section--accent`, `.cover-image`, `.events-list`), and `.prose` for rendered Markdown. Component-specific styles go in the component's scoped `<style>` block. Use CSS variables, never hard-coded brand colours.
+- **Reuse before adding.** The design system's classes come first (see `public/assets/system.css`): layout (`.wrap`, `.section`, `.grid` with `.span-*`/`.start-*`, `.section-head`, `.stack-*`), buttons (`.btn.btn--primary` for the one main action, "Book a free trial"; `.btn.btn--secondary` otherwise; `.link` for text links), lists (`.rows`), the visit block (`.visit`), photographs (`.pl-photo`), type (`.t-label`, `.t-lead`, `.muted`). Shared components: `PlaceHero` (the first screen of a page), `NextRehearsal`, `EventCard` (a row inside `ul.event-rows`). Component-specific styles go in the component's scoped `<style>` block. Use the tokens (`var(--ink)`, `var(--action)`, `var(--s-*)`), never hard-coded colours.
+- **Page shape.** The hero (`PlaceHero`) is exactly the first screen, its photograph filling what the words leave. Every other section (`main > section`) and the footer take their content's height, with a fixed gap between sections: this deliberately overrides the design system's one-section-per-screen rule (see "Section heights" in `global.css`), so don't add `--h` heights back. List and article pages use `section.section--flow`. The design decisions are in `docs/superpowers/specs/2026-12-18-site-redesign-design.md`.
+- **Copy style:** plain sentences, sentence case, no exclamation marks in page copy, buttons are a verb and an object. Addresses on pages are street and district only (no postcode).
 - **Logic goes in `src/lib/`** as pure functions (no `astro:content` imports) with unit tests. Pages and components should call these rather than reimplementing date or sorting logic.
 - **Times are UK wall-clock time.** Always format dates with `timeZone: "Europe/London"` (use `formatEventDate`/`formatEventTime` from `src/lib/events.ts`). In frontmatter, write ISO 8601 with the UK offset in effect on that date: `+01:00` during BST, `+00:00` during GMT.
 - **The site is static.** Anything computed in page frontmatter (e.g. which events are "past") is fixed at build time. Builds happen on every merge to `main` and nightly at midnight, so build-time dates can be up to a day stale. That is fine for day-level logic like past/upcoming events; if something must be current to the hour or minute for the visitor, it needs a client-side `<script>`, like `NextRehearsal.astro`.

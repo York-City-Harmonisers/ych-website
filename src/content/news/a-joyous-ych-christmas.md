@@ -22,7 +22,7 @@ Laura from Emerging Voices had this to say:
 ## Choirs at Christmas
 
 <figure>
-  <img src="/choirs-at-christmas-2026.jpg" alt="Members of York City Harmonisers in Santa hats and Christmas jumpers, smiling for a group selfie beside the stage" />
+  <img src="/choirs-at-christmas-2026.jpg" alt="Members of York City Harmonisers in Santa hats and Christmas jumpers, smiling for a group selfie beside the stage" width="1200" height="1600" />
   <figcaption>Backstage at the Joseph Rowntree Theatre</figcaption>
 </figure>
 
