@@ -186,7 +186,7 @@ main > section.section--flow:first-child {
   color: var(--muted);
 }
 .prose figure {
-  margin-inline: 0;
+  margin: var(--s-7) 0;
 }
 .prose figure img {
   display: block;
@@ -194,15 +194,23 @@ main > section.section--flow:first-child {
   max-height: 560px;
   width: auto;
   height: auto;
-  border-radius: var(--r-lg);
 }
+/* A caption reads as a label on the photograph, not as body text: smaller,
+   muted, tighter, with a short rule tying it to the picture above. */
 .prose figcaption {
-  margin-top: var(--s-2);
+  margin-top: var(--s-3);
+  padding-left: var(--s-3);
+  border-left: 2px solid var(--line-strong);
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
   color: var(--muted);
-  font-size: var(--t-small);
 }
+/* margin-top stays with the page's stack, which spaces it from the date */
 .cover-image {
-  margin: 0;
+  margin-inline: 0;
+  margin-bottom: 0;
   max-width: 900px;
 }
 .cover-image img {

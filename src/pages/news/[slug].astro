@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import { photoSize } from "../../lib/photos";
 import { getCollection, getEntry, render } from "astro:content";
 
 export async function getStaticPaths() {
@@ -25,7 +26,7 @@ const { Content } = await render(post);
   image={post.data.image}
 >
   <article class="section section--flow" aria-labelledby="post-h">
-    <div class="wrap stack-7">
+    <div class="wrap stack-6">
       <div class="page-head">
         <a class="link" href="/news">
           All news
@@ -44,7 +45,7 @@ const { Content } = await render(post);
       </div>
       {post.data.image && (
         <figure class="cover-image">
-          <img src={post.data.image} alt="" />
+          <img src={post.data.image} alt="" {...photoSize(post.data.image)} />
         </figure>
       )}
       <div class="prose">
