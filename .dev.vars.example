@@ -1,0 +1,3 @@
+# Copy to .dev.vars. Who `npm run dev` signs you in as; change it to
+# member@example.com, or to anyone else to see what a stranger sees.
+DEV_MEMBER_EMAIL=admin@example.com

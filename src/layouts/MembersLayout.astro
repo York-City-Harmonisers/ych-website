@@ -1,0 +1,50 @@
+---
+import Layout from "./Layout.astro";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+// Not set on the no-access page.
+const { member } = Astro.locals;
+---
+
+<Layout
+  title={title}
+  description="For members of York City Harmonisers."
+  invite={false}
+>
+  {member && (
+    <div class="account">
+      <div class="wrap account__row">
+        <span>{member.name}</span>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </div>
+    </div>
+  )}
+  <slot />
+</Layout>
+
+<style>
+  /* the first block on the page, so it clears the fixed header */
+  .account {
+    padding-top: var(--nav);
+  }
+  .account__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: var(--s-5);
+    font-size: var(--t-label);
+  }
+  .account__row > * {
+    padding-block: var(--s-4);
+    overflow-wrap: anywhere;
+  }
+  .account a {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+  }
+</style>

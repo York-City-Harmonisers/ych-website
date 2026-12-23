@@ -2,7 +2,7 @@
 
 The website for [York City Harmonisers](https://github.com/York-City-Harmonisers), a mixed-voice a cappella choir based in York.
 
-It is a static site built with [Astro](https://astro.build) and hosted on [Cloudflare Workers](https://developers.cloudflare.com/workers/) (static assets).
+It is built with [Astro](https://astro.build) and hosted on [Cloudflare Workers](https://developers.cloudflare.com/workers/). Public pages are static. Only the members' area (`/members`) runs on the server, where `src/middleware.ts` checks who is asking before anything is shown.
 
 ## Quick start
 
@@ -22,18 +22,36 @@ npm run dev
 
 The dev server runs at <http://localhost:4321> and reloads when you save.
 
+### Members' area
+
+The members' area needs a local database and someone to be signed in as. Set both up once, with made-up people:
+
+```bash
+cp .dev.vars.example .dev.vars
+```
+
+```bash
+npx wrangler d1 migrations apply ych-members --local
+```
+
+```bash
+npx wrangler d1 execute ych-members --local --file scripts/seed-local.sql
+```
+
+Then open <http://localhost:4321/members>. To see it as someone else, change the email address in `.dev.vars`.
+
 ## Scripts
 
-| Command              | What it does                                                            |
-| -------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`        | Start the local dev server.                                             |
-| `npm run build`      | Build the site into `dist/`. Fails on invalid content frontmatter.      |
-| `npm test`           | Run the unit tests (Node's built-in test runner, `*.test.ts` files).    |
-| `npm run check`      | Type-check `.astro` and `.ts` files.                                    |
-| `npm run format`     | Format everything with Prettier (`format:check` only reports).          |
-| `npm run preview`    | Build, then serve `dist/client/` through Wrangler, as Cloudflare would. |
-| `npm run deploy`     | Manual deploy to Cloudflare. Not normally needed; see Deployment.       |
-| `npm run cf-typegen` | Regenerate Cloudflare Worker types.                                     |
+| Command              | What it does                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| `npm run dev`        | Start the local dev server.                                                                  |
+| `npm run build`      | Build the site into `dist/`. Fails on invalid content, or if members' files would be public. |
+| `npm test`           | Run the unit tests (Node's built-in test runner, `*.test.ts` files).                         |
+| `npm run check`      | Type-check `.astro` and `.ts` files.                                                         |
+| `npm run format`     | Format everything with Prettier (`format:check` only reports).                               |
+| `npm run preview`    | Build, then serve `dist/client/` through Wrangler, as Cloudflare would.                      |
+| `npm run deploy`     | Manual deploy to Cloudflare. Not normally needed; see Deployment.                            |
+| `npm run cf-typegen` | Regenerate Cloudflare Worker types.                                                          |
 
 ## Project layout
 
@@ -82,6 +100,6 @@ npm run format:check && npm run check && npm test && npm run build
 
 You don't need Cloudflare access or to run `npm run deploy` yourself. Merging a pull request is publishing it.
 
-The site is fully static (`output: "static"` in `astro.config.mjs`); the build writes the pages to `dist/client/`, and the Cloudflare adapter generates the Wrangler config (based on `wrangler.jsonc`) that deploys them as static assets.
+Public pages are static (`output: "static"` in `astro.config.mjs`): the build writes them to `dist/client/`. The members' area is built into `dist/server/` and runs on each request. The Cloudflare adapter generates the Wrangler config (based on `wrangler.jsonc`) that deploys both.
 
-Because the site is static, **dates are evaluated when the site is built**. An event moves from "Upcoming" to "Past", and the homepage's featured event changes, only when the site is next rebuilt. The nightly rebuild means this happens by the following day at the latest: an event that finishes this evening shows as "Past" from midnight. A merge to `main` updates it sooner. The "Next rehearsal" card is the exception: it is calculated in the visitor's browser.
+Because public pages are static, **dates are evaluated when the site is built**. An event moves from "Upcoming" to "Past", and the homepage's featured event changes, only when the site is next rebuilt. The nightly rebuild means this happens by the following day at the latest: an event that finishes this evening shows as "Past" from midnight. A merge to `main` updates it sooner. The "Next rehearsal" card is the exception: it is calculated in the visitor's browser.

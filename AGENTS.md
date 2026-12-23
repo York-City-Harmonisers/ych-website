@@ -4,7 +4,7 @@ Instructions for AI coding agents working on this repository. Human contributors
 
 ## Project
 
-Static website for York City Harmonisers, an a cappella choir in York, UK. Astro 5, TypeScript (strict), plain CSS, deployed to Cloudflare Workers as static assets. Cloudflare builds and deploys `main` automatically on every merge (so merging is publishing) and again every night at midnight via a cron trigger. No UI framework, no CSS framework, no database, no server-side code.
+Website for York City Harmonisers, an a cappella choir in York, UK. Astro 5, TypeScript (strict), plain CSS, deployed to Cloudflare Workers as static assets. Cloudflare builds and deploys `main` automatically on every merge (so merging is publishing) and again every night at midnight via a cron trigger. No UI framework, no CSS framework. Public pages are static. Only `/members` runs on the server, with a D1 database, behind the gate in `src/middleware.ts`.
 
 ## Commands
 
@@ -43,8 +43,9 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 - **Copy style:** plain sentences, sentence case, no exclamation marks in page copy, buttons are a verb and an object. Addresses on pages are street and district only (no postcode).
 - **Logic goes in `src/lib/`** as pure functions (no `astro:content` imports) with unit tests. Pages and components should call these rather than reimplementing date or sorting logic.
 - **Times are UK wall-clock time.** Always format dates with `timeZone: "Europe/London"` (use `formatEventDate`/`formatEventTime` from `src/lib/events.ts`). In frontmatter, write ISO 8601 with the UK offset in effect on that date: `+01:00` during BST, `+00:00` during GMT.
-- **The site is static.** Anything computed in page frontmatter (e.g. which events are "past") is fixed at build time. Builds happen on every merge to `main` and nightly at midnight, so build-time dates can be up to a day stale. That is fine for day-level logic like past/upcoming events; if something must be current to the hour or minute for the visitor, it needs a client-side `<script>`, like `NextRehearsal.astro`.
+- **Public pages are static.** Anything computed in page frontmatter (e.g. which events are "past") is fixed at build time. Builds happen on every merge to `main` and nightly at midnight, so build-time dates can be up to a day stale. That is fine for day-level logic like past/upcoming events; if something must be current to the hour or minute for the visitor, it needs a client-side `<script>`, like `NextRehearsal.astro`.
 - **Content schema changes** go in `src/content.config.ts`; update `docs/content.md` and any existing content files in the same change.
+- **Members' area:** every page and endpoint under `/members` needs `export const prerender = false`; the build fails without it. `src/middleware.ts` decides who is an admin from the `/members/admin` route pattern, so don't use Astro Actions or server islands (`server:defer`) in members' area code: their routes have other patterns. Use plain forms and endpoints under that prefix. Read the database in the page's frontmatter (between the `---` lines), not in its template or components: the gate can't catch an error thrown there, so its message, which may hold an email address, would be logged. Never put members' files in `public/`: everything there is open to everyone.
 - **New pages** use `src/layouts/Layout.astro` with a `title` and `description`. If a page belongs in the main navigation, add it to `navLinks` in `src/components/Header.astro`.
 - **Accessibility:** meaningful `alt` text on content images (`alt=""` for decorative ones), `aria-hidden` on decorative SVGs, semantic elements (`<time datetime>`, headings in order).
 - **British English** in user-facing text ("organise", "colour", "programme").

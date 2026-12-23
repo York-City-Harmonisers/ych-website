@@ -12,6 +12,28 @@
   "assets": {
     "binding": "ASSETS",
     // Serve dist/client/404.html, with a 404 status, for addresses with no page
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // Without this, browsers would get the 404 page for the members' area
+    "run_worker_first": ["/members", "/members/*"]
+  },
+  // database_id, ACCESS_ISSUER and ACCESS_AUD identify the choir's Cloudflare
+  // resources. None of them is a secret.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ych-members",
+      "database_id": "d55e70ee-8eaa-426c-aa04-10b3884c2511",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "ych-members-files"
+    }
+  ],
+  "vars": {
+    "ACCESS_ISSUER": "https://yorkcityharmonisers.cloudflareaccess.com",
+    "ACCESS_AUD": "7972fd976a73df21830531f77a3d69ab56ed346875fea69bc88ba50ef2b6065e"
   }
 }

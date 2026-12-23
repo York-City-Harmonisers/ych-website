@@ -14,6 +14,9 @@ interface Props {
   closePhoto?: { src: string; alt: string };
   /** Where the main action goes ("Book a free trial"). */
   actionHref?: string;
+  /** Invite visitors to join: the header's button, the closing section and
+   * the phone's action bar. Off in the members' area. */
+  invite?: boolean;
 }
 
 const {
@@ -23,6 +26,7 @@ const {
   moments = false,
   closePhoto,
   actionHref = "/join",
+  invite = true,
 } = Astro.props;
 
 const fullTitle =
@@ -102,16 +106,20 @@ const imageUrl = Astro.site ? new URL(image, Astro.site).href : image;
     )}
   </head>
   <body>
-    <Header />
+    <Header action={invite} />
     <main id="top">
       <slot />
     </main>
-    <Footer closePhoto={closePhoto} actionHref={actionHref} />
-    <nav class="actionbar" aria-label="Quick actions">
-      <a class="btn btn--primary" href={actionHref}>
-        Book a free trial
-      </a>
-    </nav>
+    {invite && (
+      <>
+        <Footer closePhoto={closePhoto} actionHref={actionHref} />
+        <nav class="actionbar" aria-label="Quick actions">
+          <a class="btn btn--primary" href={actionHref}>
+            Book a free trial
+          </a>
+        </nav>
+      </>
+    )}
     <script is:inline type="module" src="/assets/system.js"></script>
     <script is:inline type="module" src="/assets/motion/motion.js"></script>
     <script is:inline type="module" src="/assets/layout/layout.js"></script>

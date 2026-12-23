@@ -38,3 +38,7 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # Last, so that the results above still show while it fails.
+      - name: Check the Cloudflare settings are real
+        run: node scripts/check-placeholders.ts
