@@ -1,0 +1,30 @@
+---
+import MembersLayout from "../../layouts/MembersLayout.astro";
+
+// Shown by src/middleware.ts, with a 403 status, to someone who has signed in
+// but isn't on the members list.
+export const prerender = false;
+---
+
+<MembersLayout title="No access">
+  <section class="section section--flow" aria-labelledby="no-access-h">
+    <div class="wrap stack-6">
+      <div class="page-head">
+        <h1 id="no-access-h">You don't have access</h1>
+        <p class="meta">
+          This email address isn't on our members list. If you think it should
+          be, email{" "}
+          <a href="mailto:hello@yorkcityharmonisers.com">
+            hello@yorkcityharmonisers.com
+          </a>
+          .
+        </p>
+      </div>
+      <p>
+        <a class="link" href="/cdn-cgi/access/logout">
+          Sign out
+        </a>
+      </p>
+    </div>
+  </section>
+</MembersLayout>

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import {
   decideAccess,
+  errorLabel,
   isSameOrigin,
   normaliseEmail,
   verifyAccessToken,
@@ -76,6 +77,32 @@ test("verifyAccessToken: null for an algorithm other than RS256", async () => {
     await verifyAccessToken(token, { issuer, audience, keys: otherKeys }),
     null,
   );
+});
+
+test("verifyAccessToken: null when the keys can't be fetched", async () => {
+  const keys = async () => {
+    throw new TypeError("fetch failed");
+  };
+  assert.equal(
+    await verifyAccessToken(await sign(), { ...options, keys }),
+    null,
+  );
+});
+
+test("verifyAccessToken: logs why a token was refused, but not the token", async (t) => {
+  const warn = t.mock.method(console, "warn", () => {});
+  await verifyAccessToken(await sign({ exp: now() - 60 }), options);
+  assert.deepEqual(
+    warn.mock.calls.map((call) => call.arguments),
+    [["Access token refused:", "ERR_JWT_EXPIRED"]],
+  );
+});
+
+test("errorLabel: gives a code or name, never the message", () => {
+  const coded = Object.assign(new Error("sam@example.com"), { code: "E_CODE" });
+  assert.equal(errorLabel(coded), "E_CODE");
+  assert.equal(errorLabel(new TypeError("sam@example.com")), "TypeError");
+  assert.equal(errorLabel("sam@example.com"), "unknown error");
 });
 
 // An unset environment variable must not switch a check off.

@@ -28,9 +28,18 @@ export async function verifyAccessToken(
     });
     if (typeof payload.email !== "string") return null;
     return normaliseEmail(payload.email) || null;
-  } catch {
+  } catch (error) {
+    console.warn("Access token refused:", errorLabel(error));
     return null;
   }
+}
+
+/** What may be logged about an error: messages can hold personal details. */
+export function errorLabel(error: unknown): string {
+  if (!(error instanceof Error)) return "unknown error";
+  return "code" in error && typeof error.code === "string"
+    ? error.code
+    : error.name;
 }
 
 export function decideAccess({

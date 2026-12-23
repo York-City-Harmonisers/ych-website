@@ -12,6 +12,28 @@
   "assets": {
     "binding": "ASSETS",
     // Serve dist/client/404.html, with a 404 status, for addresses with no page
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // Without this, browsers would get the 404 page for the members' area
+    "run_worker_first": ["/members", "/members/*"]
+  },
+  // PLACEHOLDERS: replace database_id, ACCESS_ISSUER and ACCESS_AUD with the
+  // real values before merging. None of them is a secret.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ych-members",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "ych-members-files"
+    }
+  ],
+  "vars": {
+    "ACCESS_ISSUER": "https://example.cloudflareaccess.com",
+    "ACCESS_AUD": "replace-with-the-access-application-aud"
   }
 }

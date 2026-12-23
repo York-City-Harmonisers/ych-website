@@ -6,12 +6,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "test": "node --test \"src/**/*.test.ts\"",
-    "check": "astro check",
+    "check": "npm run cf-typegen && astro check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types --include-env=false"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",

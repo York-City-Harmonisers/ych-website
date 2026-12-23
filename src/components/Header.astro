@@ -1,6 +1,13 @@
 ---
 import { photoSize } from "../lib/photos";
 
+interface Props {
+  /** Show the "Book a free trial" button. */
+  action?: boolean;
+}
+
+const { action = true } = Astro.props;
+
 // The fixed bar of the design system (public/assets/system.css `.nav`):
 // the logo on the left line, the words, the main action as the one button.
 // system.js runs the panel, the phone sheet and the menu button's state.
@@ -100,11 +107,13 @@ const isCurrent = (href: string) =>
         ),
       )}
     </nav>
-    <div class="nav__actions">
-      <a class="btn btn--primary" href="/join">
-        Book a free trial
-      </a>
-    </div>
+    {action && (
+      <div class="nav__actions">
+        <a class="btn btn--primary" href="/join">
+          Book a free trial
+        </a>
+      </div>
+    )}
     <button
       class="nav__toggle"
       type="button"
