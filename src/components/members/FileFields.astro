@@ -1,7 +1,11 @@
 ---
 // The boxes for a file's details, both before it is uploaded and after. Parts,
 // labels and groups are free text, with suggestions from the song page's lists.
-import { maxLengths, type LibraryFile } from "../../lib/members/library";
+import {
+  earliestDate,
+  maxLengths,
+  type LibraryFile,
+} from "../../lib/members/library";
 
 interface Props {
   kind: "song" | "recording" | "document";
@@ -44,8 +48,9 @@ const { kind, file } = Astro.props;
       type="date"
       name="group"
       required
+      min={earliestDate}
       value={file?.groupName}
-      data-error="Enter the rehearsal date."
+      data-error="Enter the rehearsal date, with the year in full."
     />
   </label>
 )}

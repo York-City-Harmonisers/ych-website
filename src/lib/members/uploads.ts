@@ -74,12 +74,12 @@ export async function saveUpload(
     });
     if (size !== sizeBytes) throw new RangeError("Not the size it should be");
 
-    // Goes just before the files of its batch that were chosen after it, which
+    // Goes just before the files of its kind and batch chosen after it, which
     // move along to make room, or last if none has arrived yet. "~" sorts after
     // everything in a key. In one batch, so uploads can't disturb each other.
     const sameList = "song_id IS ? AND (song_id IS NOT NULL OR kind = ?)";
     const nextInBatch = `(SELECT min(position) FROM files
-      WHERE ${sameList} AND r2_key > ? AND r2_key < ?)`;
+      WHERE song_id IS ? AND kind = ? AND r2_key > ? AND r2_key < ?)`;
     const list = [songId, details.kind];
     const next = [...list, `${place}~`, `${batch}/~`];
     mayHaveRow = true;

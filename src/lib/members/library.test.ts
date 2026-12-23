@@ -217,6 +217,7 @@ test("formatRehearsal: a date in words, or anything else as it is", () => {
   for (const text of [
     "2026-13-45",
     "2026-02-30",
+    "0026-04-28",
     "2026-04",
     "2026",
     " 2026-04-28",
@@ -361,6 +362,33 @@ test("updateFile: changes a file's details, or says why not", async () => {
   assert.equal(await updateFile(db, "nope", details), "not-found");
 });
 
+test("updateFile: a new group doesn't change the order of the groups", async () => {
+  db = createTestDb();
+  await addSong("a", "A");
+  await addSong("b", "B");
+  for (const [index, id] of ["x1", "x2", "y1", "y2", "z1"].entries()) {
+    const group = id[0].toUpperCase();
+    await addFile(id, "track", { song: "a", group, position: index + 1 });
+  }
+  await addFile("score", "score", { song: "a", group: "Y", position: 20 });
+  await addFile("elsewhere", "track", { song: "b", group: "Y", position: 30 });
+  const order = async () =>
+    songFileLists((await getSong(db, "a"))!.files)
+      .filter(({ kind }) => kind === "track")
+      .map((list) => `${list.groupName}: ${ids(list.files).join(" ")}`);
+  const regroup = (id: string, groupName: string) =>
+    updateFile(db, id, { ...details, kind: "track", groupName });
+
+  assert.equal(await regroup("x1", "Y"), "done");
+  assert.deepEqual(await order(), ["X: x2", "Y: y1 y2 x1", "Z: z1"]);
+  // saved again without a new group, it stays where it is
+  assert.equal(await regroup("y1", "Y"), "done");
+  assert.deepEqual(await order(), ["X: x2", "Y: y1 y2 x1", "Z: z1"]);
+  // renamed one file at a time, a group keeps its place and its order
+  for (const id of ["y1", "y2", "x1"]) await regroup(id, "New");
+  assert.deepEqual(await order(), ["X: x2", "New: y1 y2 x1", "Z: z1"]);
+});
+
 test("updateFile: a file stays with its song, or stays without one", async () => {
   db = createTestDb();
   await addSong("a", "A");
@@ -375,6 +403,8 @@ test("updateFile: a file stays with its song, or stays without one", async () =>
   assert.equal((await getFile(db, "recording"))?.groupName, "2026-05-12");
   const undated = { ...dated, groupName: "May" };
   assert.equal(await updateFile(db, "recording", undated), "invalid");
+  const shortYear = { ...dated, groupName: "0026-05-12" };
+  assert.equal(await updateFile(db, "recording", shortYear), "invalid");
 });
 
 test("moveFile: swaps with its neighbour in the same group", async () => {

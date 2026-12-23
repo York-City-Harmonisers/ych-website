@@ -1,7 +1,7 @@
 import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import type { Db } from "./people.ts";
-import { getFile, getSong, listFiles, moveFile } from "./library.ts";
+import { getFile, getSong, listFiles, moveFile, moveGroup } from "./library.ts";
 import { createTestDb } from "./test-db.ts";
 import {
   deleteFile,
@@ -364,6 +364,22 @@ test("saveUpload: a late file still fits in after its batch is renumbered", asyn
     "1.mp3",
     "someone-else.mp3",
   ]);
+});
+
+test("saveUpload: a late track goes by the tracks of its batch, not its scores", async () => {
+  await saved({ fileName: "a.mp3", groupName: "A" });
+  await saved({ fileName: "b.mp3", groupName: "B" });
+  const batch = crypto.randomUUID();
+  const score = { batch, order: 1, kind: "score", fileName: "score.pdf" };
+  await saved(score);
+  // numbers the score before the tracks
+  assert.ok(await moveGroup(db, "a", "track", "B", "up"));
+  await saved({ batch, order: 0, fileName: "late.mp3" });
+  const { files } = (await getSong(db, "a"))!;
+  assert.deepEqual(
+    files.filter(({ kind }) => kind === "track").map((file) => file.fileName),
+    ["b.mp3", "a.mp3", "late.mp3"],
+  );
 });
 
 test("deleteFile: removes one file, and its row before the file itself", async () => {

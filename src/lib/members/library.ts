@@ -163,7 +163,11 @@ function tidyLine(text: string): string | null {
   return text.replace(/[\s\p{Cc}]+/gu, " ").trim() || null;
 }
 
-/** Changes what a file is called and where it is listed, not the file itself. */
+/**
+ * Changes what a file is called and where it is listed, not the file itself. In
+ * a new group it goes last, or keeps its place if nothing else is there yet, so
+ * that the groups stay in the same order.
+ */
 export async function updateFile(
   db: Db,
   id: string,
@@ -177,9 +181,27 @@ export async function updateFile(
   if (!fits) return "invalid";
   const { meta } = await db
     .prepare(
-      "UPDATE files SET kind = ?, part = ?, label = ?, group_name = ? WHERE id = ?",
+      `UPDATE files SET kind = ?, part = ?, label = ?, group_name = ?,
+         position = CASE WHEN kind = ? AND group_name IS ? THEN position
+           ELSE max(position, coalesce(
+             (SELECT max(other.position) + 1 FROM files AS other
+              WHERE other.song_id IS files.song_id AND other.id <> files.id
+                AND other.kind = ? AND other.group_name IS ?),
+             position
+           )) END
+       WHERE id = ?`,
     )
-    .bind(details.kind, details.part, details.label, details.groupName, id)
+    .bind(
+      details.kind,
+      details.part,
+      details.label,
+      details.groupName,
+      details.kind,
+      details.groupName,
+      details.kind,
+      details.groupName,
+      id,
+    )
     .run();
   return meta.changes ? "done" : "not-found";
 }
@@ -367,9 +389,14 @@ export function describeFileInGroup(file: LibraryFile): string {
   return [describeFile(file), group].filter(Boolean).join(", ");
 }
 
+/** The earliest date a recording can have, also set on its date box. */
+export const earliestDate = "1900-01-01";
+
 /** Whether this is a real day, written in full: "2026-04-28". */
 export function isDate(text: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  // A year typed as "26" can arrive as "0026".
+  if (text < earliestDate) return false;
   const date = new Date(`${text}T12:00:00Z`);
   // "2026-02-30" is either refused or moved on into March.
   return !Number.isNaN(date.valueOf()) && date.toISOString().startsWith(text);
