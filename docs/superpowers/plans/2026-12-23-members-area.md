@@ -480,7 +480,7 @@ Also: `Recordings/<folder containing 28-04-26>/4 Parting Glass.mp3` is a recordi
     - Files are listed in the order they should appear, including the order of the groups, and `position` follows the list. The first file of each group decides where the group goes.
 - [x] **Step 4: Check locally** with a small made-up folder, running `upload` twice: no duplicates.
 - [x] **Step 5: Commit** `Add Drive import script`. Check with `git status` that nothing under `import/` is staged.
-- [ ] **Step 6 (Peter): Run it.** Download the folder from Drive, run `list`, and compare with the expected 174 files (146 tracks, 16 scores, 11 recordings, 1 document). Have the music team correct `import/files.tsv` in a spreadsheet, try it locally, then run `upload` with `--remote`.
+- [x] **Step 6 (Peter): Run it.** Download the folder from Drive, run `list`, and compare with the expected 174 files (146 tracks, 16 scores, 11 recordings, 1 document). Have the music team correct `import/files.tsv` in a spreadsheet, try it locally, then run `upload` with `--remote`.
 
 ---
 
