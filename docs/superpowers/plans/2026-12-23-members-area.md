@@ -86,7 +86,7 @@ No code. Record the values marked → for later tasks; they are identifiers, not
 - [ ] **Step 7:** Set seat expiry to one month (Zero Trust > Settings > Admin controls).
 - [ ] **Step 8:** Create an API token with only "Access: Organizations, Identity Providers, and Groups Write" on this account. Keep it for Task 6.
 - [ ] **Step 9:** Give the Workers Builds token D1 edit permission, which the default one lacks. Leave the deploy command alone until Task 5.
-- [ ] **Step 10:** Confirm that preview builds are off (Settings > Build > Branch control), and that the build command is `npm run build`, as that runs the safety checks.
+- [ ] **Step 10:** Confirm that preview builds are off (Settings > Build > Branch control), and that the build command is `npm run build`, as that runs the safety checks. Confirm too that the build uses the Node version in `.nvmrc` (shown at the top of a build log). It needs 22.18 or later to run the checks; if it's older, set `NODE_VERSION` in the build variables.
 
 ---
 
