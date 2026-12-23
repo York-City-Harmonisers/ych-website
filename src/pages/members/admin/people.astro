@@ -35,14 +35,17 @@ const people = (await listMembers(env.DB)).map((person, index) => {
     ...person,
     isYou,
     removeId: `remove-${index}`,
-    demoteId: `demote-${index}`,
+    adminId: `admin-${index}`,
     removeQuestion: isYou
       ? "Remove yourself? This is your own account. You'll lose access straight away."
       : `Remove ${person.name}? They'll lose access straight away.`,
+    adminQuestion: !person.isAdmin
+      ? `Make ${person.name} an admin? They'll see everyone's email address, and can add, change and delete people, songs and files.`
+      : isYou
+        ? "Stop being an admin? This is your own account. You'll need another admin to make you one again."
+        : `Remove ${person.name} as an admin? They'll still be a member.`,
   };
 });
-const demoteYourselfQuestion =
-  "Stop being an admin? This is your own account. You'll need another admin to make you one again.";
 ---
 
 <MembersLayout title="People">
@@ -76,9 +79,9 @@ const demoteYourselfQuestion =
               </p>
               <blockquote id="invitation">
                 You can now use the York City Harmonisers members' area:
-                https://yorkcityharmonisers.com/members. Enter this email
-                address and we'll send you a code to sign in. How we use your
-                details: https://yorkcityharmonisers.com/members-privacy
+                https://yorkcityharmonisers.com/members. Enter the email address
+                you gave us and we'll send you a code to sign in. How we use
+                your details: https://yorkcityharmonisers.com/members-privacy
               </blockquote>
               <p class="actions copy">
                 <button
@@ -148,30 +151,24 @@ const demoteYourselfQuestion =
                 {person.isAdmin && <p class="t-small">Admin</p>}
               </div>
               <div class="actions">
-                {person.isAdmin && person.isYou ? (
-                  <Ask
-                    id={person.demoteId}
-                    label="Remove as admin"
-                    about={person.name}
-                    question={demoteYourselfQuestion}
-                    yes="Stop being an admin"
-                    action="/members/admin/people"
-                    fields={{ action: "remove-admin", email: person.email }}
-                  />
-                ) : (
-                  <form method="post" action="/members/admin/people">
-                    <input
-                      type="hidden"
-                      name="action"
-                      value={person.isAdmin ? "remove-admin" : "make-admin"}
-                    />
-                    <input type="hidden" name="email" value={person.email} />
-                    <button class="btn btn--secondary btn--sm" type="submit">
-                      {person.isAdmin ? "Remove as admin" : "Make admin"}
-                      <span class="sr-only">: {person.name}</span>
-                    </button>
-                  </form>
-                )}
+                <Ask
+                  id={person.adminId}
+                  label={person.isAdmin ? "Remove as admin" : "Make admin"}
+                  about={person.name}
+                  question={person.adminQuestion}
+                  yes={
+                    !person.isAdmin
+                      ? "Make admin"
+                      : person.isYou
+                        ? "Stop being an admin"
+                        : "Remove as admin"
+                  }
+                  action="/members/admin/people"
+                  fields={{
+                    action: person.isAdmin ? "remove-admin" : "make-admin",
+                    email: person.email,
+                  }}
+                />
                 <Ask
                   id={person.removeId}
                   label="Remove"

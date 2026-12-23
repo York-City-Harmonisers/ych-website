@@ -382,7 +382,11 @@ const groupName = { song: "group", recording: "date", document: undefined }[
     max-width: 320px;
     accent-color: var(--action);
   }
-  #upload-summary:empty,
+  /* Takes no room when empty, but isn't hidden: the focus goes to it, and screen
+     readers only read out changes to what is already there. */
+  #upload-summary:empty {
+    position: absolute;
+  }
   #uploads:empty,
   #upload-end:not(:has(> :not([hidden]))),
   [data-state]:empty {

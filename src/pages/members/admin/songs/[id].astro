@@ -66,6 +66,20 @@ const suggestions = Object.entries(await listSuggestions(env.DB));
 
       {song && (
         <>
+          <details class="reveal">
+            <summary class="btn btn--secondary">Edit song details</summary>
+            <form class="form" method="post" action={page}>
+              <input type="hidden" name="action" value="save-song" />
+              <input type="hidden" name="song" value={song.id} />
+              <SongFields song={song} />
+              <div class="btn-row">
+                <button class="btn btn--primary" type="submit">
+                  Save song
+                </button>
+              </div>
+            </form>
+          </details>
+
           <div class="stack-5">
             <h2 class="t-h3">Upload files</h2>
             <p class="hint">
@@ -88,25 +102,11 @@ const suggestions = Object.entries(await listSuggestions(env.DB));
             />
           </div>
 
-          <div class="stack-5">
-            <h2 class="t-h3">Song details</h2>
-            <form class="form" method="post" action={page}>
-              <input type="hidden" name="action" value="save-song" />
-              <input type="hidden" name="song" value={song.id} />
-              <SongFields song={song} />
-              <div class="btn-row">
-                <button class="btn btn--primary" type="submit">
-                  Save song
-                </button>
-              </div>
-            </form>
-          </div>
-
           <div class="stack-4">
             <h2 class="t-h3">Delete this song</h2>
             <p class="hint">
-              To retire a song but keep its files, untick “Current song”
-              instead.
+              To retire a song but keep its files, open “Edit song details” and
+              untick “Current song” instead.
             </p>
             <div class="actions">
               <Ask

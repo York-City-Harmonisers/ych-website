@@ -4,6 +4,8 @@ import MembersLayout from "../../layouts/MembersLayout.astro";
 // Shown by src/middleware.ts, with a 403 status, to someone who has signed in
 // but isn't on the members list.
 export const prerender = false;
+
+const { signedInEmail } = Astro.locals;
 ---
 
 <MembersLayout title="No access">
@@ -12,8 +14,9 @@ export const prerender = false;
       <div class="page-head">
         <h1 id="no-access-h">You don't have access</h1>
         <p class="meta">
-          This email address isn't on our members list. If you think it should
-          be, email{" "}
+          The address you signed in with
+          {signedInEmail && ` (${signedInEmail})`} isn't on our members list. If
+          you think it should be, email{" "}
           <a href="mailto:hello@yorkcityharmonisers.com">
             hello@yorkcityharmonisers.com
           </a>
@@ -22,9 +25,16 @@ export const prerender = false;
       </div>
       <p>
         <a class="link" href="/cdn-cgi/access/logout">
-          Sign out
+          Sign out and use another address
         </a>
       </p>
     </div>
   </section>
 </MembersLayout>
+
+<style>
+  /* lets a long address wrap instead of widening the page */
+  .meta {
+    overflow-wrap: anywhere;
+  }
+</style>

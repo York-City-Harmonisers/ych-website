@@ -13,13 +13,10 @@ const documents = await listFiles(env.DB, "document");
   <section class="section section--flow" aria-labelledby="documents-h">
     <div class="wrap stack-6">
       <div class="page-head">
-        <a class="back" href="/members">
-          <span aria-hidden="true">←</span> Songs
-        </a>
         <h1 id="documents-h">Documents</h1>
         {Astro.locals.member?.isAdmin && (
           <a class="back" href="/members/admin/documents">
-            Edit documents
+            Manage documents
           </a>
         )}
       </div>

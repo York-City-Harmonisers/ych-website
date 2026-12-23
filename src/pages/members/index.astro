@@ -24,7 +24,14 @@ const sections = [
   <section class="section section--flow" aria-labelledby="songs-h">
     <div class="wrap songs-page">
       <div class="top">
-        <h1 id="songs-h">Songs</h1>
+        <div>
+          <h1 id="songs-h">Songs</h1>
+          {Astro.locals.member?.isAdmin && (
+            <a class="back" href="/members/admin/songs">
+              Manage songs
+            </a>
+          )}
+        </div>
         {songs.length > 0 && (
           <div class="search" id="search" hidden>
             <label class="field">
@@ -69,15 +76,6 @@ const sections = [
           </ul>
         </div>
       ))}
-
-      <p class="more">
-        <a class="link" href="/members/recordings">
-          Recordings
-        </a>
-        <a class="link" href="/members/documents">
-          Documents
-        </a>
-      </p>
     </div>
   </section>
 </MembersLayout>
@@ -155,14 +153,6 @@ const sections = [
   .song:hover .song__title {
     text-decoration: underline;
     text-underline-offset: 4px;
-  }
-  .more {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3) var(--s-6);
-  }
-  .more .link {
-    min-height: 44px;
   }
   @media (min-width: 640px) {
     .top {

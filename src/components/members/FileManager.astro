@@ -118,16 +118,6 @@ const sections = lists.map((list) => ({
               <summary class="btn btn--secondary btn--sm">
                 Edit <span class="sr-only">{row.name}</span>
               </summary>
-              <form class="form" method="post" action={action}>
-                <input type="hidden" name="action" value="save-file" />
-                <input type="hidden" name="file" value={row.file.id} />
-                <FileFields kind={kind} file={row.file} />
-                <div class="btn-row">
-                  <button class="btn btn--primary" type="submit">
-                    Save file
-                  </button>
-                </div>
-              </form>
             </details>
             {(row.canMoveUp || row.canMoveDown) && (
               <form class="actions" method="post" action={action}>
@@ -162,6 +152,16 @@ const sections = lists.map((list) => ({
               fields={{ action: "delete-file", file: row.file.id }}
             />
           </div>
+          <form class="form entry__form" method="post" action={action}>
+            <input type="hidden" name="action" value="save-file" />
+            <input type="hidden" name="file" value={row.file.id} />
+            <FileFields kind={kind} file={row.file} />
+            <div class="btn-row">
+              <button class="btn btn--primary" type="submit">
+                Save file
+              </button>
+            </div>
+          </form>
         </li>
       ))}
     </ul>
@@ -179,15 +179,14 @@ const sections = lists.map((list) => ({
   .entry__outcome {
     flex-basis: 100%;
   }
-  /* An open form takes a line of its own, below the other actions. */
-  .actions:has(> .edit[open]),
-  .edit[open] {
+  /* The form is outside its <details>, on a line of its own, so that opening it
+     doesn't move the buttons. */
+  .entry__form {
+    display: none;
     flex-basis: 100%;
-  }
-  .edit[open] {
-    order: 1;
-  }
-  .edit .form {
     padding-block: var(--s-4);
+  }
+  .entry:has(.edit[open]) > .entry__form {
+    display: grid;
   }
 </style>

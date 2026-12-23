@@ -48,6 +48,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return next();
   }
 
+  let email: string | null;
   let member: Member | null;
   let outcome: Outcome;
   try {
@@ -56,7 +57,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     ) {
       return refuse(403, "This request didn't come from our website.");
     }
-    const email = await signedInEmail(request);
+    email = await signedInEmail(request);
     member = email ? await findMember(env.DB, email) : null;
     outcome = chooseOutcome({
       decision: decideAccess({ email, member, routePattern }),
@@ -82,6 +83,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return keepPrivate(context.redirect("/members"));
     }
     if (outcome.do === "show-no-access-page") {
+      locals.signedInEmail = email ?? undefined;
       // Shown in place of the page asked for, without coming back here.
       return keepPrivate(await next("/members/no-access"), 403);
     }
