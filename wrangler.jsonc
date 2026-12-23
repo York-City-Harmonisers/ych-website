@@ -16,8 +16,8 @@
     // Without this, browsers would get the 404 page for the members' area
     "run_worker_first": ["/members", "/members/*"]
   },
-  // database_id, ACCESS_ISSUER and ACCESS_AUD identify the choir's Cloudflare
-  // resources. None of them is a secret.
+  // database_id and the vars below identify the choir's Cloudflare resources.
+  // None of them is a secret.
   "d1_databases": [
     {
       "binding": "DB",
@@ -34,6 +34,8 @@
   ],
   "vars": {
     "ACCESS_ISSUER": "https://yorkcityharmonisers.cloudflareaccess.com",
-    "ACCESS_AUD": "7972fd976a73df21830531f77a3d69ab56ed346875fea69bc88ba50ef2b6065e"
+    "ACCESS_AUD": "7972fd976a73df21830531f77a3d69ab56ed346875fea69bc88ba50ef2b6065e",
+    "CF_ACCOUNT_ID": "f18b2e15592df05726fd8df60af08537",
+    "ACCESS_GROUP_ID": "3ccbfbdf-bd39-4a9d-a163-4d5a956d883b"
   }
 }

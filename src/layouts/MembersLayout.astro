@@ -8,6 +8,12 @@ interface Props {
 const { title } = Astro.props;
 // Not set on the no-access page.
 const { member } = Astro.locals;
+
+const adminLinks = [
+  { href: "/members", label: "Members' area" },
+  { href: "/members/admin/people", label: "People" },
+];
+const currentPath = Astro.url.pathname.replace(/\/$/, "");
 ---
 
 <Layout
@@ -19,6 +25,18 @@ const { member } = Astro.locals;
     <div class="account">
       <div class="wrap account__row">
         <span>{member.name}</span>
+        {member.isAdmin && (
+          <nav class="account__links" aria-label="Members' area">
+            {adminLinks.map(({ href, label }) => (
+              <a
+                href={href}
+                aria-current={currentPath === href ? "page" : undefined}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+        )}
         <a href="/cdn-cgi/access/logout">Sign out</a>
       </div>
     </div>
@@ -41,6 +59,15 @@ const { member } = Astro.locals;
   .account__row > * {
     padding-block: var(--s-4);
     overflow-wrap: anywhere;
+  }
+  .account__links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-5);
+  }
+  .account a[aria-current] {
+    font-weight: 500;
+    text-decoration-color: currentColor;
   }
   .account a {
     text-decoration: underline;
