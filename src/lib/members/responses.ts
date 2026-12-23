@@ -13,7 +13,7 @@ export function keepPrivate(
   return new Response(response.body, { status, headers });
 }
 
-export function refuse(status: 403 | 503, message: string): Response {
+export function refuse(status: 403 | 500 | 503, message: string): Response {
   return keepPrivate(
     new Response(message, {
       status,

@@ -4,6 +4,11 @@ import { defineMiddleware } from "astro:middleware";
 import { env } from "cloudflare:workers";
 import { createRemoteJWKSet, type JWTVerifyGetKey } from "jose";
 import {
+  chooseOutcome,
+  isMembersRoute,
+  type Outcome,
+} from "./lib/members/gate";
+import {
   decideAccess,
   errorLabel,
   isSameOrigin,
@@ -33,11 +38,18 @@ async function signedInEmail(request: Request): Promise<string | null> {
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  if (context.isPrerendered) return next();
-
   const { request, url, routePattern, locals } = context;
+
+  if (context.isPrerendered) {
+    // A static file would be open to everyone, so this stops the build.
+    if (isMembersRoute(routePattern)) {
+      throw new Error(`${routePattern} needs "export const prerender = false"`);
+    }
+    return next();
+  }
+
   let member: Member | null;
-  let decision: ReturnType<typeof decideAccess>;
+  let outcome: Outcome;
   try {
     if (
       !isSameOrigin(request.method, request.headers.get("Origin"), url.origin)
@@ -46,7 +58,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
     const email = await signedInEmail(request);
     member = email ? await findMember(env.DB, email) : null;
-    decision = decideAccess({ email, member, routePattern });
+    outcome = chooseOutcome({
+      decision: decideAccess({ email, member, routePattern }),
+      method: request.method,
+      routePattern,
+    });
   } catch (error) {
     console.error("Members' area check failed:", errorLabel(error));
     return refuse(
@@ -55,18 +71,25 @@ export const onRequest = defineMiddleware(async (context, next) => {
     );
   }
 
-  if (decision === "allow" && member) {
-    locals.member = member;
+  if (outcome.do === "refuse") return refuse(403, outcome.message);
+
+  // Left to Astro, an error here would be logged with its message, which can
+  // hold personal details. This can't catch errors in a page's components or
+  // in a file being sent, as those happen after the response has started.
+  try {
+    if (outcome.do === "go-to-members") {
+      return keepPrivate(context.redirect("/members"));
+    }
+    if (outcome.do === "show-no-access-page") {
+      // Shown in place of the page asked for, without coming back here.
+      return keepPrivate(await next("/members/no-access"), 403);
+    }
+    locals.member = member ?? undefined;
     return keepPrivate(await next());
+  } catch (error) {
+    // The dev server's error page needs the original. Builds drop this line.
+    if (import.meta.env.DEV) throw error;
+    console.error("Members' area page failed:", errorLabel(error));
+    return refuse(500, "Something went wrong. Try again in a few minutes.");
   }
-  if (decision === "not-a-member") {
-    // Shows this page in place of the one asked for, without coming back here.
-    return keepPrivate(await next("/members/no-access"), 403);
-  }
-  return refuse(
-    403,
-    decision === "not-an-admin"
-      ? "Only admins can see this page."
-      : "Sign in to see this page.",
-  );
 });
