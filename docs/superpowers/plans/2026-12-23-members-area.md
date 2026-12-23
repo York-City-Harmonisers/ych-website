@@ -34,7 +34,7 @@ Tested on 23 December 2026 in a throwaway local copy with the installed versions
 - `context.isPrerendered` separates static pages from gated ones in middleware.
 - R2 returns correct partial content for `Range` requests.
 - Astro's origin check blocks cross-site form posts but **not** a cross-site `PUT` with a binary body, so Task 4 adds its own check.
-- `node:sqlite` works in the repository's Node 22, so database code can be tested without a new dependency.
+- `node:sqlite` can test database code without a new dependency. This was run on Node 26 only: `npx node@22` silently used the installed Node 26. Node 22 has had it without a flag since 22.13, so it should work there, but the first real Node 22 run will be CI on pull request 1.
 
 Still to prove on the live account (Task 5): Access path cover, one-time codes, group updates, and processing time.
 
