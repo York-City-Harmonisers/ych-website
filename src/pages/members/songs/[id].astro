@@ -2,7 +2,7 @@
 import { env } from "cloudflare:workers";
 import TrackList from "../../../components/members/TrackList.astro";
 import MembersLayout from "../../../layouts/MembersLayout.astro";
-import { getSong, groupFiles } from "../../../lib/members/library";
+import { getSong, songFileLists } from "../../../lib/members/library";
 
 export const prerender = false;
 
@@ -11,18 +11,7 @@ if (!found) Astro.response.status = 404;
 
 const song = found?.song;
 const files = found?.files ?? [];
-const lists = [
-  { kind: "track", heading: "Learning tracks" },
-  { kind: "score", heading: "Scores" },
-].flatMap(({ kind, heading }) =>
-  groupFiles(files.filter((file) => file.kind === kind)).map(
-    ({ name, files }, index) => ({
-      id: `${kind}-${index}`,
-      heading: name ? `${heading}: ${name}` : heading,
-      files,
-    }),
-  ),
-);
+const lists = songFileLists(files);
 ---
 
 <MembersLayout title={song?.title ?? "Song not found"}>

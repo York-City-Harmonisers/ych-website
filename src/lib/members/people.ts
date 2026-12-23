@@ -4,6 +4,8 @@ import { normaliseEmail, type Member } from "./identity.ts";
 /** The part of Cloudflare's D1 that is used here, so tests can stand in for it. */
 export interface Db {
   prepare(sql: string): DbStatement;
+  /** Runs them in order. If one fails, none of them happen. */
+  batch<T>(statements: DbStatement[]): Promise<{ results: T[] }[]>;
 }
 
 export interface DbStatement {

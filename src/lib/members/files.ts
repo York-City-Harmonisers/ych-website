@@ -24,6 +24,11 @@ const downloadTypes: Record<string, string> = {
   txt: "text/plain",
 };
 
+/** For a file picker: ".mp3" and so on. */
+export const acceptedTypes = [inlineTypes, downloadTypes]
+  .flatMap(Object.keys)
+  .map((extension) => `.${extension}`);
+
 export interface FileType {
   contentType: string;
   /** Whether it may open in the browser, rather than only be downloaded. */
@@ -38,6 +43,49 @@ export function fileTypeFor(fileName: string): FileType | null {
   if (Object.hasOwn(downloadTypes, extension))
     return { contentType: downloadTypes[extension], inline: false };
   return null;
+}
+
+// Cloudflare refuses requests over 100 MB.
+const maxBytes = 95_000_000;
+
+/** Why an upload wasn't saved, and what to tell the admin. */
+export const uploadProblems = {
+  type: "This file type isn't supported.",
+  size: "This file is over 95 MB. Try exporting it as an MP3.",
+  empty: "This file is empty.",
+  song: "This song isn't in the library any more.",
+  details: "Check this file's details, then try again.",
+  failed: "This didn't upload. Try again.",
+};
+export type UploadProblem = keyof typeof uploadProblems;
+
+/** What can be told from a file's name and size, before sending it. */
+export function findFileProblem(
+  fileName: string,
+  sizeBytes: number,
+): "type" | "size" | "empty" | null {
+  if (!fileTypeFor(fileName)) return "type";
+  if (sizeBytes > maxBytes) return "size";
+  return sizeBytes === 0 ? "empty" : null;
+}
+
+/**
+ * Reads the answer to an upload. Anything unexpected is a failure: once the
+ * session has ended, the answer is a page to sign in on, not one of ours.
+ */
+export function readUploadAnswer(
+  status: number,
+  text: string,
+): "saved" | UploadProblem {
+  try {
+    const answer = JSON.parse(text);
+    if (status === 201 && answer.ok === true && answer.id) return "saved";
+    if (answer.ok === false && Object.hasOwn(uploadProblems, answer.reason))
+      return answer.reason;
+  } catch {
+    // not JSON, or not an object
+  }
+  return "failed";
 }
 
 /** How to send a stored type: one we don't take is only ever a download. */

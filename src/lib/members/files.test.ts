@@ -1,9 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  acceptedTypes,
   contentDisposition,
   fileTypeFor,
+  findFileProblem,
   parseRange,
+  readUploadAnswer,
   servedType,
   serveFile,
   type Bucket,
@@ -268,5 +271,42 @@ test("serveFile: 404 when the row or the object is missing", async () => {
     assert.equal(await response.text(), "We can't find this file.");
     // Left to the gate, which doesn't let it be stored.
     assert.equal(response.headers.get("Cache-Control"), null);
+  }
+});
+
+test("findFileProblem: the type, then the size", () => {
+  assert.equal(findFileProblem("a.mp3", 1), null);
+  assert.equal(findFileProblem("a.mp3", 95_000_000), null);
+  assert.equal(findFileProblem("a.mp3", 95_000_001), "size");
+  assert.equal(findFileProblem("a.mp3", 0), "empty");
+  assert.equal(findFileProblem("a.html", 95_000_001), "type");
+});
+
+test("acceptedTypes: every one of them is a type we take", () => {
+  assert.ok(acceptedTypes.includes(".mp3"));
+  for (const extension of acceptedTypes) {
+    assert.ok(fileTypeFor(`file${extension}`), extension);
+  }
+});
+
+test("readUploadAnswer: only our own answer means it was saved", () => {
+  assert.equal(readUploadAnswer(201, '{"ok":true,"id":"1"}'), "saved");
+  assert.equal(readUploadAnswer(415, '{"ok":false,"reason":"type"}'), "type");
+  assert.equal(readUploadAnswer(404, '{"ok":false,"reason":"song"}'), "song");
+  for (const [status, text] of [
+    // a sign-in page, once the session has ended
+    [200, "<!doctype html><title>Sign in</title>"],
+    [200, ""],
+    [200, "null"],
+    [200, '"ok"'],
+    [200, "{}"],
+    [200, '{"ok":"yes"}'],
+    [201, '{"ok":true}'],
+    [500, '{"ok":true,"id":"1"}'],
+    [0, ""],
+    [403, "Only admins can see this page."],
+    [400, '{"ok":false,"reason":"toString"}'],
+  ] as const) {
+    assert.equal(readUploadAnswer(status, text), "failed", text);
   }
 });

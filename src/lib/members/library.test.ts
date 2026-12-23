@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  createSong,
   describeFile,
   describeFileInGroup,
   formatRehearsal,
@@ -9,12 +10,17 @@ import {
   groupFiles,
   listFiles,
   listSongs,
+  listSuggestions,
   matchesSearch,
+  moveFile,
+  songFileLists,
+  updateFile,
+  updateSong,
   type LibraryFile,
 } from "./library.ts";
 import { createTestDb } from "./test-db.ts";
 
-const db = createTestDb();
+let db = createTestDb();
 const run = (sql: string, ...values: unknown[]) =>
   db
     .prepare(sql)
@@ -234,4 +240,195 @@ test("matchesSearch: searches the credit too, and an empty search finds all", ()
   assert.ok(matchesSearch(song, "  "));
   assert.ok(!matchesSearch({ ...song, credit: null }, "zoe"));
   assert.ok(!matchesSearch({ ...song, credit: null }, "null"));
+});
+
+test("songFileLists: tracks then scores, by group, each with its own id", () => {
+  const lists = songFileLists([
+    file({ id: "1", kind: "score" }),
+    file({ id: "2", groupName: "A major" }),
+    file({ id: "3" }),
+  ]);
+  assert.deepEqual(
+    lists.map(({ id, heading, files }) => [id, heading, ids(files)]),
+    [
+      ["track-0", "Learning tracks: A major", ["2"]],
+      ["track-1", "Learning tracks", ["3"]],
+      ["score-0", "Scores", ["1"]],
+    ],
+  );
+});
+
+const songInput = { title: "New", credit: "", notes: "", isCurrent: true };
+
+test("createSong: tidies what was typed, and needs a title", async () => {
+  db = createTestDb();
+  const id = await createSong(db, {
+    title: "  Harbour\n lights ",
+    credit: " ",
+    notes: " One\r\nTwo \n",
+    isCurrent: false,
+  });
+  assert.deepEqual((await getSong(db, id!))?.song, {
+    id,
+    title: "Harbour lights",
+    credit: null,
+    notes: "One\nTwo",
+    isCurrent: false,
+  });
+  assert.equal(await createSong(db, { ...songInput, title: " \t " }), null);
+  for (const more of [
+    { title: "x".repeat(201) },
+    { credit: "x".repeat(201) },
+    { notes: "x".repeat(5001) },
+  ]) {
+    assert.equal(await createSong(db, { ...songInput, ...more }), null);
+  }
+  assert.equal((await listSongs(db)).length, 1);
+});
+
+test("updateSong: changes one song, or says why not", async () => {
+  db = createTestDb();
+  await addSong("a", "A");
+  await addSong("b", "B");
+  const more = {
+    title: "Z",
+    credit: "arr. Zed",
+    notes: "Hum",
+    isCurrent: false,
+  };
+  assert.equal(await updateSong(db, "a", more), "done");
+  assert.deepEqual((await getSong(db, "a"))?.song, { id: "a", ...more });
+  assert.equal((await getSong(db, "b"))?.song.title, "B");
+  assert.equal(await updateSong(db, "a", { ...more, title: "" }), "invalid");
+  assert.equal((await getSong(db, "a"))?.song.title, "Z");
+  assert.equal(await updateSong(db, "nope", more), "not-found");
+});
+
+const details = { kind: "track", part: "", label: "", groupName: "" };
+
+test("updateFile: changes a file's details, or says why not", async () => {
+  db = createTestDb();
+  await addSong("a", "A");
+  await addFile("one", "track", { song: "a", position: 3, group: "Old" });
+  await addFile("two", "track", { song: "a", position: 4, group: "Old" });
+  const change = {
+    ...details,
+    kind: "score",
+    part: " Bass ",
+    groupName: "New",
+  };
+  assert.equal(await updateFile(db, "one", change), "done");
+  const one = await getFile(db, "one");
+  assert.deepEqual(
+    [one?.kind, one?.part, one?.label, one?.groupName, one?.position],
+    ["score", "Bass", null, "New", 3],
+  );
+  assert.equal((await getFile(db, "two"))?.groupName, "Old");
+  const long = { ...details, part: "x".repeat(101) };
+  assert.equal(await updateFile(db, "one", long), "invalid");
+  assert.equal(await updateFile(db, "nope", details), "not-found");
+});
+
+test("updateFile: a file stays with its song, or stays without one", async () => {
+  db = createTestDb();
+  await addSong("a", "A");
+  await addFile("track", "track", { song: "a" });
+  await addFile("recording", "recording", { group: "2026-04-28" });
+  const dated = { ...details, kind: "recording", groupName: "2026-05-12" };
+  assert.equal(await updateFile(db, "track", dated), "invalid");
+  assert.equal(await updateFile(db, "recording", details), "invalid");
+  const toDocument = { ...details, kind: "document" };
+  assert.equal(await updateFile(db, "recording", toDocument), "invalid");
+  assert.equal(await updateFile(db, "recording", dated), "done");
+  assert.equal((await getFile(db, "recording"))?.groupName, "2026-05-12");
+  const undated = { ...dated, groupName: "May" };
+  assert.equal(await updateFile(db, "recording", undated), "invalid");
+});
+
+test("moveFile: swaps with its neighbour in the same group", async () => {
+  db = createTestDb();
+  await addSong("a", "A");
+  await addSong("b", "B");
+  // two groups and a score, mixed together, with places shared and missing
+  await addFile("x1", "track", { song: "a", group: "X" });
+  await addFile("y1", "track", { song: "a", group: "Y" });
+  await addFile("x2", "track", { song: "a", group: "X" });
+  await addFile("s1", "score", { song: "a", group: "X" });
+  await addFile("y2", "track", { song: "a", group: "Y", position: 7 });
+  await addFile("x3", "track", { song: "a", group: "X", position: 7 });
+  await addFile("n1", "track", { song: "a", position: 9 });
+  await addFile("n2", "track", { song: "a", position: 9 });
+  await addFile("elsewhere", "track", { song: "b", group: "X", position: 5 });
+  const order = async () => ids((await getSong(db, "a"))!.files).join(" ");
+
+  assert.equal(await moveFile(db, "x3", "up"), true);
+  assert.equal(await order(), "x1 y1 x3 s1 y2 x2 n1 n2");
+  assert.equal(await moveFile(db, "x3", "up"), true);
+  assert.equal(await order(), "x3 y1 x1 s1 y2 x2 n1 n2");
+  assert.equal(await moveFile(db, "y1", "down"), true);
+  assert.equal(await order(), "x3 y2 x1 s1 y1 x2 n1 n2");
+  assert.equal(await moveFile(db, "n1", "down"), true);
+  assert.equal(await order(), "x3 y2 x1 s1 y1 x2 n2 n1");
+
+  // the first and last of each group, and the only one of its kind
+  for (const [id, direction] of [
+    ["x3", "up"],
+    ["x2", "down"],
+    ["y2", "up"],
+    ["y1", "down"],
+    ["s1", "up"],
+    ["s1", "down"],
+    ["nope", "up"],
+  ] as const) {
+    assert.equal(await moveFile(db, id, direction), false, id + direction);
+  }
+  assert.equal(await order(), "x3 y2 x1 s1 y1 x2 n2 n1");
+  assert.equal((await getFile(db, "elsewhere"))?.position, 5);
+});
+
+test("moveFile: recordings move within their rehearsal", async () => {
+  db = createTestDb();
+  await addFile("may-1", "recording", { group: "2026-05-12" });
+  await addFile("april", "recording", { group: "2026-04-28" });
+  await addFile("may-2", "recording", { group: "2026-05-12" });
+  await addFile("document", "document", { position: 4 });
+  assert.equal(await moveFile(db, "may-2", "up"), true);
+  assert.equal(await moveFile(db, "april", "up"), false);
+  assert.deepEqual(ids(await listFiles(db, "recording")), [
+    "may-2",
+    "may-1",
+    "april",
+  ]);
+  assert.equal((await getFile(db, "document"))?.position, 4);
+});
+
+test("listSuggestions: what songs' files already use, once each", async () => {
+  db = createTestDb();
+  assert.deepEqual(await listSuggestions(db), {
+    parts: [],
+    labels: [],
+    groups: [],
+  });
+  await addSong("a", "A");
+  for (const [id, part, label, group] of [
+    ["1", "Tenor", "missing", "B major"],
+    ["2", "bass", "left", "A major"],
+    ["3", "Tenor", null, null],
+  ]) {
+    await addFile(id!, "track", { song: "a", group: group ?? undefined });
+    await run(
+      "UPDATE files SET part = ?, label = ? WHERE id = ?",
+      part,
+      label,
+      id,
+    );
+  }
+  // a rehearsal's date and name are no use to a song
+  await addFile("4", "recording", { group: "2026-04-28" });
+  await run("UPDATE files SET label = 'Warm-up' WHERE id = '4'");
+  assert.deepEqual(await listSuggestions(db), {
+    parts: ["bass", "Tenor"],
+    labels: ["left", "missing"],
+    groups: ["A major", "B major"],
+  });
 });
