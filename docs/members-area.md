@@ -2,7 +2,7 @@
 
 A guide for the choir's admins. You need no technical knowledge until "If something goes wrong".
 
-The members' area is at <https://yorkcityharmonisers.com/members>. Admins see extra links at the top of its pages: People, Songs, Recordings and Documents.
+The members' area is at <https://yorkcityharmonisers.com/members>. Every member has links to Songs, Recordings and Documents at the top of its pages. Admins also have People there, and a link on each of those pages to manage what is on it: "Manage songs", "Manage recordings" or "Manage documents".
 
 ## People
 
@@ -16,7 +16,7 @@ The members' area is at <https://yorkcityharmonisers.com/members>. Admins see ex
 
 ## Songs
 
-1. Open Songs, enter a title and choose "Add song".
+1. Open Songs, then "Manage songs". Choose "Add a song", enter a title and choose "Add song".
 2. On the song's page, choose its files. You can choose several at once, up to 95 MB each.
 3. Check the details of each file, then upload them. Leave the page open until they have all finished.
 
@@ -29,7 +29,7 @@ The members' area is at <https://yorkcityharmonisers.com/members>. Admins see ex
 
 Part, label and group are optional. Choose from the suggestions where you can, so that spelling stays the same.
 
-- **Retire a song:** untick "Current song" and save. It moves to the "Other songs" list and keeps its files.
+- **Retire a song:** open the song from "Manage songs", choose "Edit song details", untick "Current song" and save. It moves to the "Other songs" list and keeps its files.
 - **Replace a file:** upload the new one, check it, then delete the old one.
 
 ## Recordings and documents

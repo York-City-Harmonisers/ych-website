@@ -1,4 +1,5 @@
 // Which files the members' area takes, and how it sends them.
+import { messagePage } from "./responses.ts";
 
 // The browser may open these. HTML and SVG must never be added: they can hold
 // scripts, which would run as part of our website.
@@ -227,8 +228,5 @@ function hasSameVersion(ifNoneMatch: string | null, etag: string): boolean {
 }
 
 function notFound(): Response {
-  return new Response("We can't find this file.", {
-    status: 404,
-    headers: { "Content-Type": "text/plain; charset=utf-8" },
-  });
+  return messagePage(404, "We can't find this file. It may have been removed.");
 }

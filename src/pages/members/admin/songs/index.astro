@@ -35,12 +35,15 @@ const songs = await listSongs(env.DB);
       <div class="page-head">
         <h1 id="songs-h">Manage songs</h1>
         <p class="meta">Choose a song to edit it or change its files.</p>
+        <a class="back" href="/members">
+          See them as members do
+        </a>
       </div>
 
       <Outcome message={result?.message ?? null} />
 
-      <div class="stack-5">
-        <h2 class="t-h3">Add a song</h2>
+      <details class="reveal" open={songs.length === 0}>
+        <summary class="btn btn--secondary">Add a song</summary>
         <form class="form" method="post" action={page}>
           <input type="hidden" name="action" value="add-song" />
           <SongFields />
@@ -50,7 +53,7 @@ const songs = await listSongs(env.DB);
             </button>
           </div>
         </form>
-      </div>
+      </details>
 
       <div class="stack-5">
         <h2 class="t-h3">

@@ -9,14 +9,19 @@ const { title } = Astro.props;
 // Not set on the no-access page.
 const { member } = Astro.locals;
 
-const adminLinks = [
-  { href: "/members", label: "Members' area" },
-  { href: "/members/admin/people", label: "People" },
-  { href: "/members/admin/songs", label: "Songs" },
-  { href: "/members/admin/recordings", label: "Recordings" },
-  { href: "/members/admin/documents", label: "Documents" },
+// Each page links to the one for managing it, so admins only need one more.
+const links = [
+  { href: "/members", section: "songs", label: "Songs" },
+  { href: "/members/recordings", section: "recordings", label: "Recordings" },
+  { href: "/members/documents", section: "documents", label: "Documents" },
+  ...(member?.isAdmin
+    ? [{ href: "/members/admin/people", section: "people", label: "People" }]
+    : []),
 ];
 const currentPath = Astro.url.pathname.replace(/\/$/, "");
+// "/members/songs/1" and "/members/admin/songs" are both in "songs".
+const currentSection =
+  currentPath.split("/").filter((part) => part !== "admin")[2] ?? "songs";
 ---
 
 <Layout
@@ -28,18 +33,22 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "");
     <div class="account">
       <div class="wrap account__row">
         <span>{member.name}</span>
-        {member.isAdmin && (
-          <nav class="account__links" aria-label="Admin">
-            {adminLinks.map(({ href, label }) => (
-              <a
-                href={href}
-                aria-current={currentPath === href ? "page" : undefined}
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
-        )}
+        <nav class="account__links" aria-label="Members' area">
+          {links.map(({ href, section, label }) => (
+            <a
+              href={href}
+              aria-current={
+                currentPath === href
+                  ? "page"
+                  : currentSection === section
+                    ? "true"
+                    : undefined
+              }
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
         <a href="/members-privacy">Privacy</a>
         <a href="/cdn-cgi/access/logout">Sign out</a>
       </div>
@@ -110,6 +119,11 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "");
   }
   .back:hover {
     text-decoration-color: currentColor;
+  }
+  /* The kit's border is too faint to show where a box is (WCAG 1.4.11). */
+  .field :is(input, select, textarea):not([aria-invalid="true"]),
+  .check .m-check:not(:checked) {
+    border-color: color-mix(in oklab, var(--ink) 60%, var(--bg));
   }
   /* The kit outlines text it takes for unfinished copy, such as "[SATB]".
      Here the words come from the database, so they are never that. */

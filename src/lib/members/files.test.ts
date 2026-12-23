@@ -269,7 +269,7 @@ test("serveFile: 404 when the row or the object is missing", async () => {
   ];
   for (const response of responses) {
     assert.equal(response.status, 404);
-    assert.equal(await response.text(), "We can't find this file.");
+    assert.match(await response.text(), /We can't find this file\./);
     // Left to the gate, which doesn't let it be stored.
     assert.equal(response.headers.get("Cache-Control"), null);
   }

@@ -70,14 +70,16 @@ test("keepPrivate: works when the response's headers can't be changed", () => {
   assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
 });
 
-test("refuse: a plain-text response with the private headers", async () => {
+test("refuse: a page with a way back and the private headers", async () => {
   const response = refuse(503, "Not available.");
   assert.equal(response.status, 503);
   assert.equal(
     response.headers.get("Content-Type"),
-    "text/plain; charset=utf-8",
+    "text/html; charset=utf-8",
   );
   assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
   assert.equal(response.headers.get("Cache-Control"), "private, no-store");
-  assert.equal(await response.text(), "Not available.");
+  const page = await response.text();
+  assert.match(page, /<h1>Not available\.<\/h1>/);
+  assert.match(page, /<a href="\/members">/);
 });

@@ -20,5 +20,7 @@ declare namespace App {
   interface Locals {
     /** Set by src/middleware.ts on every request it allows, and on no other. */
     member?: import("./lib/members/identity").Member;
+    /** Set only for the no-access page: the address that was signed in with. */
+    signedInEmail?: string;
   }
 }

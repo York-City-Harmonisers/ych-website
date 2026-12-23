@@ -40,15 +40,20 @@
 }
 /* These read as text, so they line up with it, and none leads to a new page,
    so they go without the kit's arrow. ".btn" twice outranks the kit. */
-.actions .btn.btn--secondary {
+.actions .btn.btn--secondary,
+.reveal > .btn.btn--secondary {
   padding-inline: 0;
 }
-.actions .btn.btn::after {
+:is(.admin-page, .actions) .btn.btn::after {
   content: none;
 }
-.actions summary {
+:is(.actions, .reveal) summary {
   list-style: none;
 }
-.actions summary::-webkit-details-marker {
+:is(.actions, .reveal) summary::-webkit-details-marker {
   display: none;
+}
+/* A form kept closed, so that what comes after it is within reach. */
+.reveal .form {
+  padding-top: var(--s-5);
 }

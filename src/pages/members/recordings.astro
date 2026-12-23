@@ -17,13 +17,10 @@ const rehearsals = groupFiles(await listFiles(env.DB, "recording"));
   <section class="section section--flow" aria-labelledby="recordings-h">
     <div class="wrap recordings-page">
       <div class="page-head">
-        <a class="back" href="/members">
-          <span aria-hidden="true">←</span> Songs
-        </a>
         <h1 id="recordings-h">Recordings</h1>
         {Astro.locals.member?.isAdmin && (
           <a class="back" href="/members/admin/recordings">
-            Edit recordings
+            Manage recordings
           </a>
         )}
       </div>
