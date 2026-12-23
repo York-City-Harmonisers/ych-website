@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   describeFile,
+  describeFileInGroup,
   formatRehearsal,
   getFile,
   getSong,
@@ -94,10 +95,15 @@ test("listFiles: recordings by rehearsal, newest first", async () => {
   await addFile("undated", "recording", { created: "2026-07-01 12:00:00" });
   await addFile("may-2", "recording", { group: "2026-05-12", position: 2 });
   await addFile("may-1", "recording", { group: "2026-05-12", position: 1 });
+  await addFile("words", "recording", { group: "Spring workshop" });
+  await addFile("no-such-day", "recording", { group: "2026-06-31" });
   assert.deepEqual(ids(await listFiles(db, "recording")), [
     "may-1",
     "may-2",
     "april",
+    // not dates, so after everything dated
+    "words",
+    "no-such-day",
     "undated",
   ]);
 });
@@ -178,11 +184,33 @@ test("describeFile: the part and label, or the file's name", () => {
   assert.equal(describeFile(file({})), "Track 1.mp3");
 });
 
+test("describeFileInGroup: adds the group, so two full mixes differ", () => {
+  const mix = { part: "Full mix" };
+  assert.equal(
+    describeFileInGroup(file({ ...mix, groupName: "A major" })),
+    "Full mix, A major",
+  );
+  assert.equal(
+    describeFileInGroup(file({ ...mix, groupName: "2026-04-28" })),
+    "Full mix, 28 April 2026",
+  );
+  assert.equal(describeFileInGroup(file(mix)), "Full mix");
+});
+
 test("formatRehearsal: a date in words, or anything else as it is", () => {
   assert.equal(formatRehearsal("2026-04-28"), "28 April 2026");
   assert.equal(formatRehearsal("2026-01-01"), "1 January 2026");
-  assert.equal(formatRehearsal("2026-13-45"), "2026-13-45");
-  assert.equal(formatRehearsal("Spring workshop"), "Spring workshop");
+  for (const text of [
+    "2026-13-45",
+    "2026-02-30",
+    "2026-04",
+    "2026",
+    " 2026-04-28",
+    "Spring workshop",
+    "",
+  ]) {
+    assert.equal(formatRehearsal(text), text);
+  }
 });
 
 test("matchesSearch: ignores case, accents, apostrophes and punctuation", () => {

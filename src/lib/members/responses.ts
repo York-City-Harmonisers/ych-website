@@ -13,6 +13,9 @@ export function keepPrivate(
   headers.set("X-Robots-Tag", "noindex");
   if (!isForBrowserOnly(headers.get("Cache-Control")))
     headers.set("Cache-Control", "private, no-store");
+  // Cloudflare's cache would follow these instead.
+  headers.delete("CDN-Cache-Control");
+  headers.delete("Cloudflare-CDN-Cache-Control");
   return new Response(response.body, { status, headers });
 }
 

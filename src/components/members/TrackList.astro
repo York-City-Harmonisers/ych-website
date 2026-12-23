@@ -2,7 +2,11 @@
 // A list of files under a heading: a player and a download link for audio, or
 // a link to open or download anything else.
 import { servedType } from "../../lib/members/files";
-import { describeFile, type LibraryFile } from "../../lib/members/library";
+import {
+  describeFile,
+  describeFileInGroup,
+  type LibraryFile,
+} from "../../lib/members/library";
 
 interface Props {
   /** Must be different for each list on a page. */
@@ -20,6 +24,7 @@ const rows = files.map((file) => {
   const isAudio = inline && contentType.startsWith("audio/");
   return {
     name,
+    nameInGroup: describeFileInGroup(file),
     // What to expect on opening it, unless the name already says.
     type: isAudio || name === file.fileName ? undefined : extension,
     href: `/members/files/${encodeURIComponent(file.id)}`,
@@ -36,14 +41,14 @@ const rows = files.map((file) => {
     </h2>
   )}
   <ul aria-labelledby={id}>
-    {rows.map(({ name, type, href, isAudio, opens }) => (
+    {rows.map(({ name, nameInGroup, type, href, isAudio, opens }) => (
       <li class:list={["file", { "file--audio": isAudio }]}>
         <p class="file__name">
           {name}
           {type && ` (${type})`}
         </p>
         {isAudio && (
-          <audio controls preload="none" src={href} aria-label={name} />
+          <audio controls preload="none" src={href} aria-label={nameInGroup} />
         )}
         <a class="file__action" href={opens ? href : `${href}?download`}>
           {opens ? "Open" : "Download"}

@@ -36,7 +36,9 @@ const selectFiles = `SELECT id, song_id AS songId, kind, part, label,
 
 // Row IDs go up as files are added, so they settle ties.
 const newestFirst = {
-  recording: "group_name DESC, position, rowid",
+  // Anything that isn't a real date goes after everything that is.
+  recording: `coalesce(date(group_name) = group_name, 0) DESC,
+    group_name DESC, position, rowid`,
   document: "created_at DESC, rowid DESC",
 };
 
@@ -107,10 +109,24 @@ export function describeFile(file: LibraryFile): string {
   return [file.part, file.label].filter(Boolean).join(", ") || file.fileName;
 }
 
+/** As describeFile, with its group, such as "Lead, predominant, A major". */
+export function describeFileInGroup(file: LibraryFile): string {
+  const group = file.groupName && formatRehearsal(file.groupName);
+  return [describeFile(file), group].filter(Boolean).join(", ");
+}
+
+/** Whether this is a real day, written in full: "2026-04-28". */
+export function isDate(text: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const date = new Date(`${text}T12:00:00Z`);
+  // "2026-02-30" is either refused or moved on into March.
+  return !Number.isNaN(date.valueOf()) && date.toISOString().startsWith(text);
+}
+
 /** "2026-04-28" as "28 April 2026". Anything but a date is left as it is. */
 export function formatRehearsal(groupName: string): string {
+  if (!isDate(groupName)) return groupName;
   const date = new Date(`${groupName}T12:00:00Z`);
-  if (Number.isNaN(date.valueOf())) return groupName;
   return date.toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
