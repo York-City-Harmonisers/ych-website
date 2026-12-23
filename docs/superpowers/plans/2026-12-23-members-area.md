@@ -488,14 +488,14 @@ Also: `Recordings/<folder containing 28-04-26>/4 Parting Glass.mp3` is a recordi
 
 **Files:**
 
-- Create: `docs/members-area.md`, `src/pages/members/privacy.astro`
+- Create: `docs/members-area.md`, `src/pages/members-privacy.astro` (public, so people can read it before signing in)
 - Modify: `src/components/Header.astro`, `AGENTS.md`, `README.md`, `CONTRIBUTING.md` if needed
 
-- [ ] **Step 1: Write `docs/members-area.md`** in plain English: adding and removing people, adding songs and files, what can't be undone, keeping your own copies of uploads, first admin and lock-out recovery (add to the Access group, then the database command), restoring the database (7 days), the 50-person limit, and who has Cloudflare access.
-- [ ] **Step 2: Write the privacy note**, linked from `MembersLayout`: what is held (name and email address), why (to control access), who provides the service (Cloudflare), that it is deleted when someone leaves, and who to contact. Mark it as a draft in the pull request, for the committee to approve before launch.
-- [ ] **Step 3: Update `AGENTS.md` and `README.md`.** Both say there is no server-side code or database. Describe the gate, `src/lib/members/`, local setup, migrations, and two rules: every on-demand route is gated by `src/middleware.ts`, and nothing private is ever committed.
-- [ ] **Step 4: Add the link** `{ href: "/members", label: "Members" }` to `navLinks`. Check the phone menu, and that the desktop header still fits at 1024 px.
-- [ ] **Step 5: Commit** `Launch members' area` and open pull request 4.
+- [x] **Step 1: Write `docs/members-area.md`** in plain English: adding and removing people, adding songs and files, what can't be undone, keeping your own copies of uploads, first admin and lock-out recovery (add to the Access group, then the database command), restoring the database (7 days), the 50-person limit, and who has Cloudflare access.
+- [x] **Step 2: Write the privacy note**, linked from `MembersLayout`: what is held (name and email address), why (to control access), who provides the service (Cloudflare), how long it is kept (Cloudflare keeps its own record of anyone who has signed in, which can't be deleted), and who to contact. Mark it as a draft in the pull request, for the committee to approve before launch.
+- [x] **Step 3: Update `AGENTS.md` and `README.md`.** Both say there is no server-side code or database. Describe the gate, `src/lib/members/`, local setup, migrations, and two rules: every on-demand route is gated by `src/middleware.ts`, and nothing private is ever committed.
+- [x] **Step 4: Add the link** `{ href: "/members", label: "Members" }` to `navLinks`. Check the phone menu, and that the desktop header still fits at 1024 px.
+- [x] **Step 5: Commit** `Launch members' area` and open pull request 4.
 - [ ] **Step 6: Run the launch checks**, live, before telling members:
   - signed out, stranger, member and admin, each tried on a page, a file, an upload and a form
   - a removed member losing access while signed in

@@ -68,6 +68,7 @@ src/
   pages/            Routes. Each .astro file is a page (file-based routing).
     events/         /events, /events/past, /events/[slug]
     news/           /news, /news/[slug]
+    members/        The members' area, run on the server
   components/       Reusable .astro components (Header, Footer, EventCard, …)
   layouts/          Layout.astro: the page shell (head, header, footer)
   content/
@@ -76,6 +77,7 @@ src/
     news/           One Markdown file per news post
   lib/              Plain TypeScript helpers, with *.test.ts unit tests
   styles/global.css The choir's palette and page rules (the design system is in public/assets/)
+migrations/         The members' area's database tables
 public/             Static files served as-is (images, favicon)
 docs/               Contributor docs, design specs and implementation plans
 .github/            CI workflow, code owners, pull request and issue templates
@@ -84,6 +86,7 @@ docs/               Contributor docs, design specs and implementation plans
 ## Common tasks
 
 - **Add or edit an event or news post:** see [docs/content.md](docs/content.md). No code changes are needed.
+- **Manage people, songs and files in the members' area:** see [docs/members-area.md](docs/members-area.md). It's all done in the browser.
 - **Change a page:** edit the matching file in `src/pages/`.
 - **Change site-wide styles:** change the palette tokens in `src/styles/global.css`; the design system itself is vendored in `public/assets/` and is not edited.
 
