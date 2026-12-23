@@ -106,8 +106,74 @@ test("a failure to read the list back counts as a failed sync", async (t) => {
   );
 });
 
+// The person may have been added a moment ago by a request that was cut short.
+test("adding someone already there syncs the list", async () => {
+  const { db, synced, submit } = await setUp();
+  const before = await listMembers(db);
+  const again = { action: "add", name: "Other", email: "SAM@example.com" };
+  assert.equal(await submit(again), "exists");
+  assert.deepEqual(await listMembers(db), before);
+  assert.deepEqual(synced, [[alex, sam]]);
+});
+
+test("adding someone already there says when the sync fails", async () => {
+  const { submit } = await setUp({ syncWorks: false });
+  const again = { action: "add", name: "Sam", email: sam };
+  assert.equal(await submit(again), "exists-not-synced");
+});
+
+/** Removes Sam, while someone else changes the list during each sync. */
+async function removeDuringOtherChanges(answers: boolean[]) {
+  const { db } = await setUp();
+  const form = new FormData();
+  form.set("action", "remove");
+  form.set("email", sam);
+  const synced: string[][] = [];
+  const code = await applyChange(db, form, async (emails) => {
+    synced.push(emails);
+    const email = `new${synced.length}@example.com`;
+    await addMember(db, { email, name: "New" });
+    return answers[synced.length - 1];
+  });
+  return { code, synced };
+}
+
+test("syncs once more, and only once, if the list changed meanwhile", async () => {
+  const { code, synced } = await removeDuringOtherChanges([true, true]);
+  assert.equal(code, "saved");
+  assert.deepEqual(synced, [[alex], [alex, "new1@example.com"]]);
+});
+
+test("a failed second sync counts as not synced", async () => {
+  const { code, synced } = await removeDuringOtherChanges([true, false]);
+  assert.equal(code, "saved-not-synced");
+  assert.equal(synced.length, 2);
+});
+
+test("a failed first sync isn't followed by another", async () => {
+  const { code, synced } = await removeDuringOtherChanges([false, true]);
+  assert.equal(code, "saved-not-synced");
+  assert.equal(synced.length, 1);
+});
+
+test("a failure to check the list after a sync counts as not synced", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const { db, synced, submit } = await setUp();
+  let reads = 0;
+  const broken: Db = {
+    prepare(sql) {
+      if (sql.includes("ORDER BY") && ++reads === 2) throw new Error("no");
+      return db.prepare(sql);
+    },
+  };
+  assert.equal(
+    await submit({ action: "remove", email: sam }, broken),
+    "saved-not-synced",
+  );
+  assert.equal(synced.length, 1);
+});
+
 const refused: [string, Record<string, string>, string][] = [
-  ["an email already there", { ...bo, email: "SAM@example.com" }, "exists"],
   ["an email that isn't one", { ...bo, email: "nope" }, "invalid"],
   ["no name", { action: "add", email: "bo@example.com" }, "invalid"],
   ["removing the only admin", { action: "remove", email: alex }, "last-admin"],
@@ -154,6 +220,10 @@ const messages = [
   ["added-not-synced", "Saved, but sign-in hasn't been updated."],
   ["last-admin", "This is the only admin. Make someone else an admin first."],
   ["exists", "That email address is already on the list."],
+  [
+    "exists-not-synced",
+    "That email address is already on the list, but sign-in hasn't been updated.",
+  ],
 ] as const;
 
 for (const [code, message] of messages) {

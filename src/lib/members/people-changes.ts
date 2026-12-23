@@ -16,6 +16,8 @@ const messages = {
   "added-not-synced": "Saved, but sign-in hasn't been updated.",
   "last-admin": "This is the only admin. Make someone else an admin first.",
   exists: "That email address is already on the list.",
+  "exists-not-synced":
+    "That email address is already on the list, but sign-in hasn't been updated.",
   invalid: "Not saved. Enter a name and a full email address.",
   "not-found": "That person isn't on the list any more.",
   "unknown-action": "Nothing was changed. Try again.",
@@ -25,7 +27,8 @@ export type ResultCode = keyof typeof messages;
 
 /**
  * Makes the change a form asks for, then syncs the whole list as it now is in
- * the database. Nothing is synced unless the change was made.
+ * the database. A refused change isn't synced, except adding someone who is
+ * already there: the request that added them may have been cut short.
  */
 export async function applyChange(
   db: Db,
@@ -60,9 +63,10 @@ export async function applyChange(
     default:
       return "unknown-action";
   }
-  if (result !== "added" && result !== "done") return result;
+  if (result !== "added" && result !== "done" && result !== "exists")
+    return result;
 
-  const code = result === "added" ? "added" : "saved";
+  const code = result === "done" ? "saved" : result;
   return (await syncList(db, sync)) ? code : `${code}-not-synced`;
 }
 
@@ -70,15 +74,19 @@ async function syncList(
   db: Db,
   sync: (emails: string[]) => Promise<boolean>,
 ): Promise<boolean> {
-  let emails: string[];
+  const readEmails = async () =>
+    (await listMembers(db)).map((member) => member.email);
   try {
-    emails = (await listMembers(db)).map((member) => member.email);
+    const emails = await readEmails();
+    if (!(await sync(emails))) return false;
+    // Another admin's change may have been synced first, then undone by ours.
+    const latest = await readEmails();
+    return latest.join() === emails.join() || (await sync(latest));
   } catch (error) {
     // The change is already saved, so say so and offer to try again.
     console.error("Members list not read back:", errorLabel(error));
     return false;
   }
-  return sync(emails);
 }
 
 /** What to show for a code from the page's address, or null if it isn't ours. */

@@ -1,5 +1,5 @@
 ---
-import { env } from "cloudflare:workers";
+import { env, waitUntil } from "cloudflare:workers";
 import MembersLayout from "../../../layouts/MembersLayout.astro";
 import { syncAccessGroup } from "../../../lib/members/access-group";
 import { listMembers } from "../../../lib/members/people";
@@ -11,16 +11,17 @@ import {
 export const prerender = false;
 
 if (Astro.request.method === "POST") {
-  const code = await applyChange(
-    env.DB,
-    await Astro.request.formData(),
-    (emails) =>
-      syncAccessGroup(emails, {
-        accountId: env.CF_ACCOUNT_ID,
-        groupId: env.ACCESS_GROUP_ID,
-        token: env.CF_ACCESS_TOKEN ?? "",
-      }),
+  const change = applyChange(env.DB, await Astro.request.formData(), (emails) =>
+    syncAccessGroup(emails, {
+      accountId: env.CF_ACCOUNT_ID,
+      groupId: env.ACCESS_GROUP_ID,
+      token: env.CF_ACCESS_TOKEN ?? "",
+    }),
   );
+  // Finishes the sync even if the browser stops waiting. Errors are caught in
+  // this copy only, as they would be logged whole: the gate handles the other.
+  waitUntil(change.catch(() => {}));
+  const code = await change;
   return Astro.redirect(`/members/admin/people?result=${code}`, 303);
 }
 
@@ -202,13 +203,11 @@ const demoteYourselfQuestion =
                   data-ask={person.removeId}
                   hidden
                 >
-                  Remove
-                  <span class="sr-only">{person.name}</span>
+                  Remove <span class="sr-only">{person.name}</span>
                 </button>
                 <details>
                   <summary class="btn btn--secondary btn--sm">
-                    Remove
-                    <span class="sr-only">{person.name}</span>
+                    Remove <span class="sr-only">{person.name}</span>
                   </summary>
                   <form
                     class="confirm stack-4"
@@ -263,6 +262,20 @@ const demoteYourselfQuestion =
       dialog.showModal();
     });
   }
+
+  // A second click would replace the first answer, which may say that sign-in
+  // hasn't been updated. This runs after system.js, which stops invalid forms.
+  let sending = false;
+  document.addEventListener("submit", (event) => {
+    const form = event.target as HTMLFormElement;
+    if (event.defaultPrevented || form.method === "dialog") return;
+    if (sending) event.preventDefault();
+    sending = true;
+  });
+  // The Back button can bring the page back as it was left.
+  window.addEventListener("pageshow", () => {
+    sending = false;
+  });
 
   const copy = document.querySelector<HTMLElement>("#copy");
   if (copy) {
