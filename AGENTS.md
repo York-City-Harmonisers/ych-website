@@ -4,7 +4,7 @@ Instructions for AI coding agents working on this repository. Human contributors
 
 ## Project
 
-Website for York City Harmonisers, an a cappella choir in York, UK. Astro 5, TypeScript (strict), plain CSS, deployed to Cloudflare Workers as static assets. Cloudflare builds and deploys `main` automatically on every merge (so merging is publishing) and again every night at midnight via a cron trigger. No UI framework, no CSS framework. Public pages are static. Only `/members` runs on the server, with a D1 database, behind the gate in `src/middleware.ts`.
+Website for York City Harmonisers, an a cappella choir in York, UK. Astro 5, TypeScript (strict), plain CSS, deployed to Cloudflare Workers as static assets. Cloudflare builds and deploys `main` automatically on every merge (so merging is publishing) and again every night at midnight via a cron trigger. No UI framework, no CSS framework. Public pages are static. Only `/members` runs on the server, with a D1 database and an R2 bucket for its files, behind the gate in `src/middleware.ts`.
 
 ## Commands
 
@@ -29,6 +29,10 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 - `src/content.config.ts` – Zod schemas for the `events` and `news` collections. Content files are in `src/content/events/` and `src/content/news/`.
 - `src/components/` – `.astro` components. `NextRehearsal.astro` computes the next fortnightly rehearsal **in the browser**; `FeaturedEvent.astro` shows the soonest upcoming `featured` event on the homepage.
 - `src/lib/` – pure TypeScript helpers with `*.test.ts` beside them. `events.ts` holds all event date logic (past/upcoming, sorting, formatting); `photos.ts` holds the pixel size of each photograph in `public/` (add a line when you add one).
+- `src/lib/members/` – the members' area: who is signed in, people, songs and files, uploads and storage. Tested against a real SQLite database (`test-db.ts`).
+- `src/components/members/` – its components, such as the uploader, the file lists and the "are you sure" dialog.
+- `migrations/` – the D1 database's tables. Never edit one that has been merged; add another.
+- `scripts/seed-local.sql` – made-up people, songs and files for the local database.
 - `public/assets/` – the design system, copied from the `design-taste-frontend` skill (`system.css`, `system.js`, `layout/`, `motion/`, `ui/`, `moments/`). Treat it as vendored: never edit it; restyle through tokens in `global.css`. It is in `.prettierignore`.
 - `src/styles/global.css` – the choir's palette (`--p-*` tokens: navy ink, logo blue accent, Rethink Sans) and the few page rules the kit leaves to the page (`.section--flow`, `.page-head`, `.prose`, `.cover-image`).
 - `public/` – static assets served from `/`.
@@ -45,7 +49,7 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 - **Times are UK wall-clock time.** Always format dates with `timeZone: "Europe/London"` (use `formatEventDate`/`formatEventTime` from `src/lib/events.ts`). In frontmatter, write ISO 8601 with the UK offset in effect on that date: `+01:00` during BST, `+00:00` during GMT.
 - **Public pages are static.** Anything computed in page frontmatter (e.g. which events are "past") is fixed at build time. Builds happen on every merge to `main` and nightly at midnight, so build-time dates can be up to a day stale. That is fine for day-level logic like past/upcoming events; if something must be current to the hour or minute for the visitor, it needs a client-side `<script>`, like `NextRehearsal.astro`.
 - **Content schema changes** go in `src/content.config.ts`; update `docs/content.md` and any existing content files in the same change.
-- **Members' area:** every page and endpoint under `/members` needs `export const prerender = false`; the build fails without it. `src/middleware.ts` decides who is an admin from the `/members/admin` route pattern, so don't use Astro Actions or server islands (`server:defer`) in members' area code: their routes have other patterns. Use plain forms and endpoints under that prefix. Read the database in the page's frontmatter (between the `---` lines), not in its template or components: the gate can't catch an error thrown there, so its message, which may hold an email address, would be logged. Never put members' files in `public/`: everything there is open to everyone.
+- **Members' area:** every page and endpoint under `/members` needs `export const prerender = false`; the build fails without it. `src/middleware.ts` decides who is an admin from the `/members/admin` route pattern, so don't use Astro Actions or server islands (`server:defer`) in members' area code: their routes have other patterns. Use plain forms and endpoints under that prefix. Read the database in the page's frontmatter (between the `---` lines), not in its template or components: the gate can't catch an error thrown there, so its message, which may hold an email address, would be logged. Never put members' files in `public/`: everything there is open to everyone. Never add HTML or SVG to `inlineTypes` in `src/lib/members/files.ts`: a file opened in the browser could then run scripts as the member. Anything that adds files must take their type from `fileTypeFor`, never from the browser or the file.
 - **New pages** use `src/layouts/Layout.astro` with a `title` and `description`. If a page belongs in the main navigation, add it to `navLinks` in `src/components/Header.astro`.
 - **Accessibility:** meaningful `alt` text on content images (`alt=""` for decorative ones), `aria-hidden` on decorative SVGs, semantic elements (`<time datetime>`, headings in order).
 - **British English** in user-facing text ("organise", "colour", "programme").

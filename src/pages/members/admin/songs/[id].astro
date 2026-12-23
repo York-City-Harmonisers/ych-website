@@ -1,0 +1,147 @@
+---
+import { env, waitUntil } from "cloudflare:workers";
+import Ask from "../../../../components/members/Ask.astro";
+import AskDialog from "../../../../components/members/AskDialog.astro";
+import FileManager from "../../../../components/members/FileManager.astro";
+import Outcome from "../../../../components/members/Outcome.astro";
+import SongFields from "../../../../components/members/SongFields.astro";
+import Uploader from "../../../../components/members/Uploader.astro";
+import MembersLayout from "../../../../layouts/MembersLayout.astro";
+import {
+  getSong,
+  listSuggestions,
+  songFileLists,
+} from "../../../../lib/members/library";
+import {
+  applyLibraryChange,
+  deleteSongQuestion,
+  findLibraryResult,
+  resultAddress,
+} from "../../../../lib/members/library-changes";
+import "../../../../styles/members-admin.css";
+
+export const prerender = false;
+
+const allSongs = "/members/admin/songs";
+const id = Astro.params.id!;
+const page = `${allSongs}/${encodeURIComponent(id)}`;
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const change = applyLibraryChange(env.DB, env.FILES, form);
+  // Finishes even if the browser stops waiting. The gate handles any error.
+  waitUntil(change.catch(() => {}));
+  const result = await change;
+  const next = result.songDeleted ? allSongs : page;
+  return Astro.redirect(resultAddress(next, result), 303);
+}
+
+const found = await getSong(env.DB, id);
+if (!found) Astro.response.status = 404;
+const song = found?.song;
+const files = found?.files ?? [];
+const result = findLibraryResult(Astro.url.searchParams, files);
+const suggestions = Object.entries(await listSuggestions(env.DB));
+---
+
+<MembersLayout title={song ? `Edit ${song.title}` : "Song not found"}>
+  <section class="section section--flow" aria-labelledby="song-h">
+    <div class="wrap admin-page">
+      <div class="page-head">
+        <a class="back" href={allSongs}>
+          <span aria-hidden="true">←</span> Manage songs
+        </a>
+        <h1 id="song-h">{song?.title ?? "Song not found"}</h1>
+        {song ? (
+          <a class="back" href={`/members/songs/${encodeURIComponent(id)}`}>
+            See it as members do
+          </a>
+        ) : (
+          <p class="meta">
+            This song isn't in the library. It may have been removed.
+          </p>
+        )}
+      </div>
+
+      {result && !result.fileId && <Outcome message={result.message} />}
+
+      {song && (
+        <>
+          <div class="stack-5">
+            <h2 class="t-h3">Upload files</h2>
+            <p class="hint">
+              Part is who sings it, such as Lead or Full mix. Label is the kind
+              of track, such as predominant or missing. Group keeps a set of
+              files together, such as one key. All three are optional.
+            </p>
+            <Uploader kind="song" songId={song.id} page={page} />
+          </div>
+
+          <div class="stack-6">
+            <h2 class="t-h3">
+              {files.length === 1 ? "1 file" : `${files.length} files`}
+            </h2>
+            <FileManager
+              kind="song"
+              action={page}
+              lists={songFileLists(files)}
+              result={result}
+            />
+          </div>
+
+          <div class="stack-5">
+            <h2 class="t-h3">Song details</h2>
+            <form class="form" method="post" action={page}>
+              <input type="hidden" name="action" value="save-song" />
+              <input type="hidden" name="song" value={song.id} />
+              <SongFields song={song} />
+              <div class="btn-row">
+                <button class="btn btn--primary" type="submit">
+                  Save song
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="stack-4">
+            <h2 class="t-h3">Delete this song</h2>
+            <p class="hint">
+              To retire a song but keep its files, untick “Current song”
+              instead.
+            </p>
+            <div class="actions">
+              <Ask
+                id="delete-song"
+                label="Delete song"
+                about={song.title}
+                question={deleteSongQuestion(song.title, files.length)}
+                yes="Delete song"
+                action={page}
+                fields={{
+                  action: "delete-song",
+                  song: song.id,
+                  // so that a file added since isn't deleted unseen
+                  files: files.map((file) => file.id).join(),
+                }}
+              />
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+
+  {suggestions.map(([name, texts]) => (
+    <datalist id={name}>
+      {texts.map((text) => (
+        <option value={text} />
+      ))}
+    </datalist>
+  ))}
+  <AskDialog />
+</MembersLayout>
+
+<style>
+  .hint {
+    max-width: 62ch;
+  }
+</style>

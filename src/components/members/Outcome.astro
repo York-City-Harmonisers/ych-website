@@ -1,0 +1,22 @@
+---
+// What happened to the change just made: at the top of an admin page, or beside
+// what was changed. The page opens here, and screen readers read it out.
+interface Props {
+  message: string | null;
+}
+
+const { message } = Astro.props;
+---
+
+{message && (
+  <div class="outcome" role="status" tabindex="-1" autofocus>
+    <p class="t-card">{message}</p>
+  </div>
+)}
+
+<style>
+  .outcome {
+    /* clears the fixed header */
+    scroll-margin-block: calc(var(--nav) + var(--s-5));
+  }
+</style>

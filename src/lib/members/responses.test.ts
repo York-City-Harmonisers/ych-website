@@ -10,12 +10,46 @@ test("keepPrivate: adds noindex and no-store", async () => {
   assert.equal(await response.text(), "hello");
 });
 
-test("keepPrivate: leaves a route's own Cache-Control alone", () => {
+test("keepPrivate: leaves a route's own private Cache-Control alone", () => {
   const response = keepPrivate(
     new Response(null, { headers: { "Cache-Control": "private" } }),
   );
   assert.equal(response.headers.get("Cache-Control"), "private");
   assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
+});
+
+test("keepPrivate: lets a route's files be kept by the browser only", () => {
+  const cacheControl = (value: string) =>
+    keepPrivate(
+      new Response(null, { headers: { "Cache-Control": value } }),
+    ).headers.get("Cache-Control");
+  assert.equal(cacheControl("private, max-age=3600"), "private, max-age=3600");
+  for (const value of [
+    "public, max-age=3600",
+    "max-age=3600",
+    "",
+    "private, public",
+    "private, s-maxage=3600",
+    'private="set-cookie", max-age=3600',
+    "not-private",
+  ]) {
+    assert.equal(cacheControl(value), "private, no-store", value);
+  }
+});
+
+test("keepPrivate: removes the headers that only Cloudflare's cache reads", () => {
+  const { headers } = keepPrivate(
+    new Response(null, {
+      headers: {
+        "Cache-Control": "private, max-age=3600",
+        "CDN-Cache-Control": "public, max-age=3600",
+        "Cloudflare-CDN-Cache-Control": "max-age=3600",
+      },
+    }),
+  );
+  assert.equal(headers.get("CDN-Cache-Control"), null);
+  assert.equal(headers.get("Cloudflare-CDN-Cache-Control"), null);
+  assert.equal(headers.get("Cache-Control"), "private, max-age=3600");
 });
 
 test("keepPrivate: can change the status, keeping other headers", () => {

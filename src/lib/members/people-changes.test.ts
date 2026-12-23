@@ -90,6 +90,7 @@ test("a failure to read the list back counts as a failed sync", async (t) => {
   const log = t.mock.method(console, "error", () => {});
   const { db, synced, submit } = await setUp();
   const broken: Db = {
+    ...db,
     prepare(sql) {
       if (sql.includes("ORDER BY")) throw new Error(`no ${sam}`);
       return db.prepare(sql);
@@ -161,6 +162,7 @@ test("a failure to check the list after a sync counts as not synced", async (t) 
   const { db, synced, submit } = await setUp();
   let reads = 0;
   const broken: Db = {
+    ...db,
     prepare(sql) {
       if (sql.includes("ORDER BY") && ++reads === 2) throw new Error("no");
       return db.prepare(sql);

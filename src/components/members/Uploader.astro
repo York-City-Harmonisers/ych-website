@@ -1,0 +1,391 @@
+---
+// Uploads files two at a time, each in its own request, after asking for their
+// details. A file that fails can be tried again without the others stopping.
+import { acceptedTypes } from "../../lib/members/files";
+import FileFields from "./FileFields.astro";
+
+interface Props {
+  kind: "song" | "recording" | "document";
+  songId?: string;
+  /** The page's own address, which shows the files once they are uploaded. */
+  page: string;
+}
+
+const { kind, songId, page } = Astro.props;
+const groupName = { song: "group", recording: "date", document: undefined }[
+  kind
+];
+---
+
+<noscript>
+  <p>Uploading files needs JavaScript. Turn it on, then reload this page.</p>
+</noscript>
+<div class="stack-5" id="uploader" data-song={songId} hidden>
+  <label class="field picker">
+    Choose one or more files, up to 95 MB each
+    <input type="file" id="picker" multiple accept={acceptedTypes.join()} />
+  </label>
+  <ul id="uploads" aria-label="Files to upload"></ul>
+  <p id="upload-summary" role="status" tabindex="-1"></p>
+  <p class="actions" id="upload-end">
+    <button class="btn btn--primary" type="button" id="upload" hidden></button>
+    <a class="back" id="see-list" href={page} hidden></a>
+  </p>
+  <template id="upload-row">
+    <li class="upload stack-4" tabindex="-1">
+      <p class="upload__name" data-file-name></p>
+      <fieldset class="form" data-fields>
+        <FileFields kind={kind} />
+      </fieldset>
+      <div class="upload__state actions">
+        <progress max="100" value="0" data-progress hidden></progress>
+        <p data-state></p>
+        <button
+          class="btn btn--secondary btn--sm"
+          type="button"
+          data-again
+          hidden
+        >
+          Try again <span class="sr-only" data-file-name></span>
+        </button>
+        <button
+          class="btn btn--secondary btn--sm"
+          type="button"
+          data-cancel
+          hidden
+        >
+          Cancel <span class="sr-only" data-file-name></span>
+        </button>
+        {groupName && (
+          <button
+            class="btn btn--secondary btn--sm"
+            type="button"
+            data-for-all
+            hidden
+          >
+            Use this {groupName} for all <span class="sr-only" data-file-name />
+          </button>
+        )}
+        <button class="btn btn--secondary btn--sm" type="button" data-remove>
+          Remove <span class="sr-only" data-file-name></span>
+        </button>
+      </div>
+    </li>
+  </template>
+</div>
+
+<script>
+  import {
+    describeUploadProblem,
+    findFileProblem,
+    isAudio,
+    readUploadAnswer,
+  } from "../../lib/members/files";
+
+  // The menu for a file's kind is one too, as far as this script goes: the
+  // Cloudflare types that this project loads don't allow for HTMLSelectElement.
+  type Field = HTMLInputElement;
+  interface Upload {
+    file: File;
+    row: HTMLElement;
+    /** "refused" can't be uploaded, however often it is tried. */
+    state: "ready" | "waiting" | "sending" | "saved" | "failed" | "refused";
+    /** Its place among all the files chosen on this visit to the page. */
+    order: number;
+    cancel?: () => void;
+  }
+
+  const atOnce = 2;
+  /** How long an upload may go without sending anything. */
+  const stalledAfter = 60_000;
+  /** How long our server may take to save a file once it has all been sent. */
+  const saveWithin = 5 * 60_000;
+  // Lets the server keep the files in the order they were chosen.
+  const batch = crypto.randomUUID();
+  let chosenSoFar = 0;
+  const uploader = document.querySelector<HTMLElement>("#uploader")!;
+  const find = <T extends HTMLElement>(selector: string) =>
+    uploader.querySelector<T>(selector)!;
+  const picker = find<HTMLInputElement>("#picker");
+  const list = find("#uploads");
+  const summary = find("#upload-summary");
+  const uploadButton = find("#upload");
+  const seeList = find<HTMLAnchorElement>("#see-list");
+  const template = find<HTMLTemplateElement>("#upload-row");
+
+  let uploads: Upload[] = [];
+  const having = (...states: Upload["state"][]) =>
+    uploads.filter(({ state }) => states.includes(state));
+  const files = (count: number) => (count === 1 ? "1 file" : `${count} files`);
+  const fieldsOf = ({ row }: Upload) => [
+    ...row.querySelectorAll<Field>("[name]"),
+  ];
+  const groupOf = ({ row }: Upload) => row.querySelector<Field>("[name=group]");
+
+  function setState(upload: Upload, state: Upload["state"], text: string) {
+    upload.state = state;
+    const focused = document.activeElement as HTMLElement | null;
+    const part = <T extends HTMLElement>(name: string) =>
+      upload.row.querySelector<T>(`[data-${name}]`)!;
+    const canEdit = state === "ready" || state === "failed";
+    part("state").textContent = text;
+    part<HTMLFieldSetElement>("fields").disabled = !canEdit;
+    part("fields").hidden = state === "saved" || state === "refused";
+    part("progress").hidden = state !== "sending";
+    part("again").hidden = state !== "failed";
+    part("cancel").hidden = state !== "sending";
+    part("remove").hidden = !canEdit && state !== "refused";
+    keepFocus(upload, focused);
+  }
+
+  /** Moves to the file itself if what had the focus in it is now hidden. */
+  function keepFocus({ row }: Upload, focused: HTMLElement | null) {
+    if (focused && row.contains(focused) && !focused.offsetParent) row.focus();
+  }
+
+  /** Shows the buttons that apply to the files as they now are. */
+  function refresh() {
+    const ready = having("ready").length;
+    uploadButton.hidden = ready === 0;
+    uploadButton.textContent = `Upload ${files(ready)}`;
+
+    const editable = having("ready", "failed");
+    for (const upload of uploads) {
+      const forAll = upload.row.querySelector<HTMLElement>("[data-for-all]");
+      if (forAll)
+        forAll.hidden = editable.length < 2 || !editable.includes(upload);
+    }
+
+    const busy = having("waiting", "sending").length > 0;
+    seeList.hidden = busy || having("saved").length === 0;
+    // Leaving would lose the files still here, so it opens beside them.
+    const losesFiles = having("ready", "failed", "refused").length > 0;
+    seeList.target = losesFiles ? "_blank" : "";
+    seeList.textContent = losesFiles
+      ? "See the updated list (opens in a new tab)"
+      : "See the updated list";
+  }
+
+  /** Read out by screen readers, so only called when there is news. */
+  function announce() {
+    const busy = having("waiting", "sending").length;
+    const saved = having("saved").length;
+    const failed = having("failed").length;
+    const refused = having("refused").length;
+    summary.textContent = [
+      busy > 0 && `Uploading ${files(busy)}.`,
+      busy === 0 && saved > 0 && `${files(saved)} uploaded.`,
+      failed > 0 && `${files(failed)} didn't upload.`,
+      refused > 0 && `${files(refused)} can't be uploaded.`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  function add(file: File) {
+    const content = template.content.cloneNode(true) as DocumentFragment;
+    const row = content.querySelector<HTMLElement>("li")!;
+    const upload: Upload = {
+      file,
+      row,
+      state: "ready",
+      order: chosenSoFar++,
+    };
+    for (const name of row.querySelectorAll("[data-file-name]")) {
+      name.textContent = file.name;
+    }
+    const kind = row.querySelector<Field>("select[name=kind]");
+    if (kind) kind.value = isAudio(file.name) ? "track" : "score";
+
+    row.querySelector("[data-for-all]")?.addEventListener("click", () => {
+      for (const other of having("ready", "failed")) {
+        const group = groupOf(other)!;
+        group.value = groupOf(upload)!.value;
+        checkField(group);
+      }
+      summary.textContent = "Copied to all the files.";
+    });
+    row.querySelector("[data-again]")!.addEventListener("click", () => {
+      if (!check([upload])) return;
+      row.focus();
+      start([upload]);
+    });
+    row.querySelector("[data-cancel]")!.addEventListener("click", () => {
+      upload.cancel?.();
+    });
+    row.querySelector("[data-remove]")!.addEventListener("click", () => {
+      const next = row.nextElementSibling ?? row.previousElementSibling;
+      uploads = uploads.filter((other) => other !== upload);
+      row.remove();
+      ((next as HTMLElement | null) ?? picker).focus();
+      refresh();
+      announce();
+    });
+
+    const problem = findFileProblem(file.name, file.size);
+    if (problem)
+      setState(upload, "refused", describeUploadProblem(problem, file.name));
+    else setState(upload, "ready", "");
+    uploads.push(upload);
+    list.appendChild(row);
+  }
+
+  function checkField(field: Field): boolean {
+    const isValid = field.checkValidity();
+    const label = field.closest(".field")!;
+    let error = label.querySelector<HTMLElement>(".field__error");
+    if (!isValid && !error) {
+      error = document.createElement("span");
+      error.className = "field__error";
+      label.appendChild(error);
+    }
+    if (error) {
+      error.hidden = isValid;
+      error.textContent = field.dataset.error ?? field.validationMessage;
+    }
+    if (isValid) field.removeAttribute("aria-invalid");
+    else field.setAttribute("aria-invalid", "true");
+    return isValid;
+  }
+
+  /** Marks what is missing, and goes to the first of it. */
+  function check(chosen: Upload[]): boolean {
+    const wrong = chosen
+      .flatMap(fieldsOf)
+      .filter((field) => field.willValidate && !checkField(field));
+    wrong[0]?.focus();
+    return wrong.length === 0;
+  }
+
+  function start(chosen: Upload[]) {
+    for (const upload of chosen) setState(upload, "waiting", "Waiting");
+    sendNext();
+    refresh();
+    announce();
+  }
+
+  function sendNext() {
+    const free = atOnce - having("sending").length;
+    having("waiting").slice(0, free).forEach(send);
+  }
+
+  function send(upload: Upload) {
+    const { file, row, order } = upload;
+    const details = new URLSearchParams({
+      name: file.name,
+      batch,
+      order: String(order),
+    });
+    if (uploader.dataset.song) details.set("song", uploader.dataset.song);
+    for (const { name, value } of fieldsOf(upload)) details.set(name, value);
+
+    const bar = row.querySelector<HTMLProgressElement>("[data-progress]")!;
+    const state = row.querySelector("[data-state]")!;
+    bar.value = 0;
+    bar.setAttribute("aria-label", file.name);
+    setState(upload, "sending", "0%");
+
+    // fetch can't say how much has been sent.
+    const request = new XMLHttpRequest();
+    request.open("PUT", `/members/admin/files?${details}`);
+    request.setRequestHeader("Content-Type", "application/octet-stream");
+    upload.cancel = () => request.abort();
+    let timer: number;
+    const abortAfter = (time: number) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(upload.cancel!, time);
+    };
+    request.upload.addEventListener("progress", ({ loaded, total }) => {
+      abortAfter(stalledAfter);
+      bar.value = total ? Math.floor((loaded / total) * 100) : 0;
+      state.textContent = bar.value < 100 ? `${bar.value}%` : "Finishing";
+    });
+    request.upload.addEventListener("load", () => {
+      abortAfter(saveWithin);
+      // It may be saved by now, so cancelling would only seem to work.
+      const cancel = row.querySelector<HTMLElement>("[data-cancel]")!;
+      const focused = document.activeElement as HTMLElement | null;
+      cancel.hidden = true;
+      keepFocus(upload, focused);
+    });
+    // Comes after success and failure alike. The status is 0 if nothing came
+    // back, or if it came from another site, such as the one for signing in.
+    request.addEventListener("loadend", () => {
+      window.clearTimeout(timer);
+      const answer = readUploadAnswer(request.status, request.responseText);
+      if (answer === "saved") setState(upload, "saved", "Uploaded");
+      else setState(upload, "failed", describeUploadProblem(answer, file.name));
+      sendNext();
+      refresh();
+      if (answer !== "saved" || having("sending").length === 0) announce();
+    });
+    abortAfter(stalledAfter);
+    request.send(file);
+  }
+
+  picker.addEventListener("change", () => {
+    for (const file of picker.files ?? []) add(file);
+    // Lets the same file be chosen again after it is removed.
+    picker.value = "";
+    refresh();
+    announce();
+  });
+  // A box that was marked as wrong clears once it is put right.
+  list.addEventListener("input", ({ target }) => {
+    const field = target as Field;
+    if (field.hasAttribute("aria-invalid")) checkField(field);
+  });
+  uploadButton.addEventListener("click", () => {
+    const ready = having("ready");
+    if (!check(ready)) return;
+    // The button is about to go, so this keeps the reader's place.
+    summary.focus();
+    start(ready);
+  });
+  window.addEventListener("beforeunload", (event) => {
+    if (having("ready", "waiting", "sending", "failed").length === 0) return;
+    event.preventDefault();
+    // For AskDialog.astro, which stops forms being sent twice.
+    document.dispatchEvent(new Event("leave-warning"));
+  });
+  uploader.hidden = false;
+</script>
+
+<style>
+  .picker {
+    max-width: 760px;
+  }
+  .picker input {
+    height: auto;
+    padding-block: var(--s-3);
+  }
+  .upload {
+    max-width: 760px;
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .upload__name {
+    font-weight: 500;
+  }
+  fieldset {
+    min-width: 0;
+    margin-inline: 0;
+    padding: 0;
+    border: 0;
+  }
+  .upload__state {
+    align-items: center;
+    min-height: 44px;
+  }
+  progress {
+    flex: 1 1 160px;
+    max-width: 320px;
+    accent-color: var(--action);
+  }
+  #upload-summary:empty,
+  #uploads:empty,
+  #upload-end:not(:has(> :not([hidden]))),
+  [data-state]:empty {
+    display: none;
+  }
+</style>

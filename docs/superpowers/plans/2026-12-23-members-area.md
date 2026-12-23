@@ -84,7 +84,7 @@ No code. Record the values marked → for later tasks; they are identifiers, not
 - [x] **Step 5:** Create an Access group named `Members` containing only your own email → group ID.
 - [x] **Step 6:** Create a self-hosted application with two destinations, `yorkcityharmonisers.com/members` and `yorkcityharmonisers.com/members/*`. Allow only the `Members` group, with One-time PIN as the only login method and a session of one month → application audience (AUD) tag.
 - [x] **Step 7:** Set seat expiry to one month (Zero Trust > Settings > Admin controls).
-- [ ] **Step 8:** Create an API token with only "Access: Organizations, Identity Providers, and Groups Write" on this account. Keep it for Task 6.
+- [x] **Step 8:** Create an API token with only "Access: Organizations, Identity Providers, and Groups Write" on this account. Keep it for Task 6.
 - [x] **Step 9:** Give the Workers Builds token D1 edit permission, which the default one lacks. Leave the deploy command alone until Task 5.
 - [x] **Step 10:** Confirm that preview builds are off (Settings > Build > Branch control), and that the build command is `npm run build`, as that runs the safety checks. Confirm too that the build uses the Node version in `.nvmrc` (shown at the top of a build log). It needs 22.18 or later to run the checks; if it's older, set `NODE_VERSION` in the build variables.
 
@@ -308,7 +308,7 @@ npx wrangler d1 execute ych-members --remote --command "INSERT INTO members (ema
 - Consumes: `listMembers`, `addMember`, `removeMember`, `setAdmin`.
 - Produces: `syncAccessGroup(emails: string[], config: { accountId: string; groupId: string; token: string }, fetcher?: typeof fetch): Promise<boolean>`
 
-- [ ] **Step 1: Write the failing tests** with a fake `fetcher`:
+- [x] **Step 1: Write the failing tests** with a fake `fetcher`:
   - sends `PUT https://api.cloudflare.com/client/v4/accounts/acc/access/groups/grp` with a bearer token and exactly this body:
 
 ```ts
@@ -320,20 +320,20 @@ npx wrangler d1 execute ych-members --remote --command "INSERT INTO members (ema
 
 - returns `false`, without throwing, for a 500, for `{ success: false }` and for a network error
 - returns `false` and makes no request for an empty list
-- [ ] **Step 2: Run** `npm test` → FAIL. **Implement**, with a 10-second timeout. **Run** again → PASS.
-- [ ] **Step 3: Build the page.** Forms post back to the same page with `action` set to `add`, `remove`, `make-admin`, `remove-admin` or `sync`. Write to the database first, then sync the whole list, then redirect (303) with a result code in the query string, never an email address.
+- [x] **Step 2: Run** `npm test` → FAIL. **Implement**, with a 10-second timeout. **Run** again → PASS.
+- [x] **Step 3: Build the page.** Forms post back to the same page with `action` set to `add`, `remove`, `make-admin`, `remove-admin` or `sync`. Write to the database first, then sync the whole list, then redirect (303) with a result code in the query string, never an email address.
   - Removing asks for confirmation with a `<dialog>`: "Remove Sam? They'll lose access straight away."
   - Messages: "Saved." / "Saved, but sign-in hasn't been updated." with a "Try again" button / "This is the only admin. Make someone else an admin first." / "That email address is already on the list."
   - After adding someone, show copyable text: "You can now use the York City Harmonisers members' area: https://yorkcityharmonisers.com/members. Enter this email address and we'll send you a code to sign in."
   - Above 45 members, show "Sign-in is free for up to 50 people."
-- [ ] **Step 4: Check locally** as admin with no API token set: every action saves and shows the "hasn't been updated" message. As a member, `/members/admin/people` → 403.
-- [ ] **Step 5 (Peter): Store the API token.**
+- [x] **Step 4: Check locally** as admin with no API token set: every action saves and shows the "hasn't been updated" message. As a member, `/members/admin/people` → 403.
+- [x] **Step 5 (Peter): Store the API token.**
 
 ```bash
 npx wrangler secret put CF_ACCESS_TOKEN --name ych-website
 ```
 
-- [ ] **Step 6: Commit** `Add people management`, open pull request 2, and after merging check live that adding a person lets them sign in, and removing them blocks their next click while they are still signed in.
+- [x] **Step 6: Commit** `Add people management`, open pull request 2, and after merging check live that adding a person lets them sign in, and removing them blocks their next click while they are still signed in.
 
 ---
 
@@ -472,6 +472,12 @@ Also: `Recordings/<folder containing 28-04-26>/4 Parting Glass.mp3` is a recordi
 - [ ] **Step 3: Write the script** with two commands:
   - `node scripts/import-drive.ts list <folder>` writes `import/files.tsv` (path, kind, song, current, part, label, group, position, file ID, R2 key) and prints totals. It changes nothing else.
   - `node scripts/import-drive.ts upload <folder> [--remote]` reads the corrected list, uploads with `wrangler r2 object put`, four at a time, then adds the database rows with one `wrangler d1 execute --file` using `INSERT OR IGNORE`. IDs come from the list, so running it again after a failure is safe. Without `--remote` it uses local storage.
+  - Rules for both commands, each with a test where it is code:
+    - The content type comes only from `fileTypeFor`, for the database row and the stored file. Test that every row's type comes out of `servedType` unchanged.
+    - Song and file IDs are stable and look like UUIDs, for example made from a hash of the path, so that a second run adds nothing twice. Before uploading, stop and list any song in the database that has the same title but another ID, as it was added by hand.
+    - A recording's group is a real date, written `2026-04-28`. Refuse any that isn't.
+    - Title, part, label and group are within the edit forms' limits (`maxLengths` in `library.ts`). Refuse longer ones rather than cutting them short.
+    - Files are listed in the order they should appear, including the order of the groups, and `position` follows the list. The first file of each group decides where the group goes.
 - [ ] **Step 4: Check locally** with a small made-up folder, running `upload` twice: no duplicates.
 - [ ] **Step 5: Commit** `Add Drive import script`. Check with `git status` that nothing under `import/` is staged.
 - [ ] **Step 6 (Peter): Run it.** Download the folder from Drive, run `list`, and compare with the expected 174 files (146 tracks, 16 scores, 11 recordings, 1 document). Have the music team correct `import/files.tsv` in a spreadsheet, try it locally, then run `upload` with `--remote`.

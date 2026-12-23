@@ -28,3 +28,24 @@ test("the database refuses a missing primary key", async () => {
     );
   }
 });
+
+test("a batch happens in full or not at all, as in D1", async () => {
+  const db = createTestDb();
+  const add = (email: string) =>
+    db
+      .prepare(
+        "INSERT INTO members (email, name) VALUES (?, 'Sam') RETURNING email",
+      )
+      .bind(email);
+  const count = async () =>
+    (await db.prepare("SELECT * FROM members").all()).results.length;
+  assert.deepEqual(
+    await db.batch([add("a@example.com"), add("b@example.com")]),
+    [
+      { results: [{ email: "a@example.com" }] },
+      { results: [{ email: "b@example.com" }] },
+    ],
+  );
+  await assert.rejects(db.batch([add("c@example.com"), add("a@example.com")]));
+  assert.equal(await count(), 2);
+});

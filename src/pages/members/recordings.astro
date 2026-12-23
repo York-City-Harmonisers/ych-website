@@ -1,0 +1,50 @@
+---
+import { env } from "cloudflare:workers";
+import TrackList from "../../components/members/TrackList.astro";
+import MembersLayout from "../../layouts/MembersLayout.astro";
+import {
+  formatRehearsal,
+  groupFiles,
+  listFiles,
+} from "../../lib/members/library";
+
+export const prerender = false;
+
+const rehearsals = groupFiles(await listFiles(env.DB, "recording"));
+---
+
+<MembersLayout title="Recordings">
+  <section class="section section--flow" aria-labelledby="recordings-h">
+    <div class="wrap recordings-page">
+      <div class="page-head">
+        <a class="back" href="/members">
+          <span aria-hidden="true">←</span> Songs
+        </a>
+        <h1 id="recordings-h">Recordings</h1>
+        {Astro.locals.member?.isAdmin && (
+          <a class="back" href="/members/admin/recordings">
+            Edit recordings
+          </a>
+        )}
+      </div>
+
+      {rehearsals.length === 0 && <p class="empty">No recordings yet.</p>}
+      {rehearsals.map(({ name, files }, index) => (
+        <TrackList
+          id={`rehearsal-${index}`}
+          heading={name ? formatRehearsal(name) : "Other recordings"}
+          files={files}
+        />
+      ))}
+    </div>
+  </section>
+</MembersLayout>
+
+<style>
+  .recordings-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-7);
+    overflow-wrap: anywhere;
+  }
+</style>

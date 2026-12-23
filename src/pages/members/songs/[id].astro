@@ -1,0 +1,63 @@
+---
+import { env } from "cloudflare:workers";
+import TrackList from "../../../components/members/TrackList.astro";
+import MembersLayout from "../../../layouts/MembersLayout.astro";
+import { getSong, songFileLists } from "../../../lib/members/library";
+
+export const prerender = false;
+
+const found = await getSong(env.DB, Astro.params.id!);
+if (!found) Astro.response.status = 404;
+
+const song = found?.song;
+const files = found?.files ?? [];
+const lists = songFileLists(files);
+---
+
+<MembersLayout title={song?.title ?? "Song not found"}>
+  <section class="section section--flow" aria-labelledby="song-h">
+    <div class="wrap song-page">
+      <div class="page-head">
+        <a class="back" href="/members">
+          <span aria-hidden="true">←</span> Songs
+        </a>
+        <h1 id="song-h">{song?.title ?? "Song not found"}</h1>
+        {!song && (
+          <p class="meta">
+            This song isn't in the library. It may have been removed.
+          </p>
+        )}
+        {song?.credit && <p class="meta">{song.credit}</p>}
+        {song?.notes && <p class="notes">{song.notes}</p>}
+        {song && Astro.locals.member?.isAdmin && (
+          <a
+            class="back"
+            href={`/members/admin/songs/${encodeURIComponent(song.id)}`}
+          >
+            Edit song
+          </a>
+        )}
+      </div>
+
+      {song && files.length === 0 && (
+        <p class="empty">There are no files for this song yet.</p>
+      )}
+      {lists.map((list) => (
+        <TrackList {...list} />
+      ))}
+    </div>
+  </section>
+</MembersLayout>
+
+<style>
+  .song-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-7);
+    overflow-wrap: anywhere;
+  }
+  .notes {
+    max-width: 62ch;
+    white-space: pre-line;
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+// A button that asks before it does something. Without JavaScript it opens the
+// question under itself; with it, the question is asked in the page's
+// <AskDialog />, which sends this same form. Goes inside ".actions".
+interface Props {
+  /** Must be different for each one on a page. */
+  id: string;
+  label: string;
+  /** Who or what it is about, read out after the label but not shown. */
+  about: string;
+  question: string;
+  /** The button that goes ahead. */
+  yes: string;
+  action: string;
+  /** Sent with the form. */
+  fields: Record<string, string>;
+}
+
+const { id, label, about, question, yes, action, fields } = Astro.props;
+---
+
+<button class="btn btn--secondary btn--sm" type="button" data-ask={id} hidden>
+  {label} <span class="sr-only">{about}</span>
+</button>
+<details>
+  <summary class="btn btn--secondary btn--sm">
+    {label} <span class="sr-only">{about}</span>
+  </summary>
+  <form class="confirm stack-4" id={id} method="post" action={action}>
+    {Object.entries(fields).map(([name, value]) => (
+      <input type="hidden" name={name} value={value} />
+    ))}
+    <p>{question}</p>
+    <button class="btn btn--primary btn--sm" type="submit">
+      {yes}
+    </button>
+  </form>
+</details>
+
+<style>
+  .confirm {
+    max-width: 320px;
+    padding-block: var(--s-3);
+  }
+</style>
