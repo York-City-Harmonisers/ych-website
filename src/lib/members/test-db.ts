@@ -9,23 +9,33 @@ export function createTestDb(): Db {
   const sqlite = new DatabaseSync(":memory:", {
     enableForeignKeyConstraints: true,
   });
-  for (const file of readdirSync(migrations).sort()) {
+  const files = readdirSync(migrations).filter((file) => file.endsWith(".sql"));
+  for (const file of files.sort()) {
     sqlite.exec(readFileSync(new URL(file, migrations), "utf8"));
   }
 
   function statement(sql: string, values: SQLInputValue[]): DbStatement {
+    // D1 rejects a wrong number of values, where node:sqlite would use NULL.
+    // This counts every "?", so don't put one in a string or a comment.
+    function prepared() {
+      if (values.length !== sql.split("?").length - 1) {
+        throw new Error("Wrong number of parameter bindings for SQL query.");
+      }
+      return sqlite.prepare(sql);
+    }
+
     return {
       bind: (...bound) => statement(sql, bound as SQLInputValue[]),
       async first<T>() {
-        const row = sqlite.prepare(sql).get(...values);
+        const row = prepared().get(...values);
         return row ? ({ ...row } as T) : null;
       },
       async all<T>() {
-        const rows = sqlite.prepare(sql).all(...values);
+        const rows = prepared().all(...values);
         return { results: rows.map((row) => ({ ...row }) as T) };
       },
       async run() {
-        const { changes } = sqlite.prepare(sql).run(...values);
+        const { changes } = prepared().run(...values);
         return { meta: { changes: Number(changes) } };
       },
     };

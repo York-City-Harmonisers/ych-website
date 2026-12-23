@@ -55,7 +55,16 @@ test("does not add the same email twice", async () => {
 
 test("rejects a bad email or a blank name", async () => {
   const db = createTestDb();
-  for (const email of ["nope", "", "a b@example.com", "sam@"]) {
+  const bad = [
+    "nope",
+    "",
+    "a b@example.com",
+    "sam@",
+    "sam@example.com,",
+    "sam@example.com;",
+    "Sam<sam@example.com>",
+  ];
+  for (const email of bad) {
     assert.equal(await addMember(db, { email, name: "Sam" }), "invalid", email);
   }
   assert.equal(await addMember(db, { ...sam, name: "  " }), "invalid");

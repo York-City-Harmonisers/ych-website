@@ -1,11 +1,11 @@
 CREATE TABLE members (
-  email TEXT PRIMARY KEY CHECK (email = lower(trim(email))),
+  email TEXT NOT NULL PRIMARY KEY CHECK (email = lower(trim(email))),
   name TEXT NOT NULL,
   is_admin INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0, 1)),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE songs (
-  id TEXT PRIMARY KEY,
+  id TEXT NOT NULL PRIMARY KEY,
   title TEXT NOT NULL,
   credit TEXT,
   notes TEXT,
@@ -13,7 +13,7 @@ CREATE TABLE songs (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE files (
-  id TEXT PRIMARY KEY,
+  id TEXT NOT NULL PRIMARY KEY,
   song_id TEXT REFERENCES songs (id),
   kind TEXT NOT NULL CHECK (kind IN ('track', 'score', 'recording', 'document')),
   part TEXT,

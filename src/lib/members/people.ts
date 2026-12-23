@@ -54,7 +54,8 @@ export async function addMember(
 ): Promise<"added" | "exists" | "invalid"> {
   const email = normaliseEmail(person.email);
   const name = person.name.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name) return "invalid";
+  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) || !name)
+    return "invalid";
   const { meta } = await db
     .prepare(
       "INSERT INTO members (email, name) VALUES (?, ?) ON CONFLICT (email) DO NOTHING",
