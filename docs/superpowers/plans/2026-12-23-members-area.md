@@ -472,6 +472,12 @@ Also: `Recordings/<folder containing 28-04-26>/4 Parting Glass.mp3` is a recordi
 - [ ] **Step 3: Write the script** with two commands:
   - `node scripts/import-drive.ts list <folder>` writes `import/files.tsv` (path, kind, song, current, part, label, group, position, file ID, R2 key) and prints totals. It changes nothing else.
   - `node scripts/import-drive.ts upload <folder> [--remote]` reads the corrected list, uploads with `wrangler r2 object put`, four at a time, then adds the database rows with one `wrangler d1 execute --file` using `INSERT OR IGNORE`. IDs come from the list, so running it again after a failure is safe. Without `--remote` it uses local storage.
+  - Rules for both commands, each with a test where it is code:
+    - The content type comes only from `fileTypeFor`, for the database row and the stored file. Test that every row's type comes out of `servedType` unchanged.
+    - Song and file IDs are stable and look like UUIDs, for example made from a hash of the path, so that a second run adds nothing twice. Before uploading, stop and list any song in the database that has the same title but another ID, as it was added by hand.
+    - A recording's group is a real date, written `2026-04-28`. Refuse any that isn't.
+    - Title, part, label and group are within the edit forms' limits (`maxLengths` in `library.ts`). Refuse longer ones rather than cutting them short.
+    - Files are listed in the order they should appear, including the order of the groups, and `position` follows the list. The first file of each group decides where the group goes.
 - [ ] **Step 4: Check locally** with a small made-up folder, running `upload` twice: no duplicates.
 - [ ] **Step 5: Commit** `Add Drive import script`. Check with `git status` that nothing under `import/` is staged.
 - [ ] **Step 6 (Peter): Run it.** Download the folder from Drive, run `list`, and compare with the expected 174 files (146 tracks, 16 scores, 11 recordings, 1 document). Have the music team correct `import/files.tsv` in a spreadsheet, try it locally, then run `upload` with `--remote`.

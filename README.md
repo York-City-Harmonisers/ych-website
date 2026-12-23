@@ -40,6 +40,14 @@ npx wrangler d1 execute ych-members --local --file scripts/seed-local.sql
 
 Then open <http://localhost:4321/members>. To see it as someone else, change the email address in `.dev.vars`.
 
+The made-up songs' files have no contents, so they won't play or download until you put a file of your own in local storage. For example, for one of the tracks:
+
+```bash
+npx wrangler r2 object put ych-members-files/seed-lantern-bb-mix --local --file some.mp3
+```
+
+The other names to use are the `r2_key` values in `scripts/seed-local.sql`.
+
 ## Scripts
 
 | Command              | What it does                                                                                 |
