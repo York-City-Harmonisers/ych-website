@@ -1,5 +1,5 @@
 // Decides who gets into the members' area. Everything here fails closed.
-import { jwtVerify, type JWTVerifyGetKey } from "jose";
+import { errors, jwtVerify, type JWTVerifyGetKey } from "jose";
 
 export interface Member {
   email: string;
@@ -37,6 +37,9 @@ export async function verifyAccessToken(
 /** What may be logged about an error: messages can hold personal details. */
 export function errorLabel(error: unknown): string {
   if (!(error instanceof Error)) return "unknown error";
+  // The claim's name, such as "iss" or "aud", tells wrong settings apart.
+  if (error instanceof errors.JWTClaimValidationFailed)
+    return `${error.code} (${error.claim})`;
   return "code" in error && typeof error.code === "string"
     ? error.code
     : error.name;

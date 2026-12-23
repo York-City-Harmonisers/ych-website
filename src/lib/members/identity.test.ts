@@ -98,6 +98,17 @@ test("verifyAccessToken: logs why a token was refused, but not the token", async
   );
 });
 
+for (const claim of ["iss", "aud"]) {
+  test(`verifyAccessToken: logs that ${claim} was wrong, but not its value`, async (t) => {
+    const warn = t.mock.method(console, "warn", () => {});
+    await verifyAccessToken(await sign({ [claim]: "wrong-value" }), options);
+    assert.deepEqual(
+      warn.mock.calls.map((call) => call.arguments),
+      [["Access token refused:", `ERR_JWT_CLAIM_VALIDATION_FAILED (${claim})`]],
+    );
+  });
+}
+
 test("errorLabel: gives a code or name, never the message", () => {
   const coded = Object.assign(new Error("sam@example.com"), { code: "E_CODE" });
   assert.equal(errorLabel(coded), "E_CODE");

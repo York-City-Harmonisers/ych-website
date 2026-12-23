@@ -86,6 +86,7 @@ No code. Record the values marked → for later tasks; they are identifiers, not
 - [ ] **Step 7:** Set seat expiry to one month (Zero Trust > Settings > Admin controls).
 - [ ] **Step 8:** Create an API token with only "Access: Organizations, Identity Providers, and Groups Write" on this account. Keep it for Task 6.
 - [ ] **Step 9:** Give the Workers Builds token D1 edit permission, which the default one lacks. Leave the deploy command alone until Task 5.
+- [ ] **Step 10:** Confirm that preview builds are off (Settings > Build > Branch control), and that the build command is `npm run build`, as that runs the safety checks.
 
 ---
 
@@ -253,7 +254,7 @@ If Task 1 isn't done, use an all-zero database ID locally and don't merge.
 - [ ] **Step 6: Check locally**, after `npx wrangler d1 migrations apply ych-members --local` and running the seed with `--local`:
   - `astro dev` as admin and member → placeholder with the right name; as `stranger@example.com` → the no-access page with status 403
   - `npm run build`, then `wrangler dev`: `curl -i -H 'Sec-Fetch-Mode: navigate' localhost:8787/members` → 403 with no name in the body
-  - `grep -r DEV_MEMBER_EMAIL dist/server` → no matches
+  - `grep -r --include='*.js' --include='*.mjs' DEV_MEMBER_EMAIL dist/server` → no matches. `npm run build` now checks this too.
   - `/`, `/about/` and a made-up address behave as before
 - [ ] **Step 7: Commit** `Add gated members' area`.
 
@@ -270,7 +271,7 @@ npx wrangler d1 migrations apply ych-members --remote && npx wrangler deploy
 ```
 
 - [ ] **Step 2:** Open pull request 1. Peter reviews and merges.
-- [ ] **Step 3 (Peter): Add himself as the first admin**, replacing the example values:
+- [ ] **Step 3 (Peter): Add himself as the first admin**, replacing the example values. The email must be in lower case, or the database refuses it:
 
 ```bash
 npx wrangler d1 execute ych-members --remote --command "INSERT INTO members (email, name, is_admin) VALUES ('you@example.com', 'Your name', 1)"
@@ -284,6 +285,7 @@ npx wrangler d1 execute ych-members --remote --command "INSERT INTO members (ema
 | Sign in with an emailed code                                                | Placeholder with Peter's name          |
 | Sign in with an email not in the group                                      | Says a code was sent, but none arrives |
 | Add a second email to the group only, then sign in with it                  | Our no-access page                     |
+| "Sign out", then open `/members` again                                      | Session ends; asks for a code again    |
 | `/members` on the `workers.dev` address                                     | 403                                    |
 | Home page and a made-up address                                             | Unchanged                              |
 | CPU time for `/members` in the Worker's metrics, over 20 or more page loads | p99 under 10 ms                        |

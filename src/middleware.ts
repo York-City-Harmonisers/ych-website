@@ -74,8 +74,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (outcome.do === "refuse") return refuse(403, outcome.message);
 
   // Left to Astro, an error here would be logged with its message, which can
-  // hold personal details. This can't catch errors in a page's components or
-  // in a file being sent, as those happen after the response has started.
+  // hold personal details. This only catches errors in a page's frontmatter or
+  // an endpoint, so read the database there. Errors in a page's template, its
+  // components or a file being sent happen after the response has started.
   try {
     if (outcome.do === "go-to-members") {
       return keepPrivate(context.redirect("/members"));
