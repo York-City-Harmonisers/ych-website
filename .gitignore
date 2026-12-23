@@ -30,3 +30,6 @@ worker-configuration.d.ts
 # design-taste-frontend skill state and screenshots
 .taste-skill/
 shots/
+
+# The Drive import's lists, which name the choir's real files
+/import/

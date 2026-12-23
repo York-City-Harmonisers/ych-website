@@ -32,6 +32,7 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 - `src/lib/members/` – the members' area: who is signed in, people, songs and files, uploads and storage. Tested against a real SQLite database (`test-db.ts`).
 - `src/components/members/` – its components, such as the uploader, the file lists and the "are you sure" dialog.
 - `migrations/` – the D1 database's tables. Never edit one that has been merged; add another.
+- `scripts/import-drive.ts` – copies the choir's Google Drive folder into the library, from a list corrected by hand. Its working files go in `import/`, which names real files and must never be committed.
 - `scripts/seed-local.sql` – made-up people, songs and files for the local database.
 - `public/assets/` – the design system, copied from the `design-taste-frontend` skill (`system.css`, `system.js`, `layout/`, `motion/`, `ui/`, `moments/`). Treat it as vendored: never edit it; restyle through tokens in `global.css`. It is in `.prettierignore`.
 - `src/styles/global.css` – the choir's palette (`--p-*` tokens: navy ink, logo blue accent, Rethink Sans) and the few page rules the kit leaves to the page (`.section--flow`, `.page-head`, `.prose`, `.cover-image`).
