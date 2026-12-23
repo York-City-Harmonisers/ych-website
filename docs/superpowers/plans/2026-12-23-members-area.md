@@ -85,7 +85,7 @@ No code. Record the values marked → for later tasks; they are identifiers, not
 - [x] **Step 6:** Create a self-hosted application with two destinations, `yorkcityharmonisers.com/members` and `yorkcityharmonisers.com/members/*`. Allow only the `Members` group, with One-time PIN as the only login method and a session of one month → application audience (AUD) tag.
 - [x] **Step 7:** Set seat expiry to one month (Zero Trust > Settings > Admin controls).
 - [ ] **Step 8:** Create an API token with only "Access: Organizations, Identity Providers, and Groups Write" on this account. Keep it for Task 6.
-- [ ] **Step 9:** Give the Workers Builds token D1 edit permission, which the default one lacks. Leave the deploy command alone until Task 5.
+- [x] **Step 9:** Give the Workers Builds token D1 edit permission, which the default one lacks. Leave the deploy command alone until Task 5.
 - [x] **Step 10:** Confirm that preview builds are off (Settings > Build > Branch control), and that the build command is `npm run build`, as that runs the safety checks. Confirm too that the build uses the Node version in `.nvmrc` (shown at the top of a build log). It needs 22.18 or later to run the checks; if it's older, set `NODE_VERSION` in the build variables.
 
 ---
@@ -264,20 +264,20 @@ If Task 1 isn't done, use an all-zero database ID locally and don't merge.
 
 This is the spec's "Check first" trial. **Stop and talk to Peter if any check fails.** Don't start Task 6 until all pass.
 
-- [ ] **Step 1 (Peter): Set the deploy command** to the following, just before merging. The nightly rebuild runs it too, which is safe because applied migrations are skipped.
+- [x] **Step 1 (Peter): Set the deploy command** to the following, just before merging. The nightly rebuild runs it too, which is safe because applied migrations are skipped.
 
 ```bash
 npx wrangler d1 migrations apply ych-members --remote && npx wrangler deploy
 ```
 
-- [ ] **Step 2:** Open pull request 1. Peter reviews and merges.
-- [ ] **Step 3 (Peter): Add himself as the first admin**, replacing the example values. The email must be in lower case, or the database refuses it:
+- [x] **Step 2:** Open pull request 1. Peter reviews and merges.
+- [x] **Step 3 (Peter): Add himself as the first admin**, replacing the example values. The email must be in lower case, or the database refuses it:
 
 ```bash
 npx wrangler d1 execute ych-members --remote --command "INSERT INTO members (email, name, is_admin) VALUES ('you@example.com', 'Your name', 1)"
 ```
 
-- [ ] **Step 4: Check each of these:**
+- [x] **Step 4: Check each of these:**
 
 | Check                                                                       | Expected                               |
 | --------------------------------------------------------------------------- | -------------------------------------- |
@@ -290,8 +290,8 @@ npx wrangler d1 execute ych-members --remote --command "INSERT INTO members (ema
 | Home page and a made-up address                                             | Unchanged                              |
 | CPU time for `/members` in the Worker's metrics, over 20 or more page loads | p99 under 10 ms                        |
 
-- [ ] **Step 5:** If CPU time is over 10 ms, ask Peter whether to move to the $5 a month plan. Don't upgrade or redesign without his answer.
-- [ ] **Step 6:** Record the results under "Check first" in the spec, without email addresses. Commit `Record members' area trial results`.
+- [x] **Step 5:** If CPU time is over 10 ms, ask Peter whether to move to the $5 a month plan. Don't upgrade or redesign without his answer.
+- [x] **Step 6:** Record the results under "Check first" in the spec, without email addresses. Commit `Record members' area trial results`.
 
 ---
 
