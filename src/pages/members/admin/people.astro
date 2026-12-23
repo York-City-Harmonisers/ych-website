@@ -1,0 +1,387 @@
+---
+import { env, waitUntil } from "cloudflare:workers";
+import MembersLayout from "../../../layouts/MembersLayout.astro";
+import { syncAccessGroup } from "../../../lib/members/access-group";
+import { listMembers } from "../../../lib/members/people";
+import {
+  applyChange,
+  describeResult,
+} from "../../../lib/members/people-changes";
+
+export const prerender = false;
+
+if (Astro.request.method === "POST") {
+  const change = applyChange(env.DB, await Astro.request.formData(), (emails) =>
+    syncAccessGroup(emails, {
+      accountId: env.CF_ACCOUNT_ID,
+      groupId: env.ACCESS_GROUP_ID,
+      token: env.CF_ACCESS_TOKEN ?? "",
+    }),
+  );
+  // Finishes the sync even if the browser stops waiting. Errors are caught in
+  // this copy only, as they would be logged whole: the gate handles the other.
+  waitUntil(change.catch(() => {}));
+  const code = await change;
+  return Astro.redirect(`/members/admin/people?result=${code}`, 303);
+}
+
+const result = describeResult(Astro.url.searchParams.get("result"));
+const people = (await listMembers(env.DB)).map((person, index) => {
+  const isYou = person.email === Astro.locals.member?.email;
+  return {
+    ...person,
+    isYou,
+    removeId: `remove-${index}`,
+    demoteId: `demote-${index}`,
+    removeQuestion: isYou
+      ? "Remove yourself? This is your own account. You'll lose access straight away."
+      : `Remove ${person.name}? They'll lose access straight away.`,
+  };
+});
+const demoteYourselfQuestion =
+  "Stop being an admin? This is your own account. You'll need another admin to make you one again.";
+---
+
+<MembersLayout title="People">
+  <section class="section section--flow" aria-labelledby="people-h">
+    <div class="wrap people-page">
+      <div class="page-head">
+        <h1 id="people-h">People</h1>
+        <p class="meta">Everyone on this list can use the members' area.</p>
+      </div>
+
+      {result && (
+        <div class="outcome stack-4" role="status" tabindex="-1" autofocus>
+          <p class="t-card">{result.message}</p>
+          {result.canTryAgain && (
+            <form method="post" action="/members/admin/people">
+              <input type="hidden" name="action" value="sync" />
+              {result.wasAdded && (
+                <input type="hidden" name="after" value="added" />
+              )}
+              <button class="btn btn--primary" type="submit">
+                Try again
+              </button>
+            </form>
+          )}
+          {result.wasAdded && (
+            <>
+              <p>
+                {result.canTryAgain
+                  ? "They can't sign in yet. Choose “Try again”, then send them this message once it works:"
+                  : "They won't get an email from us, so send them this message:"}
+              </p>
+              <blockquote id="invitation">
+                You can now use the York City Harmonisers members' area:
+                https://yorkcityharmonisers.com/members. Enter this email
+                address and we'll send you a code to sign in.
+              </blockquote>
+              <p class="copy">
+                <button
+                  class="btn btn--secondary btn--sm"
+                  type="button"
+                  id="copy"
+                  hidden
+                >
+                  Copy message
+                </button>
+                <span id="copied" role="status" />
+              </p>
+            </>
+          )}
+        </div>
+      )}
+
+      <div class="stack-5">
+        <h2 class="t-h3">Add someone</h2>
+        <form class="form" method="post" action="/members/admin/people">
+          <input type="hidden" name="action" value="add" />
+          <label class="field">
+            Name
+            <input
+              name="name"
+              required
+              maxlength="100"
+              autocomplete="off"
+              pattern=".*\S.*"
+              data-error="Enter their name."
+            />
+          </label>
+          <label class="field">
+            Email address
+            <input
+              name="email"
+              type="email"
+              required
+              maxlength="254"
+              autocomplete="off"
+              pattern=".+@.+\..+"
+              data-error="Enter a full email address, such as name@example.com."
+            />
+          </label>
+          <div class="btn-row">
+            <button class="btn btn--primary" type="submit">
+              Add person
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="stack-5">
+        <h2 class="t-h3">
+          {people.length === 1 ? "1 person" : `${people.length} people`}
+        </h2>
+        {people.length > 45 && <p>Sign-in is free for up to 50 people.</p>}
+        <ul class="entries">
+          {people.map((person) => (
+            <li class="entry">
+              <div class="entry__who">
+                <p class="entry__name">
+                  {person.name}
+                  {person.isYou && " (you)"}
+                </p>
+                <p class="muted">{person.email}</p>
+                {person.isAdmin && <p class="t-small">Admin</p>}
+              </div>
+              <div class="entry__actions">
+                {person.isAdmin && person.isYou ? (
+                  <>
+                    <button
+                      class="btn btn--secondary btn--sm"
+                      type="button"
+                      data-ask={person.demoteId}
+                      hidden
+                    >
+                      Remove as admin
+                      <span class="sr-only">: {person.name}</span>
+                    </button>
+                    <details>
+                      <summary class="btn btn--secondary btn--sm">
+                        Remove as admin
+                        <span class="sr-only">: {person.name}</span>
+                      </summary>
+                      <form
+                        class="confirm stack-4"
+                        id={person.demoteId}
+                        method="post"
+                        action="/members/admin/people"
+                      >
+                        <input
+                          type="hidden"
+                          name="action"
+                          value="remove-admin"
+                        />
+                        <input
+                          type="hidden"
+                          name="email"
+                          value={person.email}
+                        />
+                        <p>{demoteYourselfQuestion}</p>
+                        <button class="btn btn--primary btn--sm" type="submit">
+                          Stop being an admin
+                        </button>
+                      </form>
+                    </details>
+                  </>
+                ) : (
+                  <form method="post" action="/members/admin/people">
+                    <input
+                      type="hidden"
+                      name="action"
+                      value={person.isAdmin ? "remove-admin" : "make-admin"}
+                    />
+                    <input type="hidden" name="email" value={person.email} />
+                    <button class="btn btn--secondary btn--sm" type="submit">
+                      {person.isAdmin ? "Remove as admin" : "Make admin"}
+                      <span class="sr-only">: {person.name}</span>
+                    </button>
+                  </form>
+                )}
+                <button
+                  class="btn btn--secondary btn--sm"
+                  type="button"
+                  data-ask={person.removeId}
+                  hidden
+                >
+                  Remove <span class="sr-only">{person.name}</span>
+                </button>
+                <details>
+                  <summary class="btn btn--secondary btn--sm">
+                    Remove <span class="sr-only">{person.name}</span>
+                  </summary>
+                  <form
+                    class="confirm stack-4"
+                    id={person.removeId}
+                    method="post"
+                    action="/members/admin/people"
+                  >
+                    <input type="hidden" name="action" value="remove" />
+                    <input type="hidden" name="email" value={person.email} />
+                    <p>{person.removeQuestion}</p>
+                    <button class="btn btn--primary btn--sm" type="submit">
+                      {person.isYou ? "Remove yourself" : "Remove person"}
+                    </button>
+                  </form>
+                </details>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="ask" aria-labelledby="ask-question">
+    <p class="t-lead" id="ask-question"></p>
+    <div class="btn-row">
+      <button class="btn btn--primary" type="submit" id="ask-yes"></button>
+      <form method="dialog">
+        <button class="btn btn--secondary" autofocus>
+          Cancel
+        </button>
+      </form>
+    </div>
+  </dialog>
+</MembersLayout>
+
+<script>
+  // Without JavaScript, "Remove" opens the question and its button in the row.
+  // With it, they are asked in a dialog, which sends that same form.
+  const dialog = document.querySelector<HTMLDialogElement>("#ask")!;
+  const question = dialog.querySelector("#ask-question")!;
+  const yes = dialog.querySelector("#ask-yes")!;
+
+  for (const button of document.querySelectorAll<HTMLElement>("[data-ask]")) {
+    const form = document.getElementById(button.dataset.ask!)!;
+    form.closest("details")!.hidden = true;
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      question.textContent = form.querySelector("p")!.textContent;
+      yes.textContent = form.querySelector("button")!.textContent;
+      yes.setAttribute("form", form.id);
+      dialog.showModal();
+    });
+  }
+
+  // A second click would replace the first answer, which may say that sign-in
+  // hasn't been updated. This runs after system.js, which stops invalid forms.
+  let sending = false;
+  document.addEventListener("submit", (event) => {
+    const form = event.target as HTMLFormElement;
+    if (event.defaultPrevented || form.method === "dialog") return;
+    if (sending) event.preventDefault();
+    sending = true;
+  });
+  // The Back button can bring the page back as it was left.
+  window.addEventListener("pageshow", () => {
+    sending = false;
+  });
+
+  const copy = document.querySelector<HTMLElement>("#copy");
+  if (copy) {
+    copy.hidden = false;
+    copy.addEventListener("click", async () => {
+      const text = document
+        .querySelector("#invitation")!
+        .textContent.trim()
+        .replace(/\s+/g, " ");
+      let said = "Copied.";
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        said = "Not copied. Select the message and copy it instead.";
+      }
+      document.querySelector("#copied")!.textContent = said;
+    });
+  }
+</script>
+
+<style>
+  .people-page {
+    display: grid;
+    /* lets long names and addresses wrap instead of widening the page */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-8);
+    overflow-wrap: anywhere;
+  }
+  .form {
+    max-width: 760px;
+    align-items: start;
+  }
+  .outcome {
+    max-width: 760px;
+    padding: var(--s-5);
+    border-left: 2px solid var(--action);
+    background: var(--surface);
+  }
+  .outcome blockquote {
+    padding: var(--s-4);
+    background: var(--bg);
+  }
+  .copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .entry {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--s-2) var(--s-5);
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .entry__who {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+  .entry__name {
+    font-weight: 500;
+  }
+  .entry__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+  }
+  /* These read as text, so they line up with it, and none leads to a new page,
+     so they go without the kit's arrow. */
+  .entry__actions .btn--secondary,
+  .copy .btn {
+    padding-inline: 0;
+  }
+  .entry__actions .btn::after,
+  .copy .btn::after,
+  dialog .btn::after {
+    content: none;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .confirm {
+    max-width: 320px;
+    padding-block: var(--s-3);
+  }
+  dialog {
+    width: min(480px, calc(100vw - 2 * var(--gut)));
+    padding: var(--s-6);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-lg);
+    background: var(--bg);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  dialog::backdrop {
+    background: color-mix(in oklab, var(--p-ink) 50%, transparent);
+  }
+  dialog .btn-row {
+    margin-top: var(--s-5);
+  }
+  dialog form .btn {
+    width: 100%;
+  }
+</style>

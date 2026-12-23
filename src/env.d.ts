@@ -6,6 +6,11 @@ declare namespace Cloudflare {
     ACCESS_ISSUER: string;
     /** The Access application's audience tag. */
     ACCESS_AUD: string;
+    CF_ACCOUNT_ID: string;
+    /** The Access group of people who may sign in. */
+    ACCESS_GROUP_ID: string;
+    /** A secret that can edit Access groups. Not set in development. */
+    CF_ACCESS_TOKEN?: string;
     /** Who the dev server signs you in as (.dev.vars). Ignored in builds. */
     DEV_MEMBER_EMAIL?: string;
   }

@@ -202,6 +202,14 @@ These could change the plan, so prove them with a small trial before building th
 1. Pages stay within the free plan's 10 ms of processing time per request. If not, stop and ask Peter whether to move to the paid plan, at $5 a month.
 1. `prerender = false` works with the installed versions (Astro 7.4.14, Cloudflare adapter 14.4.10). The adapter's current online docs cover version 15, which is configured differently.
 
+**Results, 23 December 2026: all passed on the live site.**
+
+1. `/members` reached the Worker in a real browser, and the public pages were unchanged.
+1. One Access application, with `/members` and `/members/*` as destinations, covered both. The `workers.dev` address skips Access, and the site's own check refused `/members` there.
+1. One-time codes worked, and a group changed through the API took effect. A code never arrived for an address outside the group. An address in the group but not in the site's member list got the no-access page. Signing out ended the session. The 50-person limit wasn't tested.
+1. Over 27 loads, `/members` typically used 1 ms of processing time and at most 9 ms. That is close to the limit, so measure again once the library and uploads are built.
+1. `prerender = false` worked with the installed versions.
+
 ## Left to the builder
 
 File layout, query code, exact visual details within the design system, session length (as long as Access allows, up to a month), and error wording.
