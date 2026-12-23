@@ -37,6 +37,8 @@ If bare `node`/`npm` fail in your shell with `command not found: _nvm_load`, it 
 - `public/assets/` – the design system, copied from the `design-taste-frontend` skill (`system.css`, `system.js`, `layout/`, `motion/`, `ui/`, `moments/`). Treat it as vendored: never edit it; restyle through tokens in `global.css`. It is in `.prettierignore`.
 - `src/styles/global.css` – the choir's palette (`--p-*` tokens: navy ink, logo blue accent, Rethink Sans) and the few page rules the kit leaves to the page (`.section--flow`, `.page-head`, `.prose`, `.cover-image`).
 - `public/` – static assets served from `/`.
+- `docs/members-area.md` – the admins' guide to the members' area. Keep it in step with the admin pages.
+- `src/pages/members-privacy.astro` – what members are told is held about them. It is public, so they can read it before signing in. Update it in the same change as anything that stores, logs or shares something new about members.
 - `docs/content.md` – how to add events and news, including frontmatter fields. Keep it in sync with `src/content.config.ts`.
 - `docs/superpowers/specs/`, `docs/superpowers/plans/` – design docs and implementation plans for larger features. They were written with the "superpowers" agent plugin and mention its skills; if you don't have that plugin, read them as ordinary documents and work through the plan's checkbox steps in order.
 - `.github/` – CI workflow, `CODEOWNERS`, Dependabot config, pull request and issue templates.

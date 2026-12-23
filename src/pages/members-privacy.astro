@@ -1,0 +1,133 @@
+---
+// The privacy note for the members' area. It is a public page, outside
+// /members, so that people can read it before they give an email address.
+// Keep it true: change it whenever the members' area holds something new.
+import Layout from "../layouts/Layout.astro";
+
+const email = "hello@yorkcityharmonisers.com";
+---
+
+<Layout
+  title="Members' privacy note"
+  description="What York City Harmonisers holds about people who use the members' area, and why."
+  invite={false}
+>
+  <!-- DRAFT – NOT LEGALLY APPROVED -->
+  <section class="section section--flow" aria-labelledby="privacy-h">
+    <div class="wrap stack-6">
+      <div class="page-head">
+        <h1 id="privacy-h">Members' privacy note</h1>
+        <p class="meta">Draft, waiting for the committee's approval.</p>
+      </div>
+      <div class="prose">
+        <p>
+          This note covers the private members' area of this website. York City
+          Harmonisers decides what is held there and why, which makes the choir
+          the “controller” in data protection law. For anything about your
+          details, contact [name or committee role] at{" "}
+          <a href={`mailto:${email}`}>{email}</a>.
+        </p>
+
+        <h2>What we hold</h2>
+        <ul>
+          <li>
+            <strong>Your entry on the members list:</strong> your name, your
+            email address, whether you are an admin and when you were added. The
+            choir enters these. Admins can see them, but other members can't.
+          </li>
+          <li>
+            <strong>Sign-in records:</strong> your email address, when you
+            signed in, your IP address (the number that identifies your internet
+            connection) and the country it is in.
+          </li>
+          <li>
+            <strong>Technical logs:</strong> the pages and files asked for, and
+            when, with the IP address, its approximate location and the type of
+            browser and device. We use these to find faults.
+          </li>
+          <li>
+            <strong>Rehearsal recordings:</strong> these may include your voice.
+            Every member can play and download them.
+          </li>
+        </ul>
+
+        <h2>Why we hold it</h2>
+        <p>
+          To give members the choir's music, recordings and documents, and to
+          keep everyone else out. The legal basis is “legitimate interests”: the
+          choir's interest in sharing these with its members and keeping them
+          private. We don't use your details for marketing, sell them, or make
+          automated decisions about you.
+        </p>
+        <p>
+          You don't have to give us an email address, but you can't sign in
+          without one.
+        </p>
+
+        <h2>Who else handles it</h2>
+        <ul>
+          <li>
+            <strong>Cloudflare</strong> runs the website, sends the sign-in
+            codes and stores the list, the files and the records above. The list
+            and files are stored in western Europe. Cloudflare is an American
+            company, so your details may also be handled outside the UK. Its
+            contract covers this with the UK's standard data protection terms.
+            Ask us if you would like a copy.
+          </li>
+          <li>
+            <strong>Google</strong> supplies the lettering used on this website,
+            so your browser sends Google your IP address when it loads a page.
+          </li>
+        </ul>
+
+        <h2>How long it is kept</h2>
+        <ul>
+          <li>
+            <strong>The members list:</strong> until you leave. We then remove
+            your entry, and you lose access straight away. It stays in backups
+            for up to 7 days.
+          </li>
+          <li>
+            <strong>Sign-in history:</strong> 24 hours.
+          </li>
+          <li>
+            <strong>Technical logs:</strong> up to 7 days.
+          </li>
+          <li>
+            <strong>Cloudflare's record that you have signed in:</strong> your
+            email address and when you last signed in. Cloudflare doesn't let us
+            delete this, so it stays after you leave. It doesn't let you back
+            in.
+          </li>
+          <li>
+            <strong>Rehearsal recordings:</strong> until an admin deletes them.
+          </li>
+        </ul>
+
+        <h2>Cookies</h2>
+        <p>
+          The members' area uses cookies only to sign you in and keep you signed
+          in. It can't work without them, so we don't ask for your consent.
+        </p>
+
+        <h2>Your rights</h2>
+        <p>
+          You can ask us for a copy of your details, or ask us to correct them,
+          delete them, limit how we use them or pass them to someone else. You
+          can also object to us using them. Email{" "}
+          <a href={`mailto:${email}`}>{email}</a>. We'll answer within a month.
+        </p>
+        <p>
+          If you are unhappy with how we have handled your details, please tell
+          us at the same address. We'll acknowledge your complaint within 30
+          days and answer it as soon as we can. If that doesn't settle it, you
+          can{" "}
+          <a href="https://ico.org.uk/make-a-complaint/">
+            complain to the Information Commissioner
+          </a>
+          , the UK's data protection regulator.
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>
