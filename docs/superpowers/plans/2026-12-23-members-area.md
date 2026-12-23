@@ -81,7 +81,7 @@ No code. Record the values marked → for later tasks; they are identifiers, not
 - [x] **Step 2:** Create the R2 bucket `ych-members-files`. Leave public access and the `r2.dev` address off.
 - [x] **Step 3:** Turn on Zero Trust, Free plan. Choose a team name → `https://<team>.cloudflareaccess.com`.
 - [x] **Step 4:** Add One-time PIN under Integrations > Identity providers. New accounts don't have it by default.
-- [ ] **Step 5:** Create an Access group named `Members` containing only your own email → group ID.
+- [x] **Step 5:** Create an Access group named `Members` containing only your own email → group ID.
 - [x] **Step 6:** Create a self-hosted application with two destinations, `yorkcityharmonisers.com/members` and `yorkcityharmonisers.com/members/*`. Allow only the `Members` group, with One-time PIN as the only login method and a session of one month → application audience (AUD) tag.
 - [x] **Step 7:** Set seat expiry to one month (Zero Trust > Settings > Admin controls).
 - [ ] **Step 8:** Create an API token with only "Access: Organizations, Identity Providers, and Groups Write" on this account. Keep it for Task 6.
