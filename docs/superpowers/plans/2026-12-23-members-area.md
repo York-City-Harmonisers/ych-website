@@ -451,36 +451,36 @@ Accept mp3, m4a, wav, pdf, jpg, jpeg, png and webp as inline; doc, docx, xls, xl
 
 - Produces: `describeDriveFile(path: string): { kind; song: string | null; isCurrent: boolean; part: string | null; label: string | null; group: string | null } | null`. `path` is relative to the "York City Harmonisers" folder. `null` means skip.
 
-- [ ] **Step 1: Write the failing tests.** Expected results, all for paths under `Repertoire/` unless shown:
+- [x] **Step 1: Write the failing tests.** Expected results, all for paths under `Repertoire/` unless shown:
 
 | Path                                                                      | Song                             | Part     | Label       | Group                       |
 | ------------------------------------------------------------------------- | -------------------------------- | -------- | ----------- | --------------------------- |
-| `New York, New York/New York, New York - Lead Predominant.mp3`            | New York, New York               | Lead     | Predominant |                             |
+| `New York, New York/New York, New York - Lead Predominant.mp3`            | New York, New York               | Lead     | predominant |                             |
 | `New York, New York/New York, New York.mp3`                               | New York, New York               | Full mix |             |                             |
-| `God Only Knows/GOK - Bb Major (Chorus key)/GOK - Baritone Left (Bb).mp3` | God Only Knows                   | Baritone | Left        | GOK - Bb Major (Chorus key) |
-| `God Only Knows/GOK - A Major/God Only Knows - No Tenor.mp3`              | God Only Knows                   | Tenor    | Missing     | GOK - A Major               |
-| `Songbird/Metronome Teach Tracks/Bass Missing Metro.mp3`                  | Songbird                         | Bass     | Missing     | Metronome Teach Tracks      |
+| `God Only Knows/GOK - Bb Major (Chorus key)/GOK - Baritone Left (Bb).mp3` | God Only Knows                   | Baritone | left        | GOK - Bb Major (Chorus key) |
+| `God Only Knows/GOK - A Major/God Only Knows - No Tenor.mp3`              | God Only Knows                   | Tenor    | missing     | GOK - A Major               |
+| `Songbird/Metronome Teach Tracks/Bass Missing Metro.mp3`                  | Songbird                         | Bass     | missing     | Metronome Teach Tracks      |
 | `Can't Buy Me Love/CBML Left Predominant/Bari.mp3`                        | Can't Buy Me Love                | Baritone |             | CBML Left Predominant       |
 | `Christmas Repertoire/We Wish You a Merry Christmas/WWYAMC BARI.mp3`      | We Wish You a Merry Christmas    | Baritone |             |                             |
 | `The Parting Glass/THE-PARTING-GLASS-SOP.mp3`                             | The Parting Glass                | Soprano  |             |                             |
-| `ARCHIVED/Music of the Night/Audition Section/BaritonePredom(cut).mp3`    | Music of the Night (not current) | Baritone | Predominant | Audition Section            |
+| `ARCHIVED/Music of the Night/Audition Section/BaritonePredom(cut).mp3`    | Music of the Night (not current) | Baritone | predominant | Audition Section            |
 | `Songbird/SONGBIRD.pdf`                                                   | Songbird (score)                 |          |             |                             |
 
 Also: `Recordings/<folder containing 28-04-26>/4 Parting Glass.mp3` is a recording with group `2026-04-28`. `Resources/**/*.pdf` is a document. Everything under `Meeting Minutes/` and `Google Forms/`, and every type `fileTypeFor` rejects, → `null`.
 
-- [ ] **Step 2: Run** `npm test` → FAIL. **Implement**, removing the song's name before looking for part names so that titles can't be mistaken for parts. **Run** again → PASS.
-- [ ] **Step 3: Write the script** with two commands:
-  - `node scripts/import-drive.ts list <folder>` writes `import/files.tsv` (path, kind, song, current, part, label, group, position, file ID, R2 key) and prints totals. It changes nothing else.
-  - `node scripts/import-drive.ts upload <folder> [--remote]` reads the corrected list, uploads with `wrangler r2 object put`, four at a time, then adds the database rows with one `wrangler d1 execute --file` using `INSERT OR IGNORE`. IDs come from the list, so running it again after a failure is safe. Without `--remote` it uses local storage.
+- [x] **Step 2: Run** `npm test` → FAIL. **Implement**, removing the song's name before looking for part names so that titles can't be mistaken for parts. **Run** again → PASS.
+- [x] **Step 3: Write the script** with two commands:
+  - `node scripts/import-drive.ts list <folder>` writes `import/files.tsv` (song, current, kind, group, part, label, path, file ID; the order of the lines gives each position, and the file ID gives the R2 key) and prints totals. It changes nothing else.
+  - `node scripts/import-drive.ts upload <folder> [--remote]` reads the corrected list, uploads with `wrangler r2 object put`, four at a time, then adds the database rows with one `wrangler d1 execute --file` using `ON CONFLICT (id) DO NOTHING` (`INSERT OR IGNORE` would also hide real errors). IDs come from the list, so running it again after a failure is safe. Without `--remote` it uses local storage.
   - Rules for both commands, each with a test where it is code:
     - The content type comes only from `fileTypeFor`, for the database row and the stored file. Test that every row's type comes out of `servedType` unchanged.
     - Song and file IDs are stable and look like UUIDs, for example made from a hash of the path, so that a second run adds nothing twice. Before uploading, stop and list any song in the database that has the same title but another ID, as it was added by hand.
     - A recording's group is a real date, written `2026-04-28`. Refuse any that isn't.
     - Title, part, label and group are within the edit forms' limits (`maxLengths` in `library.ts`). Refuse longer ones rather than cutting them short.
     - Files are listed in the order they should appear, including the order of the groups, and `position` follows the list. The first file of each group decides where the group goes.
-- [ ] **Step 4: Check locally** with a small made-up folder, running `upload` twice: no duplicates.
-- [ ] **Step 5: Commit** `Add Drive import script`. Check with `git status` that nothing under `import/` is staged.
-- [ ] **Step 6 (Peter): Run it.** Download the folder from Drive, run `list`, and compare with the expected 174 files (146 tracks, 16 scores, 11 recordings, 1 document). Have the music team correct `import/files.tsv` in a spreadsheet, try it locally, then run `upload` with `--remote`.
+- [x] **Step 4: Check locally** with a small made-up folder, running `upload` twice: no duplicates.
+- [x] **Step 5: Commit** `Add Drive import script`. Check with `git status` that nothing under `import/` is staged.
+- [x] **Step 6 (Peter): Run it.** Download the folder from Drive, run `list`, and compare with the expected 174 files (146 tracks, 16 scores, 11 recordings, 1 document). Have the music team correct `import/files.tsv` in a spreadsheet, try it locally, then run `upload` with `--remote`.
 
 ---
 
