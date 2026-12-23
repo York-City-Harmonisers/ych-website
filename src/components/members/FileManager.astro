@@ -47,12 +47,27 @@ const sections = lists.map((list) => ({
       {rows.map((row) => (
         <li class="entry" id={`file-${row.file.id}`} tabindex="-1">
           <div class="entry__who">
-            <p class="entry__name">
-              <a href={row.href}>{row.name}</a>
-            </p>
+            <a class="back" href={row.href}>
+              {row.name}
+            </a>
             {row.fileName && <p class="muted">{row.fileName}</p>}
           </div>
           <div class="actions">
+            <details class="edit">
+              <summary class="btn btn--secondary btn--sm">
+                Edit <span class="sr-only">{row.name}</span>
+              </summary>
+              <form class="form" method="post" action={action}>
+                <input type="hidden" name="action" value="save-file" />
+                <input type="hidden" name="file" value={row.file.id} />
+                <FileFields kind={kind} file={row.file} />
+                <div class="btn-row">
+                  <button class="btn btn--primary" type="submit">
+                    Save file
+                  </button>
+                </div>
+              </form>
+            </details>
             {(row.canMoveUp || row.canMoveDown) && (
               <form class="actions" method="post" action={action}>
                 <input type="hidden" name="file" value={row.file.id} />
@@ -86,21 +101,6 @@ const sections = lists.map((list) => ({
               fields={{ action: "delete-file", file: row.file.id }}
             />
           </div>
-          <details class="edit actions">
-            <summary class="btn btn--secondary btn--sm">
-              Edit <span class="sr-only">{row.name}</span>
-            </summary>
-            <form class="form" method="post" action={action}>
-              <input type="hidden" name="action" value="save-file" />
-              <input type="hidden" name="file" value={row.file.id} />
-              <FileFields kind={kind} file={row.file} />
-              <div class="btn-row">
-                <button class="btn btn--primary" type="submit">
-                  Save file
-                </button>
-              </div>
-            </form>
-          </details>
         </li>
       ))}
     </ul>
@@ -112,17 +112,17 @@ const sections = lists.map((list) => ({
     /* clears the fixed header when the page comes back to this file */
     scroll-margin-top: calc(var(--nav) + var(--s-5));
   }
-  .entry__name a {
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 4px;
+  /* the file just changed */
+  .entry:target {
+    background: var(--surface);
   }
-  .entry__name a:hover {
-    text-decoration-color: currentColor;
-  }
-  .edit {
-    display: block;
+  /* An open form takes a line of its own, below the other actions. */
+  .actions:has(> .edit[open]),
+  .edit[open] {
     flex-basis: 100%;
+  }
+  .edit[open] {
+    order: 1;
   }
   .edit .form {
     padding-block: var(--s-4);

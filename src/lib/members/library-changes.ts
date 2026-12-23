@@ -29,7 +29,7 @@ export interface LibraryChange {
   code: keyof typeof messages;
   /** The song just added. */
   songId?: string;
-  /** The file to go back to on the page. */
+  /** The file that was changed, to go back to it on the page. */
   fileId?: string;
   songDeleted?: true;
 }
@@ -80,14 +80,15 @@ export async function applyLibraryChange(
         label: text("label"),
         groupName: text("group"),
       });
-      if (result === "not-found") return { code: "not-found" };
-      return { code: result === "done" ? "saved" : "invalid-file", fileId };
+      if (result === "done") return { code: "saved", fileId };
+      return { code: result === "invalid" ? "invalid-file" : result };
     }
     case "move-up":
     case "move-down": {
       const direction = text("action") === "move-up" ? "up" : "down";
-      const moved = await moveFile(db, fileId, direction);
-      return { code: moved ? "moved" : "not-moved", fileId };
+      return (await moveFile(db, fileId, direction))
+        ? { code: "moved", fileId }
+        : { code: "not-moved" };
     }
     case "delete-file":
       return {

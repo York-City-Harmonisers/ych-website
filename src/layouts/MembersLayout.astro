@@ -56,18 +56,25 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "");
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    column-gap: var(--s-5);
-    font-size: var(--t-label);
-  }
-  .account__row {
     align-items: baseline;
+    column-gap: var(--s-5);
     padding-block: var(--s-1);
+    font-size: var(--t-label);
     overflow-wrap: anywhere;
   }
   .account__links {
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--s-5);
+  }
+  /* On a phone the name and all the links run on, to take fewer lines. */
+  @media (max-width: 639px) {
+    .account__row {
+      justify-content: start;
+    }
+    .account__links {
+      display: contents;
+    }
   }
   .account a[aria-current] {
     font-weight: 500;

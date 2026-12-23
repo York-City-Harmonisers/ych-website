@@ -81,15 +81,15 @@ test("saving a file and moving it lead back to that file", async () => {
   });
   assert.deepEqual(await send({ action: "move-down", file: "1" }), {
     code: "not-moved",
-    fileId: "1",
   });
   assert.deepEqual(await send({ action: "move-up", file: "1" }), {
     code: "moved",
     fileId: "1",
   });
-  assert.equal(
-    (await send({ action: "save-file", file: "1", kind: "document" })).code,
-    "invalid-file",
+  // back at the top of the page, where the message is
+  assert.deepEqual(
+    await send({ action: "save-file", file: "1", kind: "document" }),
+    { code: "invalid-file" },
   );
   assert.equal(
     (await send({ action: "save-file", file: "nope", kind: "track" })).code,

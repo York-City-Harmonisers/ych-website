@@ -35,7 +35,7 @@ const { kind, file } = Astro.props;
 {kind === "recording" && (
   <label class="field">
     <span>
-      Rehearsal date
+      Rehearsal date{" "}
       <span class="sr-only" data-file-name>
         {file?.fileName}
       </span>
@@ -68,7 +68,7 @@ const { kind, file } = Astro.props;
 )}
 <label class="field">
   <span>
-    {kind === "song" ? "Label" : "Name"}
+    {kind === "song" ? "Label" : "Name"}{" "}
     <span class="sr-only" data-file-name>
       {file?.fileName}
     </span>

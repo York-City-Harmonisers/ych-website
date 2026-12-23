@@ -36,19 +36,6 @@ const groupName = { song: "group", recording: "date", document: undefined }[
       <p class="upload__name" data-file-name></p>
       <fieldset class="form" data-fields>
         <FileFields kind={kind} />
-        {groupName && (
-          <div class="btn-row actions">
-            <button
-              class="btn btn--secondary btn--sm"
-              type="button"
-              data-for-all
-              hidden
-            >
-              Use this {groupName} for all
-              <span class="sr-only" data-file-name></span>
-            </button>
-          </div>
-        )}
       </fieldset>
       <div class="upload__state actions">
         <progress max="100" value="0" data-progress hidden></progress>
@@ -61,6 +48,16 @@ const groupName = { song: "group", recording: "date", document: undefined }[
         >
           Try again <span class="sr-only" data-file-name></span>
         </button>
+        {groupName && (
+          <button
+            class="btn btn--secondary btn--sm"
+            type="button"
+            data-for-all
+            hidden
+          >
+            Use this {groupName} for all <span class="sr-only" data-file-name />
+          </button>
+        )}
         <button class="btn btn--secondary btn--sm" type="button" data-remove>
           Remove <span class="sr-only" data-file-name></span>
         </button>
@@ -127,9 +124,10 @@ const groupName = { song: "group", recording: "date", document: undefined }[
     uploadButton.textContent = `Upload ${files(ready)}`;
 
     const editable = having("ready", "failed");
-    for (const { row } of uploads) {
-      const forAll = row.querySelector<HTMLElement>("[data-for-all]");
-      if (forAll) forAll.hidden = editable.length < 2;
+    for (const upload of uploads) {
+      const forAll = upload.row.querySelector<HTMLElement>("[data-for-all]");
+      if (forAll)
+        forAll.hidden = editable.length < 2 || !editable.includes(upload);
     }
 
     const busy = having("waiting", "sending").length > 0;
@@ -277,6 +275,11 @@ const groupName = { song: "group", recording: "date", document: undefined }[
     refresh();
     announce();
   });
+  // A box that was marked as wrong clears once it is put right.
+  list.addEventListener("input", ({ target }) => {
+    const field = target as Field;
+    if (field.hasAttribute("aria-invalid")) checkField(field);
+  });
   uploadButton.addEventListener("click", () => {
     const ready = having("ready");
     if (!check(ready)) return;
@@ -309,16 +312,13 @@ const groupName = { song: "group", recording: "date", document: undefined }[
   }
   fieldset {
     min-width: 0;
-    margin: 0;
+    margin-inline: 0;
     padding: 0;
     border: 0;
   }
   .upload__state {
     align-items: center;
     min-height: 44px;
-  }
-  .upload__state:not(:has(> [data-state]:empty)) {
-    font-size: var(--t-small);
   }
   progress {
     flex: 1 1 160px;
