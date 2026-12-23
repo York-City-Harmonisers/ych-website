@@ -77,16 +77,16 @@ Still to prove on the live account (Task 5): Access path cover, one-time codes, 
 
 No code. Record the values marked → for later tasks; they are identifiers, not secrets, except the API token.
 
-- [ ] **Step 1:** Create the D1 database `ych-members` → database ID.
-- [ ] **Step 2:** Create the R2 bucket `ych-members-files`. Leave public access and the `r2.dev` address off.
-- [ ] **Step 3:** Turn on Zero Trust, Free plan. Choose a team name → `https://<team>.cloudflareaccess.com`.
-- [ ] **Step 4:** Add One-time PIN under Integrations > Identity providers. New accounts don't have it by default.
+- [x] **Step 1:** Create the D1 database `ych-members` → database ID.
+- [x] **Step 2:** Create the R2 bucket `ych-members-files`. Leave public access and the `r2.dev` address off.
+- [x] **Step 3:** Turn on Zero Trust, Free plan. Choose a team name → `https://<team>.cloudflareaccess.com`.
+- [x] **Step 4:** Add One-time PIN under Integrations > Identity providers. New accounts don't have it by default.
 - [ ] **Step 5:** Create an Access group named `Members` containing only your own email → group ID.
-- [ ] **Step 6:** Create a self-hosted application with two destinations, `yorkcityharmonisers.com/members` and `yorkcityharmonisers.com/members/*`. Allow only the `Members` group, with One-time PIN as the only login method and a session of one month → application audience (AUD) tag.
-- [ ] **Step 7:** Set seat expiry to one month (Zero Trust > Settings > Admin controls).
+- [x] **Step 6:** Create a self-hosted application with two destinations, `yorkcityharmonisers.com/members` and `yorkcityharmonisers.com/members/*`. Allow only the `Members` group, with One-time PIN as the only login method and a session of one month → application audience (AUD) tag.
+- [x] **Step 7:** Set seat expiry to one month (Zero Trust > Settings > Admin controls).
 - [ ] **Step 8:** Create an API token with only "Access: Organizations, Identity Providers, and Groups Write" on this account. Keep it for Task 6.
 - [ ] **Step 9:** Give the Workers Builds token D1 edit permission, which the default one lacks. Leave the deploy command alone until Task 5.
-- [ ] **Step 10:** Confirm that preview builds are off (Settings > Build > Branch control), and that the build command is `npm run build`, as that runs the safety checks. Confirm too that the build uses the Node version in `.nvmrc` (shown at the top of a build log). It needs 22.18 or later to run the checks; if it's older, set `NODE_VERSION` in the build variables.
+- [x] **Step 10:** Confirm that preview builds are off (Settings > Build > Branch control), and that the build command is `npm run build`, as that runs the safety checks. Confirm too that the build uses the Node version in `.nvmrc` (shown at the top of a build log). It needs 22.18 or later to run the checks; if it's older, set `NODE_VERSION` in the build variables.
 
 ---
 

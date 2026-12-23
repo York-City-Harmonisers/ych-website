@@ -16,13 +16,13 @@
     // Without this, browsers would get the 404 page for the members' area
     "run_worker_first": ["/members", "/members/*"]
   },
-  // PLACEHOLDERS: replace database_id, ACCESS_ISSUER and ACCESS_AUD with the
-  // real values before merging. None of them is a secret.
+  // database_id, ACCESS_ISSUER and ACCESS_AUD identify the choir's Cloudflare
+  // resources. None of them is a secret.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "ych-members",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "d55e70ee-8eaa-426c-aa04-10b3884c2511",
       "migrations_dir": "migrations"
     }
   ],
@@ -33,7 +33,7 @@
     }
   ],
   "vars": {
-    "ACCESS_ISSUER": "https://example.cloudflareaccess.com",
-    "ACCESS_AUD": "replace-with-the-access-application-aud"
+    "ACCESS_ISSUER": "https://yorkcityharmonisers.cloudflareaccess.com",
+    "ACCESS_AUD": "7972fd976a73df21830531f77a3d69ab56ed346875fea69bc88ba50ef2b6065e"
   }
 }
