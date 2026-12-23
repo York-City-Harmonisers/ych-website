@@ -1,16 +1,177 @@
 ---
+import { env } from "cloudflare:workers";
 import MembersLayout from "../../layouts/MembersLayout.astro";
+import { listSongs } from "../../lib/members/library";
 
 export const prerender = false;
+
+const songs = await listSongs(env.DB);
+const sections = [
+  {
+    id: "current-h",
+    heading: "Current songs",
+    songs: songs.filter((song) => song.isCurrent),
+  },
+  {
+    id: "other-h",
+    heading: "Other songs",
+    songs: songs.filter((song) => !song.isCurrent),
+  },
+].filter((section) => section.songs.length > 0);
 ---
 
-<MembersLayout title="Members' area">
-  <section class="section section--flow" aria-labelledby="members-h">
-    <div class="wrap">
-      <div class="page-head">
-        <h1 id="members-h">Members' area</h1>
-        <p class="meta">Songs and recordings are on their way.</p>
+<MembersLayout title="Songs">
+  <section class="section section--flow" aria-labelledby="songs-h">
+    <div class="wrap songs-page">
+      <div class="top">
+        <h1 id="songs-h">Songs</h1>
+        {songs.length > 0 && (
+          <div class="search" id="search" hidden>
+            <label class="field">
+              Search songs
+              <input
+                type="search"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                enterkeyhint="search"
+              />
+            </label>
+            <p class="search__result" id="search-result" role="status" />
+          </div>
+        )}
       </div>
+
+      {songs.length === 0 && <p class="empty">No songs yet.</p>}
+      {sections.map(({ id, heading, songs }) => (
+        <div class="stack-4" data-section>
+          <h2 class="t-h3" id={id}>
+            {heading}
+          </h2>
+          <ul aria-labelledby={id}>
+            {songs.map((song) => (
+              <li data-song>
+                <a
+                  class="song"
+                  href={`/members/songs/${encodeURIComponent(song.id)}`}
+                >
+                  <span class="song__title" data-title>
+                    {song.title}
+                  </span>
+                  {song.credit && (
+                    <span class="muted" data-credit>
+                      {song.credit}
+                    </span>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      <p class="more">
+        <a class="link" href="/members/recordings">
+          Recordings
+        </a>
+        <a class="link" href="/members/documents">
+          Documents
+        </a>
+      </p>
     </div>
   </section>
 </MembersLayout>
+
+<script>
+  import { matchesSearch } from "../../lib/members/library";
+
+  const search = document.querySelector<HTMLElement>("#search");
+  if (search) {
+    const input = search.querySelector("input")!;
+    const result = search.querySelector("#search-result")!;
+    const sections = document.querySelectorAll<HTMLElement>("[data-section]");
+    const songs = [
+      ...document.querySelectorAll<HTMLElement>("[data-song]"),
+    ].map((row) => ({
+      row,
+      title: row.querySelector("[data-title]")!.textContent,
+      credit: row.querySelector("[data-credit]")?.textContent ?? null,
+    }));
+
+    const filter = () => {
+      let count = 0;
+      for (const song of songs) {
+        const matches = matchesSearch(song, input.value);
+        song.row.hidden = !matches;
+        if (matches) count++;
+      }
+      for (const section of sections) {
+        section.hidden = !section.querySelector("[data-song]:not([hidden])");
+      }
+      if (!input.value.trim()) result.textContent = "";
+      else if (count === 0) result.textContent = "No songs match.";
+      else if (count === 1) result.textContent = "1 song matches.";
+      else result.textContent = `${count} songs match.`;
+    };
+
+    search.hidden = false;
+    input.addEventListener("input", filter);
+    // Going back to this page can bring back what was typed.
+    window.addEventListener("pageshow", filter);
+  }
+</script>
+
+<style>
+  .songs-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-7);
+    overflow-wrap: anywhere;
+  }
+  .top {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .top h1 {
+    font-size: var(--t-h1);
+  }
+  .search__result {
+    /* Keeps its line when empty, so the list doesn't move. */
+    min-height: 1.5em;
+    margin-top: var(--s-2);
+    font-size: var(--t-small);
+  }
+  .song {
+    display: grid;
+    gap: var(--s-1) var(--s-5);
+    align-content: center;
+    min-height: 44px;
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .song__title {
+    font-weight: 500;
+  }
+  .song:hover .song__title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+  }
+  .more .link {
+    min-height: 44px;
+  }
+  @media (min-width: 640px) {
+    .top {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+      align-items: end;
+    }
+    .song {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+</style>

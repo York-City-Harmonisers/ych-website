@@ -18,6 +18,25 @@ test("keepPrivate: leaves a route's own Cache-Control alone", () => {
   assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
 });
 
+test("keepPrivate: lets a route's files be kept by the browser only", () => {
+  const cacheControl = (value: string) =>
+    keepPrivate(
+      new Response(null, { headers: { "Cache-Control": value } }),
+    ).headers.get("Cache-Control");
+  assert.equal(cacheControl("private, max-age=3600"), "private, max-age=3600");
+  for (const value of [
+    "public, max-age=3600",
+    "max-age=3600",
+    "",
+    "private, public",
+    "private, s-maxage=3600",
+    'private="set-cookie", max-age=3600',
+    "not-private",
+  ]) {
+    assert.equal(cacheControl(value), "private, no-store", value);
+  }
+});
+
 test("keepPrivate: can change the status, keeping other headers", () => {
   const response = keepPrivate(
     new Response("page", { headers: { "Content-Type": "text/html" } }),

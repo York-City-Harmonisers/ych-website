@@ -75,3 +75,30 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "");
     text-underline-offset: 4px;
   }
 </style>
+
+<style is:global>
+  /* Lets long titles wrap instead of widening the page. */
+  .page-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The kit's .link draws its arrow, and its line, for a link onwards. */
+  .back {
+    display: inline-flex;
+    justify-self: start;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+  }
+  .back:hover {
+    text-decoration-color: currentColor;
+  }
+  /* The kit outlines text it takes for unfinished copy, such as "[SATB]".
+     Here the words come from the database, so they are never that. */
+  [data-placeholder] {
+    outline: none;
+  }
+</style>

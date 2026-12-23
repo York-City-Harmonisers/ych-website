@@ -1,0 +1,29 @@
+---
+import { env } from "cloudflare:workers";
+import TrackList from "../../components/members/TrackList.astro";
+import MembersLayout from "../../layouts/MembersLayout.astro";
+import { listFiles } from "../../lib/members/library";
+
+export const prerender = false;
+
+const documents = await listFiles(env.DB, "document");
+---
+
+<MembersLayout title="Documents">
+  <section class="section section--flow" aria-labelledby="documents-h">
+    <div class="wrap stack-6">
+      <div class="page-head">
+        <a class="back" href="/members">
+          <span aria-hidden="true">←</span> Songs
+        </a>
+        <h1 id="documents-h">Documents</h1>
+      </div>
+
+      {documents.length === 0 ? (
+        <p class="empty">No documents yet.</p>
+      ) : (
+        <TrackList id="documents-h" files={documents} />
+      )}
+    </div>
+  </section>
+</MembersLayout>
