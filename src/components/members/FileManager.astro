@@ -1,0 +1,130 @@
+---
+// Lists of files for admins to edit, put in order and delete.
+import {
+  describeFile,
+  describeFileInGroup,
+  type LibraryFile,
+} from "../../lib/members/library";
+import Ask from "./Ask.astro";
+import FileFields from "./FileFields.astro";
+
+interface Props {
+  kind: "song" | "recording" | "document";
+  /** The page's own address, where its forms are sent. */
+  action: string;
+  lists: { id: string; heading: string; files: LibraryFile[] }[];
+}
+
+const { kind, action, lists } = Astro.props;
+// Documents are always listed newest first.
+const canMove = kind !== "document";
+const sections = lists.map((list) => ({
+  ...list,
+  rows: list.files.map((file, index) => {
+    const name = describeFile(file);
+    const hasOwnName = name !== file.fileName;
+    const inGroup = describeFileInGroup(file);
+    return {
+      file,
+      name,
+      // Files can share a name, so this tells them apart.
+      fileName: hasOwnName ? file.fileName : undefined,
+      href: `/members/files/${encodeURIComponent(file.id)}`,
+      deleteQuestion: `Delete ${inGroup}${hasOwnName ? ` (${file.fileName})` : ""}? This can't be undone.`,
+      canMoveUp: canMove && index > 0,
+      canMoveDown: canMove && index < list.files.length - 1,
+    };
+  }),
+}));
+---
+
+{sections.map(({ id, heading, rows }) => (
+  <div class="stack-4">
+    <h3 class="t-card" id={id}>
+      {heading}
+    </h3>
+    <ul aria-labelledby={id}>
+      {rows.map((row) => (
+        <li class="entry" id={`file-${row.file.id}`} tabindex="-1">
+          <div class="entry__who">
+            <p class="entry__name">
+              <a href={row.href}>{row.name}</a>
+            </p>
+            {row.fileName && <p class="muted">{row.fileName}</p>}
+          </div>
+          <div class="actions">
+            {(row.canMoveUp || row.canMoveDown) && (
+              <form class="actions" method="post" action={action}>
+                <input type="hidden" name="file" value={row.file.id} />
+                {row.canMoveUp && (
+                  <button
+                    class="btn btn--secondary btn--sm"
+                    name="action"
+                    value="move-up"
+                  >
+                    Move up <span class="sr-only">{row.name}</span>
+                  </button>
+                )}
+                {row.canMoveDown && (
+                  <button
+                    class="btn btn--secondary btn--sm"
+                    name="action"
+                    value="move-down"
+                  >
+                    Move down <span class="sr-only">{row.name}</span>
+                  </button>
+                )}
+              </form>
+            )}
+            <Ask
+              id={`delete-${row.file.id}`}
+              label="Delete"
+              about={row.name}
+              question={row.deleteQuestion}
+              yes="Delete file"
+              action={action}
+              fields={{ action: "delete-file", file: row.file.id }}
+            />
+          </div>
+          <details class="edit actions">
+            <summary class="btn btn--secondary btn--sm">
+              Edit <span class="sr-only">{row.name}</span>
+            </summary>
+            <form class="form" method="post" action={action}>
+              <input type="hidden" name="action" value="save-file" />
+              <input type="hidden" name="file" value={row.file.id} />
+              <FileFields kind={kind} file={row.file} />
+              <div class="btn-row">
+                <button class="btn btn--primary" type="submit">
+                  Save file
+                </button>
+              </div>
+            </form>
+          </details>
+        </li>
+      ))}
+    </ul>
+  </div>
+))}
+
+<style>
+  .entry {
+    /* clears the fixed header when the page comes back to this file */
+    scroll-margin-top: calc(var(--nav) + var(--s-5));
+  }
+  .entry__name a {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+  }
+  .entry__name a:hover {
+    text-decoration-color: currentColor;
+  }
+  .edit {
+    display: block;
+    flex-basis: 100%;
+  }
+  .edit .form {
+    padding-block: var(--s-4);
+  }
+</style>

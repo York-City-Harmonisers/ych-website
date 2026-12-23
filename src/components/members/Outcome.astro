@@ -1,0 +1,14 @@
+---
+// What happened to the change just made, at the top of an admin page.
+interface Props {
+  message: string | null;
+}
+
+const { message } = Astro.props;
+---
+
+{message && (
+  <div class="outcome" role="status" tabindex="-1" autofocus>
+    <p class="t-card">{message}</p>
+  </div>
+)}

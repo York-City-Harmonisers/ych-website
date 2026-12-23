@@ -1,5 +1,7 @@
 ---
 import { env, waitUntil } from "cloudflare:workers";
+import Ask from "../../../components/members/Ask.astro";
+import AskDialog from "../../../components/members/AskDialog.astro";
 import MembersLayout from "../../../layouts/MembersLayout.astro";
 import { syncAccessGroup } from "../../../lib/members/access-group";
 import { listMembers } from "../../../lib/members/people";
@@ -7,6 +9,7 @@ import {
   applyChange,
   describeResult,
 } from "../../../lib/members/people-changes";
+import "../../../styles/members-admin.css";
 
 export const prerender = false;
 
@@ -44,7 +47,7 @@ const demoteYourselfQuestion =
 
 <MembersLayout title="People">
   <section class="section section--flow" aria-labelledby="people-h">
-    <div class="wrap people-page">
+    <div class="wrap admin-page">
       <div class="page-head">
         <h1 id="people-h">People</h1>
         <p class="meta">Everyone on this list can use the members' area.</p>
@@ -76,7 +79,7 @@ const demoteYourselfQuestion =
                 https://yorkcityharmonisers.com/members. Enter this email
                 address and we'll send you a code to sign in.
               </blockquote>
-              <p class="copy">
+              <p class="actions copy">
                 <button
                   class="btn btn--secondary btn--sm"
                   type="button"
@@ -143,46 +146,17 @@ const demoteYourselfQuestion =
                 <p class="muted">{person.email}</p>
                 {person.isAdmin && <p class="t-small">Admin</p>}
               </div>
-              <div class="entry__actions">
+              <div class="actions">
                 {person.isAdmin && person.isYou ? (
-                  <>
-                    <button
-                      class="btn btn--secondary btn--sm"
-                      type="button"
-                      data-ask={person.demoteId}
-                      hidden
-                    >
-                      Remove as admin
-                      <span class="sr-only">: {person.name}</span>
-                    </button>
-                    <details>
-                      <summary class="btn btn--secondary btn--sm">
-                        Remove as admin
-                        <span class="sr-only">: {person.name}</span>
-                      </summary>
-                      <form
-                        class="confirm stack-4"
-                        id={person.demoteId}
-                        method="post"
-                        action="/members/admin/people"
-                      >
-                        <input
-                          type="hidden"
-                          name="action"
-                          value="remove-admin"
-                        />
-                        <input
-                          type="hidden"
-                          name="email"
-                          value={person.email}
-                        />
-                        <p>{demoteYourselfQuestion}</p>
-                        <button class="btn btn--primary btn--sm" type="submit">
-                          Stop being an admin
-                        </button>
-                      </form>
-                    </details>
-                  </>
+                  <Ask
+                    id={person.demoteId}
+                    label="Remove as admin"
+                    about={person.name}
+                    question={demoteYourselfQuestion}
+                    yes="Stop being an admin"
+                    action="/members/admin/people"
+                    fields={{ action: "remove-admin", email: person.email }}
+                  />
                 ) : (
                   <form method="post" action="/members/admin/people">
                     <input
@@ -197,32 +171,15 @@ const demoteYourselfQuestion =
                     </button>
                   </form>
                 )}
-                <button
-                  class="btn btn--secondary btn--sm"
-                  type="button"
-                  data-ask={person.removeId}
-                  hidden
-                >
-                  Remove <span class="sr-only">{person.name}</span>
-                </button>
-                <details>
-                  <summary class="btn btn--secondary btn--sm">
-                    Remove <span class="sr-only">{person.name}</span>
-                  </summary>
-                  <form
-                    class="confirm stack-4"
-                    id={person.removeId}
-                    method="post"
-                    action="/members/admin/people"
-                  >
-                    <input type="hidden" name="action" value="remove" />
-                    <input type="hidden" name="email" value={person.email} />
-                    <p>{person.removeQuestion}</p>
-                    <button class="btn btn--primary btn--sm" type="submit">
-                      {person.isYou ? "Remove yourself" : "Remove person"}
-                    </button>
-                  </form>
-                </details>
+                <Ask
+                  id={person.removeId}
+                  label="Remove"
+                  about={person.name}
+                  question={person.removeQuestion}
+                  yes={person.isYou ? "Remove yourself" : "Remove person"}
+                  action="/members/admin/people"
+                  fields={{ action: "remove", email: person.email }}
+                />
               </div>
             </li>
           ))}
@@ -231,52 +188,10 @@ const demoteYourselfQuestion =
     </div>
   </section>
 
-  <dialog id="ask" aria-labelledby="ask-question">
-    <p class="t-lead" id="ask-question"></p>
-    <div class="btn-row">
-      <button class="btn btn--primary" type="submit" id="ask-yes"></button>
-      <form method="dialog">
-        <button class="btn btn--secondary" autofocus>
-          Cancel
-        </button>
-      </form>
-    </div>
-  </dialog>
+  <AskDialog />
 </MembersLayout>
 
 <script>
-  // Without JavaScript, "Remove" opens the question and its button in the row.
-  // With it, they are asked in a dialog, which sends that same form.
-  const dialog = document.querySelector<HTMLDialogElement>("#ask")!;
-  const question = dialog.querySelector("#ask-question")!;
-  const yes = dialog.querySelector("#ask-yes")!;
-
-  for (const button of document.querySelectorAll<HTMLElement>("[data-ask]")) {
-    const form = document.getElementById(button.dataset.ask!)!;
-    form.closest("details")!.hidden = true;
-    button.hidden = false;
-    button.addEventListener("click", () => {
-      question.textContent = form.querySelector("p")!.textContent;
-      yes.textContent = form.querySelector("button")!.textContent;
-      yes.setAttribute("form", form.id);
-      dialog.showModal();
-    });
-  }
-
-  // A second click would replace the first answer, which may say that sign-in
-  // hasn't been updated. This runs after system.js, which stops invalid forms.
-  let sending = false;
-  document.addEventListener("submit", (event) => {
-    const form = event.target as HTMLFormElement;
-    if (event.defaultPrevented || form.method === "dialog") return;
-    if (sending) event.preventDefault();
-    sending = true;
-  });
-  // The Back button can bring the page back as it was left.
-  window.addEventListener("pageshow", () => {
-    sending = false;
-  });
-
   const copy = document.querySelector<HTMLElement>("#copy");
   if (copy) {
     copy.hidden = false;
@@ -297,91 +212,11 @@ const demoteYourselfQuestion =
 </script>
 
 <style>
-  .people-page {
-    display: grid;
-    /* lets long names and addresses wrap instead of widening the page */
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-8);
-    overflow-wrap: anywhere;
-  }
-  .form {
-    max-width: 760px;
-    align-items: start;
-  }
-  .outcome {
-    max-width: 760px;
-    padding: var(--s-5);
-    border-left: 2px solid var(--action);
-    background: var(--surface);
-  }
   .outcome blockquote {
     padding: var(--s-4);
     background: var(--bg);
   }
   .copy {
-    display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--s-3);
-  }
-  .entry {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: start;
-    gap: var(--s-2) var(--s-5);
-    padding-block: var(--s-4);
-    border-bottom: 1px solid var(--line);
-  }
-  .entry__who {
-    flex: 1 1 280px;
-    min-width: 0;
-  }
-  .entry__name {
-    font-weight: 500;
-  }
-  .entry__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2) var(--s-4);
-  }
-  /* These read as text, so they line up with it, and none leads to a new page,
-     so they go without the kit's arrow. */
-  .entry__actions .btn--secondary,
-  .copy .btn {
-    padding-inline: 0;
-  }
-  .entry__actions .btn::after,
-  .copy .btn::after,
-  dialog .btn::after {
-    content: none;
-  }
-  summary {
-    list-style: none;
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-  .confirm {
-    max-width: 320px;
-    padding-block: var(--s-3);
-  }
-  dialog {
-    width: min(480px, calc(100vw - 2 * var(--gut)));
-    padding: var(--s-6);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-lg);
-    background: var(--bg);
-    color: var(--ink);
-    overflow-wrap: anywhere;
-  }
-  dialog::backdrop {
-    background: color-mix(in oklab, var(--p-ink) 50%, transparent);
-  }
-  dialog .btn-row {
-    margin-top: var(--s-5);
-  }
-  dialog form .btn {
-    width: 100%;
   }
 </style>

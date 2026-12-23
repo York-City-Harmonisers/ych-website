@@ -1,0 +1,76 @@
+---
+import { env, waitUntil } from "cloudflare:workers";
+import AskDialog from "../../../../components/members/AskDialog.astro";
+import Outcome from "../../../../components/members/Outcome.astro";
+import SongFields from "../../../../components/members/SongFields.astro";
+import MembersLayout from "../../../../layouts/MembersLayout.astro";
+import { listSongs } from "../../../../lib/members/library";
+import {
+  applyLibraryChange,
+  describeLibraryResult,
+} from "../../../../lib/members/library-changes";
+import "../../../../styles/members-admin.css";
+
+export const prerender = false;
+
+const page = "/members/admin/songs";
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const change = applyLibraryChange(env.DB, env.FILES, form);
+  // Finishes even if the browser stops waiting. The gate handles any error.
+  waitUntil(change.catch(() => {}));
+  const { code, songId } = await change;
+  const next = songId ? `${page}/${songId}` : page;
+  return Astro.redirect(`${next}?result=${code}`, 303);
+}
+
+const message = describeLibraryResult(Astro.url.searchParams.get("result"));
+const songs = await listSongs(env.DB);
+---
+
+<MembersLayout title="Manage songs">
+  <section class="section section--flow" aria-labelledby="songs-h">
+    <div class="wrap admin-page">
+      <div class="page-head">
+        <h1 id="songs-h">Manage songs</h1>
+        <p class="meta">Choose a song to edit it or change its files.</p>
+      </div>
+
+      <Outcome message={message} />
+
+      <div class="stack-5">
+        <h2 class="t-h3">Add a song</h2>
+        <form class="form" method="post" action={page}>
+          <input type="hidden" name="action" value="add-song" />
+          <SongFields />
+          <div class="btn-row">
+            <button class="btn btn--primary" type="submit">
+              Add song
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="stack-5">
+        <h2 class="t-h3">
+          {songs.length === 1 ? "1 song" : `${songs.length} songs`}
+        </h2>
+        <ul>
+          {songs.map((song) => (
+            <li class="entry">
+              <div class="entry__who">
+                <a class="back" href={`${page}/${encodeURIComponent(song.id)}`}>
+                  {song.title}
+                </a>
+                {song.credit && <p class="muted">{song.credit}</p>}
+                {!song.isCurrent && <p class="t-small">Not current</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <AskDialog />
+</MembersLayout>

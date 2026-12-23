@@ -21,6 +21,11 @@ const rehearsals = groupFiles(await listFiles(env.DB, "recording"));
           <span aria-hidden="true">←</span> Songs
         </a>
         <h1 id="recordings-h">Recordings</h1>
+        {Astro.locals.member?.isAdmin && (
+          <a class="back" href="/members/admin/recordings">
+            Edit recordings
+          </a>
+        )}
       </div>
 
       {rehearsals.length === 0 && <p class="empty">No recordings yet.</p>}

@@ -17,6 +17,11 @@ const documents = await listFiles(env.DB, "document");
           <span aria-hidden="true">←</span> Songs
         </a>
         <h1 id="documents-h">Documents</h1>
+        {Astro.locals.member?.isAdmin && (
+          <a class="back" href="/members/admin/documents">
+            Edit documents
+          </a>
+        )}
       </div>
 
       {documents.length === 0 ? (

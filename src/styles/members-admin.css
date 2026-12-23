@@ -1,0 +1,54 @@
+/* What the members' area's admin pages share: a page of sections, the result of
+   a change, and lists of entries with their actions. */
+.admin-page {
+  display: grid;
+  /* lets long names and addresses wrap instead of widening the page */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-8);
+  overflow-wrap: anywhere;
+}
+.admin-page .form {
+  max-width: 760px;
+  align-items: start;
+}
+.outcome {
+  max-width: 760px;
+  padding: var(--s-5);
+  border-left: 2px solid var(--action);
+  background: var(--surface);
+}
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--s-2) var(--s-5);
+  padding-block: var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+.entry__who {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.entry__name {
+  font-weight: 500;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+}
+/* These read as text, so they line up with it, and none leads to a new page,
+   so they go without the kit's arrow. ".btn" twice outranks the kit. */
+.actions .btn.btn--secondary {
+  padding-inline: 0;
+}
+.actions .btn.btn::after {
+  content: none;
+}
+.actions summary {
+  list-style: none;
+}
+.actions summary::-webkit-details-marker {
+  display: none;
+}

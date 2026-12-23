@@ -1,0 +1,71 @@
+---
+import { env, waitUntil } from "cloudflare:workers";
+import AskDialog from "../../../components/members/AskDialog.astro";
+import FileManager from "../../../components/members/FileManager.astro";
+import Outcome from "../../../components/members/Outcome.astro";
+import Uploader from "../../../components/members/Uploader.astro";
+import MembersLayout from "../../../layouts/MembersLayout.astro";
+import {
+  formatRehearsal,
+  groupFiles,
+  listFiles,
+} from "../../../lib/members/library";
+import {
+  applyLibraryChange,
+  describeLibraryResult,
+} from "../../../lib/members/library-changes";
+import "../../../styles/members-admin.css";
+
+export const prerender = false;
+
+const page = "/members/admin/recordings";
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const change = applyLibraryChange(env.DB, env.FILES, form);
+  // Finishes even if the browser stops waiting. The gate handles any error.
+  waitUntil(change.catch(() => {}));
+  const { code, fileId } = await change;
+  const place = fileId ? `#file-${encodeURIComponent(fileId)}` : "";
+  return Astro.redirect(`${page}?result=${code}${place}`, 303);
+}
+
+const message = describeLibraryResult(Astro.url.searchParams.get("result"));
+const recordings = await listFiles(env.DB, "recording");
+const lists = groupFiles(recordings).map(({ name, files }, index) => ({
+  id: `rehearsal-${index}`,
+  heading: name ? formatRehearsal(name) : "Other recordings",
+  files,
+}));
+---
+
+<MembersLayout title="Manage recordings">
+  <section class="section section--flow" aria-labelledby="recordings-h">
+    <div class="wrap admin-page">
+      <div class="page-head">
+        <h1 id="recordings-h">Manage recordings</h1>
+        <a class="back" href="/members/recordings">
+          See them as members do
+        </a>
+      </div>
+
+      <Outcome message={message} />
+
+      <div class="stack-5">
+        <h2 class="t-h3">Upload recordings</h2>
+        <p>A recording without a name is listed by its file name.</p>
+        <Uploader kind="recording" page={page} />
+      </div>
+
+      <div class="stack-6">
+        <h2 class="t-h3">
+          {recordings.length === 1
+            ? "1 recording"
+            : `${recordings.length} recordings`}
+        </h2>
+        <FileManager kind="recording" action={page} lists={lists} />
+      </div>
+    </div>
+  </section>
+
+  <AskDialog />
+</MembersLayout>

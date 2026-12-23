@@ -1,0 +1,100 @@
+---
+// The boxes for a file's details, both before it is uploaded and after. Parts,
+// labels and groups are free text, with suggestions from the song page's lists.
+import { maxLengths, type LibraryFile } from "../../lib/members/library";
+
+interface Props {
+  kind: "song" | "recording" | "document";
+  /** Left out in the uploader, which fills in the file's name itself. */
+  file?: LibraryFile;
+}
+
+const { kind, file } = Astro.props;
+---
+
+{kind === "song" ? (
+  <label class="field">
+    <span>
+      Kind{" "}
+      <span class="sr-only" data-file-name>
+        {file?.fileName}
+      </span>
+    </span>
+    <select name="kind">
+      <option value="track" selected={file?.kind === "track"}>
+        Learning track
+      </option>
+      <option value="score" selected={file?.kind === "score"}>
+        Score
+      </option>
+    </select>
+  </label>
+) : (
+  <input type="hidden" name="kind" value={kind} />
+)}
+{kind === "recording" && (
+  <label class="field">
+    <span>
+      Rehearsal date
+      <span class="sr-only" data-file-name>
+        {file?.fileName}
+      </span>
+    </span>
+    <input
+      type="date"
+      name="group"
+      required
+      value={file?.groupName}
+      data-error="Enter the rehearsal date."
+    />
+  </label>
+)}
+{kind === "song" && (
+  <label class="field">
+    <span>
+      Part{" "}
+      <span class="sr-only" data-file-name>
+        {file?.fileName}
+      </span>
+    </span>
+    <input
+      name="part"
+      list="parts"
+      maxlength={maxLengths.detail}
+      autocomplete="off"
+      value={file?.part}
+    />
+  </label>
+)}
+<label class="field">
+  <span>
+    {kind === "song" ? "Label" : "Name"}
+    <span class="sr-only" data-file-name>
+      {file?.fileName}
+    </span>
+  </span>
+  <input
+    name="label"
+    list={kind === "song" ? "labels" : undefined}
+    maxlength={maxLengths.detail}
+    autocomplete="off"
+    value={file?.label}
+  />
+</label>
+{kind === "song" && (
+  <label class="field">
+    <span>
+      Group{" "}
+      <span class="sr-only" data-file-name>
+        {file?.fileName}
+      </span>
+    </span>
+    <input
+      name="group"
+      list="groups"
+      maxlength={maxLengths.detail}
+      autocomplete="off"
+      value={file?.groupName}
+    />
+  </label>
+)}

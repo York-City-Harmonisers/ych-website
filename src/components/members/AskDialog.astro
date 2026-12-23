@@ -1,0 +1,75 @@
+---
+// Goes once on each admin page. It asks the questions of the page's <Ask />
+// buttons, and stops any form on the page being sent twice.
+---
+
+<dialog id="ask" aria-labelledby="ask-question">
+  <p class="t-lead" id="ask-question"></p>
+  <div class="btn-row">
+    <button class="btn btn--primary" type="submit" id="ask-yes"></button>
+    <form method="dialog">
+      <button class="btn btn--secondary" autofocus>
+        Cancel
+      </button>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#ask")!;
+  const question = dialog.querySelector("#ask-question")!;
+  const yes = dialog.querySelector("#ask-yes")!;
+
+  for (const button of document.querySelectorAll<HTMLElement>("[data-ask]")) {
+    const form = document.getElementById(button.dataset.ask!)!;
+    form.closest("details")!.hidden = true;
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      question.textContent = form.querySelector("p")!.textContent;
+      yes.textContent = form.querySelector("button")!.textContent;
+      yes.setAttribute("form", form.id);
+      dialog.showModal();
+    });
+  }
+
+  // A second click would replace the first answer, which may say that something
+  // went wrong. This runs after system.js, which stops invalid forms. It only
+  // lasts a while, as the browser's Stop button leaves the page as it was.
+  const blockFor = 30_000;
+  let sentAt = -Infinity;
+  document.addEventListener("submit", (event) => {
+    const form = event.target as HTMLFormElement;
+    if (event.defaultPrevented || form.method === "dialog") return;
+    if (performance.now() - sentAt < blockFor) event.preventDefault();
+    else sentAt = performance.now();
+  });
+  // The Back button can bring the page back as it was left.
+  window.addEventListener("pageshow", () => {
+    sentAt = -Infinity;
+  });
+</script>
+
+<style>
+  dialog {
+    width: min(480px, calc(100vw - 2 * var(--gut)));
+    padding: var(--s-6);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-lg);
+    background: var(--bg);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  dialog::backdrop {
+    background: color-mix(in oklab, var(--p-ink) 50%, transparent);
+  }
+  .btn-row {
+    margin-top: var(--s-5);
+  }
+  /* neither leads to a new page; ".btn" twice outranks the kit's arrow */
+  .btn.btn::after {
+    content: none;
+  }
+  form .btn {
+    width: 100%;
+  }
+</style>

@@ -29,6 +29,14 @@ const lists = songFileLists(files);
         )}
         {song?.credit && <p class="meta">{song.credit}</p>}
         {song?.notes && <p class="notes">{song.notes}</p>}
+        {song && Astro.locals.member?.isAdmin && (
+          <a
+            class="back"
+            href={`/members/admin/songs/${encodeURIComponent(song.id)}`}
+          >
+            Edit song
+          </a>
+        )}
       </div>
 
       {song && files.length === 0 && (

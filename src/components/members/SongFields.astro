@@ -1,0 +1,56 @@
+---
+// The boxes for a song's details, for both adding and editing one.
+import { maxLengths, type Song } from "../../lib/members/library";
+
+interface Props {
+  song?: Song;
+}
+
+const { song } = Astro.props;
+---
+
+<label class="field">
+  Title
+  <input
+    name="title"
+    required
+    maxlength={maxLengths.title}
+    autocomplete="off"
+    pattern=".*\S.*"
+    data-error="Enter the song's title."
+    value={song?.title}
+  />
+</label>
+<label class="field">
+  Composer or arranger (optional)
+  <input
+    name="credit"
+    maxlength={maxLengths.credit}
+    autocomplete="off"
+    value={song?.credit}
+  />
+</label>
+<label class="field field--full">
+  Notes for members (optional)
+  <textarea name="notes" maxlength={maxLengths.notes} set:text={song?.notes} />
+</label>
+<p>
+  <label class="check">
+    <input
+      class="m-check"
+      type="checkbox"
+      name="current"
+      checked={song?.isCurrent ?? true}
+    />
+    Current song, listed before the others
+  </label>
+</p>
+
+<style>
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 44px;
+  }
+</style>

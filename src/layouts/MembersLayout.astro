@@ -12,6 +12,9 @@ const { member } = Astro.locals;
 const adminLinks = [
   { href: "/members", label: "Members' area" },
   { href: "/members/admin/people", label: "People" },
+  { href: "/members/admin/songs", label: "Songs" },
+  { href: "/members/admin/recordings", label: "Recordings" },
+  { href: "/members/admin/documents", label: "Documents" },
 ];
 const currentPath = Astro.url.pathname.replace(/\/$/, "");
 ---
@@ -26,7 +29,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "");
       <div class="wrap account__row">
         <span>{member.name}</span>
         {member.isAdmin && (
-          <nav class="account__links" aria-label="Members' area">
+          <nav class="account__links" aria-label="Admin">
             {adminLinks.map(({ href, label }) => (
               <a
                 href={href}
@@ -56,8 +59,9 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "");
     column-gap: var(--s-5);
     font-size: var(--t-label);
   }
-  .account__row > * {
-    padding-block: var(--s-4);
+  .account__row {
+    align-items: baseline;
+    padding-block: var(--s-1);
     overflow-wrap: anywhere;
   }
   .account__links {
@@ -70,6 +74,9 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "");
     text-decoration-color: currentColor;
   }
   .account a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     text-decoration: underline;
     text-decoration-color: var(--line-strong);
     text-underline-offset: 4px;
