@@ -24,7 +24,7 @@ test("describeDriveFile: tracks", () => {
   const cases: [string, object][] = [
     [
       "New York, New York/New York, New York - Lead Predominant.mp3",
-      { song: "New York, New York", part: "Lead", label: "Predominant" },
+      { song: "New York, New York", part: "Lead", label: "predominant" },
     ],
     [
       "New York, New York/New York, New York.mp3",
@@ -35,7 +35,7 @@ test("describeDriveFile: tracks", () => {
       {
         song: "God Only Knows",
         part: "Baritone",
-        label: "Left",
+        label: "left",
         group: "GOK - Bb Major (Chorus key)",
       },
     ],
@@ -44,7 +44,7 @@ test("describeDriveFile: tracks", () => {
       {
         song: "God Only Knows",
         part: "Tenor",
-        label: "Missing",
+        label: "missing",
         group: "GOK - A Major",
       },
     ],
@@ -53,7 +53,7 @@ test("describeDriveFile: tracks", () => {
       {
         song: "Songbird",
         part: "Bass",
-        label: "Missing",
+        label: "missing",
         group: "Metronome Teach Tracks",
       },
     ],
@@ -79,7 +79,7 @@ test("describeDriveFile: tracks", () => {
         song: "Music of the Night",
         isCurrent: false,
         part: "Baritone",
-        label: "Predominant",
+        label: "predominant",
         group: "Audition Section",
       },
     ],

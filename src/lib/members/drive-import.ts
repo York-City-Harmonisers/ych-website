@@ -66,9 +66,9 @@ const parts: Record<string, string[]> = {
   Bass: ["bass"],
 };
 const labels: Record<string, string[]> = {
-  Predominant: ["predominant", "predom"],
-  Left: ["left"],
-  Missing: ["missing", "no"],
+  predominant: ["predominant", "predom"],
+  left: ["left"],
+  missing: ["missing", "no"],
 };
 // Folders that hold songs' folders, rather than being a song's.
 const songShelves = ["ARCHIVED", "Christmas Repertoire"];

@@ -455,15 +455,15 @@ Accept mp3, m4a, wav, pdf, jpg, jpeg, png and webp as inline; doc, docx, xls, xl
 
 | Path                                                                      | Song                             | Part     | Label       | Group                       |
 | ------------------------------------------------------------------------- | -------------------------------- | -------- | ----------- | --------------------------- |
-| `New York, New York/New York, New York - Lead Predominant.mp3`            | New York, New York               | Lead     | Predominant |                             |
+| `New York, New York/New York, New York - Lead Predominant.mp3`            | New York, New York               | Lead     | predominant |                             |
 | `New York, New York/New York, New York.mp3`                               | New York, New York               | Full mix |             |                             |
-| `God Only Knows/GOK - Bb Major (Chorus key)/GOK - Baritone Left (Bb).mp3` | God Only Knows                   | Baritone | Left        | GOK - Bb Major (Chorus key) |
-| `God Only Knows/GOK - A Major/God Only Knows - No Tenor.mp3`              | God Only Knows                   | Tenor    | Missing     | GOK - A Major               |
-| `Songbird/Metronome Teach Tracks/Bass Missing Metro.mp3`                  | Songbird                         | Bass     | Missing     | Metronome Teach Tracks      |
+| `God Only Knows/GOK - Bb Major (Chorus key)/GOK - Baritone Left (Bb).mp3` | God Only Knows                   | Baritone | left        | GOK - Bb Major (Chorus key) |
+| `God Only Knows/GOK - A Major/God Only Knows - No Tenor.mp3`              | God Only Knows                   | Tenor    | missing     | GOK - A Major               |
+| `Songbird/Metronome Teach Tracks/Bass Missing Metro.mp3`                  | Songbird                         | Bass     | missing     | Metronome Teach Tracks      |
 | `Can't Buy Me Love/CBML Left Predominant/Bari.mp3`                        | Can't Buy Me Love                | Baritone |             | CBML Left Predominant       |
 | `Christmas Repertoire/We Wish You a Merry Christmas/WWYAMC BARI.mp3`      | We Wish You a Merry Christmas    | Baritone |             |                             |
 | `The Parting Glass/THE-PARTING-GLASS-SOP.mp3`                             | The Parting Glass                | Soprano  |             |                             |
-| `ARCHIVED/Music of the Night/Audition Section/BaritonePredom(cut).mp3`    | Music of the Night (not current) | Baritone | Predominant | Audition Section            |
+| `ARCHIVED/Music of the Night/Audition Section/BaritonePredom(cut).mp3`    | Music of the Night (not current) | Baritone | predominant | Audition Section            |
 | `Songbird/SONGBIRD.pdf`                                                   | Songbird (score)                 |          |             |                             |
 
 Also: `Recordings/<folder containing 28-04-26>/4 Parting Glass.mp3` is a recording with group `2026-04-28`. `Resources/**/*.pdf` is a document. Everything under `Meeting Minutes/` and `Google Forms/`, and every type `fileTypeFor` rejects, → `null`.

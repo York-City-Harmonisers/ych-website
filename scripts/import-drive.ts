@@ -19,6 +19,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join, relative, sep } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { parseArgs, promisify } from "node:util";
 import {
   buildImportList,
@@ -75,6 +76,11 @@ const target = [
   ...(options.profile ? ["--profile", options.profile] : []),
   ...(options["persist-to"] ? ["--persist-to", options["persist-to"]] : []),
 ];
+// Someone signed in to several accounts could otherwise reach the wrong one.
+const [, accountId] =
+  /"CF_ACCOUNT_ID":\s*"(\w+)"/.exec(readFileSync("wrangler.jsonc", "utf8")) ??
+  stop("wrangler.jsonc has no CF_ACCOUNT_ID.");
+const env = { ...process.env, CLOUDFLARE_ACCOUNT_ID: accountId };
 async function wrangler(...args: string[]): Promise<string> {
   const program = "node_modules/wrangler/bin/wrangler.js";
   const { stdout } = await run(
@@ -82,6 +88,7 @@ async function wrangler(...args: string[]): Promise<string> {
     [program, ...args, ...target],
     {
       maxBuffer: 50_000_000,
+      env,
     },
   );
   return stdout;
@@ -136,27 +143,34 @@ async function upload() {
   const waiting = wanted.files.filter(({ id }) => !done.has(id));
   let count = wanted.files.length - waiting.length;
   const failed: string[] = [];
-  async function work() {
-    for (let file = waiting.shift(); file; file = waiting.shift()) {
-      try {
-        await wrangler(
-          ...["r2", "object", "put", `ych-members-files/${file.r2Key}`],
-          ...["--file", join(folder, file.path)],
-          ...["--content-type", file.contentType],
-        );
-        if (options.remote) appendFileSync(doneFile, `${file.id}\n`);
-        console.log(`${++count} of ${wanted.files.length}: ${file.path}`);
-      } catch (error) {
-        failed.push(`${file.path}: ${(error as Error).message}`);
+  async function send(file: (typeof waiting)[number], triesLeft = 3) {
+    try {
+      await wrangler(
+        ...["r2", "object", "put", `ych-members-files/${file.r2Key}`],
+        ...["--file", join(folder, file.path)],
+        ...["--content-type", file.contentType],
+      );
+      if (options.remote) appendFileSync(doneFile, `${file.id}\n`);
+      console.log(`${++count} of ${wanted.files.length}: ${file.path}`);
+    } catch (error) {
+      // Connections drop, and local storage can be busy.
+      if (triesLeft > 1) {
+        await setTimeout(1000);
+        return send(file, triesLeft - 1);
       }
+      failed.push(`${file.path}: ${(error as Error).message}`);
     }
+  }
+  async function work() {
+    for (let file = waiting.shift(); file; file = waiting.shift())
+      await send(file);
   }
   await Promise.all([work(), work(), work(), work()]);
   // The rows go last, so the library never lists a file that isn't there.
   if (failed.length > 0)
     stop(
       ...failed,
-      `${failed.length} files didn't upload, so nothing was added to the library. Run this again.`,
+      `Didn't upload: ${failed.length}. Nothing was added to the library. Run this again.`,
     );
 
   const sqlFile = "import/rows.sql";
