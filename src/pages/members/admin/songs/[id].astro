@@ -15,7 +15,8 @@ import {
 import {
   applyLibraryChange,
   deleteSongQuestion,
-  describeLibraryResult,
+  findLibraryResult,
+  resultAddress,
 } from "../../../../lib/members/library-changes";
 import "../../../../styles/members-admin.css";
 
@@ -29,17 +30,16 @@ if (Astro.request.method === "POST") {
   const change = applyLibraryChange(env.DB, env.FILES, form);
   // Finishes even if the browser stops waiting. The gate handles any error.
   waitUntil(change.catch(() => {}));
-  const { code, fileId, songDeleted } = await change;
-  const next = songDeleted ? allSongs : page;
-  const place = fileId ? `#file-${encodeURIComponent(fileId)}` : "";
-  return Astro.redirect(`${next}?result=${code}${place}`, 303);
+  const result = await change;
+  const next = result.songDeleted ? allSongs : page;
+  return Astro.redirect(resultAddress(next, result), 303);
 }
 
-const message = describeLibraryResult(Astro.url.searchParams.get("result"));
 const found = await getSong(env.DB, id);
 if (!found) Astro.response.status = 404;
 const song = found?.song;
 const files = found?.files ?? [];
+const result = findLibraryResult(Astro.url.searchParams, files);
 const suggestions = Object.entries(await listSuggestions(env.DB));
 ---
 
@@ -62,7 +62,7 @@ const suggestions = Object.entries(await listSuggestions(env.DB));
         )}
       </div>
 
-      <Outcome message={message} />
+      {result && !result.fileId && <Outcome message={result.message} />}
 
       {song && (
         <>
@@ -84,6 +84,7 @@ const suggestions = Object.entries(await listSuggestions(env.DB));
               kind="song"
               action={page}
               lists={songFileLists(files)}
+              result={result}
             />
           </div>
 
@@ -118,7 +119,8 @@ const suggestions = Object.entries(await listSuggestions(env.DB));
                 fields={{
                   action: "delete-song",
                   song: song.id,
-                  files: String(files.length),
+                  // so that a file added since isn't deleted unseen
+                  files: files.map((file) => file.id).join(),
                 }}
               />
             </div>

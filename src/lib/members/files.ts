@@ -48,16 +48,29 @@ export function fileTypeFor(fileName: string): FileType | null {
 // Cloudflare refuses requests over 100 MB.
 const maxBytes = 95_000_000;
 
-/** Why an upload wasn't saved, and what to tell the admin. */
-export const uploadProblems = {
+/** Why an upload wasn't saved. */
+const uploadProblems = {
   type: "This file type isn't supported.",
-  size: "This file is over 95 MB. Try exporting it as an MP3.",
+  size: "This file is over 95 MB.",
   empty: "This file is empty.",
   song: "This song isn't in the library any more.",
   details: "Check this file's details, then try again.",
   failed: "This didn't upload. Try again.",
 };
 export type UploadProblem = keyof typeof uploadProblems;
+
+/** What to tell the admin about it. */
+export function describeUploadProblem(
+  problem: UploadProblem,
+  fileName: string,
+): string {
+  const canBeMp3 = problem === "size" && isAudio(fileName);
+  return `${uploadProblems[problem]}${canBeMp3 ? " Try exporting it as an MP3." : ""}`;
+}
+
+export function isAudio(fileName: string): boolean {
+  return Boolean(fileTypeFor(fileName)?.contentType.startsWith("audio/"));
+}
 
 /** What can be told from a file's name and size, before sending it. */
 export function findFileProblem(

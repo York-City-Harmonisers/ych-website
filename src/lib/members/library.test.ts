@@ -13,6 +13,7 @@ import {
   listSuggestions,
   matchesSearch,
   moveFile,
+  moveGroup,
   songFileLists,
   updateFile,
   updateSong,
@@ -197,10 +198,17 @@ test("describeFileInGroup: adds the group, so two full mixes differ", () => {
     "Full mix, A major",
   );
   assert.equal(
-    describeFileInGroup(file({ ...mix, groupName: "2026-04-28" })),
+    describeFileInGroup(
+      file({ ...mix, kind: "recording", groupName: "2026-04-28" }),
+    ),
     "Full mix, 28 April 2026",
   );
   assert.equal(describeFileInGroup(file(mix)), "Full mix");
+  // only a recording's group is a date
+  assert.equal(
+    describeFileInGroup(file({ ...mix, groupName: "2026-04-28" })),
+    "Full mix, 2026-04-28",
+  );
 });
 
 test("formatRehearsal: a date in words, or anything else as it is", () => {
@@ -249,11 +257,35 @@ test("songFileLists: tracks then scores, by group, each with its own id", () => 
     file({ id: "3" }),
   ]);
   assert.deepEqual(
-    lists.map(({ id, heading, files }) => [id, heading, ids(files)]),
+    lists.map(({ files, ...list }) => ({ ...list, files: ids(files) })),
     [
-      ["track-0", "Learning tracks: A major", ["2"]],
-      ["track-1", "Learning tracks", ["3"]],
-      ["score-0", "Scores", ["1"]],
+      {
+        id: "track-0",
+        heading: "Learning tracks: A major",
+        kind: "track",
+        groupName: "A major",
+        canMoveUp: false,
+        canMoveDown: true,
+        files: ["2"],
+      },
+      {
+        id: "track-1",
+        heading: "Learning tracks",
+        kind: "track",
+        groupName: null,
+        canMoveUp: true,
+        canMoveDown: false,
+        files: ["3"],
+      },
+      {
+        id: "score-0",
+        heading: "Scores",
+        kind: "score",
+        groupName: null,
+        canMoveUp: false,
+        canMoveDown: false,
+        files: ["1"],
+      },
     ],
   );
 });
@@ -400,6 +432,54 @@ test("moveFile: recordings move within their rehearsal", async () => {
     "april",
   ]);
   assert.equal((await getFile(db, "document"))?.position, 4);
+});
+
+test("moveGroup: swaps with the next group of its song and kind", async () => {
+  db = createTestDb();
+  await addSong("a", "A");
+  await addSong("b", "B");
+  // mixed together, with places shared and missing
+  await addFile("x1", "track", { song: "a", group: "X" });
+  await addFile("s1", "score", { song: "a", group: "Y" });
+  await addFile("n1", "track", { song: "a" });
+  await addFile("y1", "track", { song: "a", group: "Y", position: 5 });
+  await addFile("x2", "track", { song: "a", group: "X", position: 5 });
+  await addFile("n2", "track", { song: "a", position: 6 });
+  await addFile("s2", "score", { song: "a", group: "X", position: 9 });
+  await addFile("elsewhere", "track", { song: "b", group: "X", position: 5 });
+  const order = async (kind = "track") => {
+    const { files } = (await getSong(db, "a"))!;
+    return groupFiles(files.filter((file) => file.kind === kind))
+      .map((group) => ids(group.files).join(" "))
+      .join(" | ");
+  };
+  assert.equal(await order(), "x1 x2 | n1 n2 | y1");
+
+  assert.equal(await moveGroup(db, "a", "track", "Y", "up"), true);
+  assert.equal(await order(), "x1 x2 | y1 | n1 n2");
+  assert.equal(await moveGroup(db, "a", "track", null, "up"), true);
+  assert.equal(await order(), "x1 x2 | n1 n2 | y1");
+  assert.equal(await moveGroup(db, "a", "track", "X", "down"), true);
+  assert.equal(await order(), "n1 n2 | x1 x2 | y1");
+  assert.equal(await moveGroup(db, "a", "score", "X", "up"), true);
+  assert.equal(await order("score"), "s2 | s1");
+
+  for (const [kind, group, direction] of [
+    ["track", null, "up"],
+    ["track", "Y", "down"],
+    ["score", "X", "up"],
+    ["track", "nope", "up"],
+    ["recording", null, "up"],
+  ] as const) {
+    assert.equal(await moveGroup(db, "a", kind, group, direction), false);
+  }
+  assert.equal(await moveGroup(db, "nope", "track", "X", "down"), false);
+  assert.equal(await order(), "n1 n2 | x1 x2 | y1");
+  assert.equal(await order("score"), "s2 | s1");
+  assert.equal((await getFile(db, "elsewhere"))?.position, 5);
+  // and the files can still be moved one by one
+  assert.equal(await moveFile(db, "x2", "up"), true);
+  assert.equal(await order(), "n1 n2 | x2 x1 | y1");
 });
 
 test("listSuggestions: what songs' files already use, once each", async () => {

@@ -4,7 +4,8 @@ import type { Db } from "./people.ts";
 import {
   applyLibraryChange,
   deleteSongQuestion,
-  describeLibraryResult,
+  findLibraryResult,
+  resultAddress,
 } from "./library-changes.ts";
 import { getFile, getSong, listSongs } from "./library.ts";
 import { createTestDb } from "./test-db.ts";
@@ -110,19 +111,19 @@ test("deleting a file", async () => {
 
 test("deleting a song", async () => {
   assert.deepEqual(
-    await send({ action: "delete-song", song: "a", files: "2" }),
+    await send({ action: "delete-song", song: "a", files: "1,2" }),
     { code: "deleted", songDeleted: true },
   );
   assert.deepEqual(removed.sort(), ["k1", "k2"]);
   assert.equal((await listSongs(db)).length, 1);
   assert.equal(
-    (await send({ action: "delete-song", song: "a", files: "0" })).code,
+    (await send({ action: "delete-song", song: "a", files: "" })).code,
     "not-found",
   );
 });
 
-test("a song isn't deleted if it has other files than the question said", async () => {
-  for (const files of ["0", "1", "3", ""]) {
+test("a song isn't deleted if it has files that the question didn't count", async () => {
+  for (const files of ["", "1", "1,3", "nope"]) {
     assert.deepEqual(await send({ action: "delete-song", song: "a", files }), {
       code: "files-changed",
     });
@@ -148,9 +149,53 @@ test("deleteSongQuestion: counts the files", () => {
   );
 });
 
-test("describeLibraryResult: only our own codes", () => {
-  assert.equal(describeLibraryResult("saved"), "Saved.");
-  assert.equal(describeLibraryResult(null), null);
-  assert.equal(describeLibraryResult("<b>"), null);
-  assert.equal(describeLibraryResult("toString"), null);
+test("moving a group leads back to its first file", async () => {
+  await db.prepare("UPDATE files SET group_name = 'B' WHERE id = '2'").run();
+  const move = { song: "a", kind: "track", file: "1", group: "" };
+  assert.deepEqual(await send({ ...move, action: "move-group-down" }), {
+    code: "group-moved",
+    fileId: "1",
+  });
+  assert.equal((await getSong(db, "a"))?.files[0].id, "2");
+  assert.deepEqual(await send({ ...move, action: "move-group-down" }), {
+    code: "not-moved",
+  });
+  assert.equal(
+    (await send({ ...move, action: "move-group-up" })).code,
+    "group-moved",
+  );
+  assert.equal((await getSong(db, "a"))?.files[0].id, "1");
+});
+
+test("findLibraryResult: only our own codes, by a file that is on the page", () => {
+  const find = (query: string) =>
+    findLibraryResult(new URLSearchParams(query), [{ id: "1" }]);
+  assert.deepEqual(find("result=moved&at=1"), {
+    message: "Moved.",
+    fileId: "1",
+    isAboutGroup: false,
+  });
+  assert.deepEqual(find("result=group-moved&at=1"), {
+    message: "Moved.",
+    fileId: "1",
+    isAboutGroup: true,
+  });
+  for (const query of ["result=saved", "result=saved&at=gone"]) {
+    assert.deepEqual(find(query), {
+      message: "Saved.",
+      fileId: null,
+      isAboutGroup: false,
+    });
+  }
+  for (const query of ["", "at=1", "result=%3Cb%3E", "result=toString"]) {
+    assert.equal(find(query), null);
+  }
+});
+
+test("resultAddress: the code, and the file if there is one", () => {
+  assert.equal(resultAddress("/p", { code: "saved" }), "/p?result=saved");
+  assert.equal(
+    resultAddress("/p", { code: "moved", fileId: "a&b" }),
+    "/p?result=moved&at=a%26b",
+  );
 });

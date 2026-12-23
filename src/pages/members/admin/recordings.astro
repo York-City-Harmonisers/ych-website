@@ -12,7 +12,8 @@ import {
 } from "../../../lib/members/library";
 import {
   applyLibraryChange,
-  describeLibraryResult,
+  findLibraryResult,
+  resultAddress,
 } from "../../../lib/members/library-changes";
 import "../../../styles/members-admin.css";
 
@@ -24,13 +25,11 @@ if (Astro.request.method === "POST") {
   const change = applyLibraryChange(env.DB, env.FILES, form);
   // Finishes even if the browser stops waiting. The gate handles any error.
   waitUntil(change.catch(() => {}));
-  const { code, fileId } = await change;
-  const place = fileId ? `#file-${encodeURIComponent(fileId)}` : "";
-  return Astro.redirect(`${page}?result=${code}${place}`, 303);
+  return Astro.redirect(resultAddress(page, await change), 303);
 }
 
-const message = describeLibraryResult(Astro.url.searchParams.get("result"));
 const recordings = await listFiles(env.DB, "recording");
+const result = findLibraryResult(Astro.url.searchParams, recordings);
 const lists = groupFiles(recordings).map(({ name, files }, index) => ({
   id: `rehearsal-${index}`,
   heading: name ? formatRehearsal(name) : "Other recordings",
@@ -48,7 +47,7 @@ const lists = groupFiles(recordings).map(({ name, files }, index) => ({
         </a>
       </div>
 
-      <Outcome message={message} />
+      {result && !result.fileId && <Outcome message={result.message} />}
 
       <div class="stack-5">
         <h2 class="t-h3">Upload recordings</h2>
@@ -62,7 +61,12 @@ const lists = groupFiles(recordings).map(({ name, files }, index) => ({
             ? "1 recording"
             : `${recordings.length} recordings`}
         </h2>
-        <FileManager kind="recording" action={page} lists={lists} />
+        <FileManager
+          kind="recording"
+          action={page}
+          lists={lists}
+          result={result}
+        />
       </div>
     </div>
   </section>

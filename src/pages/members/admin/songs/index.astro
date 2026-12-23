@@ -7,7 +7,8 @@ import MembersLayout from "../../../../layouts/MembersLayout.astro";
 import { listSongs } from "../../../../lib/members/library";
 import {
   applyLibraryChange,
-  describeLibraryResult,
+  findLibraryResult,
+  resultAddress,
 } from "../../../../lib/members/library-changes";
 import "../../../../styles/members-admin.css";
 
@@ -19,12 +20,12 @@ if (Astro.request.method === "POST") {
   const change = applyLibraryChange(env.DB, env.FILES, form);
   // Finishes even if the browser stops waiting. The gate handles any error.
   waitUntil(change.catch(() => {}));
-  const { code, songId } = await change;
-  const next = songId ? `${page}/${songId}` : page;
-  return Astro.redirect(`${next}?result=${code}`, 303);
+  const result = await change;
+  const next = result.songId ? `${page}/${result.songId}` : page;
+  return Astro.redirect(resultAddress(next, result), 303);
 }
 
-const message = describeLibraryResult(Astro.url.searchParams.get("result"));
+const result = findLibraryResult(Astro.url.searchParams, []);
 const songs = await listSongs(env.DB);
 ---
 
@@ -36,7 +37,7 @@ const songs = await listSongs(env.DB);
         <p class="meta">Choose a song to edit it or change its files.</p>
       </div>
 
-      <Outcome message={message} />
+      <Outcome message={result?.message ?? null} />
 
       <div class="stack-5">
         <h2 class="t-h3">Add a song</h2>

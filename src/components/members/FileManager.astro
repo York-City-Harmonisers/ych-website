@@ -5,21 +5,45 @@ import {
   describeFileInGroup,
   type LibraryFile,
 } from "../../lib/members/library";
+import type { LibraryResult } from "../../lib/members/library-changes";
 import Ask from "./Ask.astro";
 import FileFields from "./FileFields.astro";
+import Outcome from "./Outcome.astro";
 
 interface Props {
   kind: "song" | "recording" | "document";
   /** The page's own address, where its forms are sent. */
   action: string;
-  lists: { id: string; heading: string; files: LibraryFile[] }[];
+  lists: {
+    id: string;
+    heading: string;
+    files: LibraryFile[];
+    /** Only a song's groups can be moved. */
+    kind?: string;
+    groupName?: string | null;
+    canMoveUp?: boolean;
+    canMoveDown?: boolean;
+  }[];
+  /** Shown beside the file or group it is about, if it is about one. */
+  result: LibraryResult | null;
 }
 
-const { kind, action, lists } = Astro.props;
+const { kind, action, lists, result } = Astro.props;
 // Documents are always listed newest first.
 const canMove = kind !== "document";
 const sections = lists.map((list) => ({
   ...list,
+  message:
+    result?.isAboutGroup && list.files.some(({ id }) => id === result.fileId)
+      ? result.message
+      : null,
+  // Sent with the form that moves the group.
+  groupFields: {
+    song: list.files[0].songId ?? "",
+    kind: list.kind ?? "",
+    group: list.groupName ?? "",
+    file: list.files[0].id,
+  },
   rows: list.files.map((file, index) => {
     const name = describeFile(file);
     const hasOwnName = name !== file.fileName;
@@ -27,6 +51,10 @@ const sections = lists.map((list) => ({
     return {
       file,
       name,
+      message:
+        !result?.isAboutGroup && result?.fileId === file.id
+          ? result.message
+          : null,
       // Files can share a name, so this tells them apart.
       fileName: hasOwnName ? file.fileName : undefined,
       href: `/members/files/${encodeURIComponent(file.id)}`,
@@ -38,14 +66,47 @@ const sections = lists.map((list) => ({
 }));
 ---
 
-{sections.map(({ id, heading, rows }) => (
+{sections.map(({ id, heading, rows, ...group }) => (
   <div class="stack-4">
-    <h3 class="t-card" id={id}>
-      {heading}
-    </h3>
+    <Outcome message={group.message} />
+    <div class="group">
+      <h3 class="t-card" id={id}>
+        {heading}
+      </h3>
+      {(group.canMoveUp || group.canMoveDown) && (
+        <form class="actions" method="post" action={action}>
+          {Object.entries(group.groupFields).map(([name, value]) => (
+            <input type="hidden" name={name} value={value} />
+          ))}
+          {group.canMoveUp && (
+            <button
+              class="btn btn--secondary btn--sm"
+              name="action"
+              value="move-group-up"
+            >
+              Move group up <span class="sr-only">{heading}</span>
+            </button>
+          )}
+          {group.canMoveDown && (
+            <button
+              class="btn btn--secondary btn--sm"
+              name="action"
+              value="move-group-down"
+            >
+              Move group down <span class="sr-only">{heading}</span>
+            </button>
+          )}
+        </form>
+      )}
+    </div>
     <ul aria-labelledby={id}>
       {rows.map((row) => (
-        <li class="entry" id={`file-${row.file.id}`} tabindex="-1">
+        <li class="entry">
+          {row.message && (
+            <div class="entry__outcome">
+              <Outcome message={row.message} />
+            </div>
+          )}
           <div class="entry__who">
             <a class="back" href={row.href}>
               {row.name}
@@ -108,13 +169,15 @@ const sections = lists.map((list) => ({
 ))}
 
 <style>
-  .entry {
-    /* clears the fixed header when the page comes back to this file */
-    scroll-margin-top: calc(var(--nav) + var(--s-5));
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
   }
-  /* the file just changed */
-  .entry:target {
-    background: var(--surface);
+  .entry__outcome {
+    flex-basis: 100%;
   }
   /* An open form takes a line of its own, below the other actions. */
   .actions:has(> .edit[open]),

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   acceptedTypes,
   contentDisposition,
+  describeUploadProblem,
   fileTypeFor,
   findFileProblem,
   parseRange,
@@ -280,6 +281,19 @@ test("findFileProblem: the type, then the size", () => {
   assert.equal(findFileProblem("a.mp3", 95_000_001), "size");
   assert.equal(findFileProblem("a.mp3", 0), "empty");
   assert.equal(findFileProblem("a.html", 95_000_001), "type");
+});
+
+test("describeUploadProblem: suggests an MP3 only for audio", () => {
+  const large = "This file is over 95 MB.";
+  assert.equal(
+    describeUploadProblem("size", "take.wav"),
+    `${large} Try exporting it as an MP3.`,
+  );
+  assert.equal(describeUploadProblem("size", "score.pdf"), large);
+  assert.equal(
+    describeUploadProblem("type", "page.html"),
+    "This file type isn't supported.",
+  );
 });
 
 test("acceptedTypes: every one of them is a type we take", () => {

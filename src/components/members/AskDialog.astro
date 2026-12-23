@@ -43,10 +43,13 @@
     if (performance.now() - sentAt < blockFor) event.preventDefault();
     else sentAt = performance.now();
   });
-  // The Back button can bring the page back as it was left.
-  window.addEventListener("pageshow", () => {
+  const unblock = () => {
     sentAt = -Infinity;
-  });
+  };
+  // The Back button can bring the page back as it was left.
+  window.addEventListener("pageshow", unblock);
+  // The uploader asked whether to leave, and the answer may be to stay.
+  document.addEventListener("leave-warning", unblock);
 </script>
 
 <style>

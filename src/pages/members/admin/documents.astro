@@ -8,7 +8,8 @@ import MembersLayout from "../../../layouts/MembersLayout.astro";
 import { listFiles } from "../../../lib/members/library";
 import {
   applyLibraryChange,
-  describeLibraryResult,
+  findLibraryResult,
+  resultAddress,
 } from "../../../lib/members/library-changes";
 import "../../../styles/members-admin.css";
 
@@ -20,13 +21,11 @@ if (Astro.request.method === "POST") {
   const change = applyLibraryChange(env.DB, env.FILES, form);
   // Finishes even if the browser stops waiting. The gate handles any error.
   waitUntil(change.catch(() => {}));
-  const { code, fileId } = await change;
-  const place = fileId ? `#file-${encodeURIComponent(fileId)}` : "";
-  return Astro.redirect(`${page}?result=${code}${place}`, 303);
+  return Astro.redirect(resultAddress(page, await change), 303);
 }
 
-const message = describeLibraryResult(Astro.url.searchParams.get("result"));
 const documents = await listFiles(env.DB, "document");
+const result = findLibraryResult(Astro.url.searchParams, documents);
 const lists =
   documents.length > 0
     ? [{ id: "newest", heading: "Newest first", files: documents }]
@@ -43,7 +42,7 @@ const lists =
         </a>
       </div>
 
-      <Outcome message={message} />
+      {result && !result.fileId && <Outcome message={result.message} />}
 
       <div class="stack-5">
         <h2 class="t-h3">Upload documents</h2>
@@ -57,7 +56,12 @@ const lists =
             ? "1 document"
             : `${documents.length} documents`}
         </h2>
-        <FileManager kind="document" action={page} lists={lists} />
+        <FileManager
+          kind="document"
+          action={page}
+          lists={lists}
+          result={result}
+        />
       </div>
     </div>
   </section>

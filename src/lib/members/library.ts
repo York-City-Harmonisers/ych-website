@@ -251,6 +251,55 @@ export async function moveFile(
   return meta.changes > 0;
 }
 
+/**
+ * Swaps a whole group with the one before or after it, among the song's groups
+ * of the same kind. False if there isn't one. As moveFile, it is one statement
+ * that renumbers the song. That also brings each group's files together.
+ */
+export async function moveGroup(
+  db: Db,
+  songId: string,
+  kind: string,
+  groupName: string | null,
+  direction: "up" | "down",
+): Promise<boolean> {
+  const { meta } = await db
+    .prepare(
+      `WITH placed AS (
+        SELECT id, kind, group_name,
+          row_number() OVER (ORDER BY position, rowid) AS place
+        FROM files WHERE song_id = ?
+      ), ranked AS (
+        SELECT kind, group_name,
+          row_number() OVER (PARTITION BY kind ORDER BY min(place)) AS rank
+        FROM placed GROUP BY kind, group_name
+      ), moving AS (
+        SELECT kind, rank, rank + ? AS new_rank
+        FROM ranked WHERE kind = ? AND group_name IS ?
+      ), ordered AS (
+        SELECT placed.id, row_number() OVER (ORDER BY placed.kind, CASE
+            WHEN placed.kind <> moving.kind THEN ranked.rank
+            WHEN ranked.rank = moving.rank THEN moving.new_rank
+            WHEN ranked.rank = moving.new_rank THEN moving.rank
+            ELSE ranked.rank
+          END, placed.place) AS new_place
+        FROM placed JOIN moving JOIN ranked
+          ON ranked.kind = placed.kind
+          AND ranked.group_name IS placed.group_name
+        WHERE EXISTS (
+          SELECT 1 FROM ranked AS neighbour
+          WHERE neighbour.kind = moving.kind
+            AND neighbour.rank = moving.new_rank
+        )
+      )
+      UPDATE files SET position = new_place
+      FROM ordered WHERE files.id = ordered.id`,
+    )
+    .bind(songId, direction === "up" ? -1 : 1, kind, groupName)
+    .run();
+  return meta.changes > 0;
+}
+
 /** What songs' files already use, to suggest while typing. */
 export async function listSuggestions(
   db: Db,
@@ -280,9 +329,13 @@ export function songFileLists(files: LibraryFile[]) {
     { kind: "score", heading: "Scores" },
   ].flatMap(({ kind, heading }) =>
     groupFiles(files.filter((file) => file.kind === kind)).map(
-      ({ name, files }, index) => ({
+      ({ name, files }, index, groups) => ({
         id: `${kind}-${index}`,
         heading: name ? `${heading}: ${name}` : heading,
+        kind,
+        groupName: name,
+        canMoveUp: index > 0,
+        canMoveDown: index < groups.length - 1,
         files,
       }),
     ),
@@ -309,7 +362,8 @@ export function describeFile(file: LibraryFile): string {
 
 /** As describeFile, with its group, such as "Lead, predominant, A major". */
 export function describeFileInGroup(file: LibraryFile): string {
-  const group = file.groupName && formatRehearsal(file.groupName);
+  const isDated = file.kind === "recording" && file.groupName;
+  const group = isDated ? formatRehearsal(isDated) : file.groupName;
   return [describeFile(file), group].filter(Boolean).join(", ");
 }
 
