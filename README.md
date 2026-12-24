@@ -48,6 +48,12 @@ npx wrangler r2 object put ych-members-files/seed-lantern-bb-mix --local --file 
 
 The other names to use are the `r2_key` values in `scripts/seed-local.sql`.
 
+### Claude Code cloud sessions
+
+Cloud sessions set themselves up: `.claude/settings.json` runs `scripts/cloud-setup.sh` when one starts, which installs dependencies and does the members' area steps above. It does nothing on your own computer.
+
+The cloud environment needs **Limited** network access with **Allow package managers** ticked. It needs no setup script, environment variables or secrets. Don't give it Cloudflare credentials: deployment is automatic.
+
 ## Scripts
 
 | Command              | What it does                                                                                 |
